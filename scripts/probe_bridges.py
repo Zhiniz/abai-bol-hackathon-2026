@@ -229,7 +229,7 @@ def edge_km(x: float, y: float, bbox: base.Bbox) -> float:
     return min(x - west, east - x, y - south, north - y) / M_PER_KM
 
 
-def _without_largest(patches: Sequence[Polygon]) -> list[Polygon]:
+def without_largest(patches: Sequence[Polygon]) -> list[Polygon]:
     largest = max(range(len(patches)), key=lambda index: patches[index].area)
     return [patch for index, patch in enumerate(patches) if index != largest]
 
@@ -260,7 +260,7 @@ def build_scenarios(elements: Sequence[Mapping]) -> list[Scenario]:
     return [
         scenario
         for name, patches in patch_sets.items()
-        for variant, subset in ((VARIANT_ALL, patches), (VARIANT_NO_PARK, _without_largest(patches)))
+        for variant, subset in ((VARIANT_ALL, patches), (VARIANT_NO_PARK, without_largest(patches)))
         for scenario in _scenarios_for(name, variant, subset)
     ]
 
