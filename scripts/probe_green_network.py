@@ -127,6 +127,13 @@ def project(lon: float, lat: float, bbox: Bbox) -> tuple[float, float]:
     return x, y
 
 
+def unproject(x: float, y: float, bbox: Bbox) -> tuple[float, float]:
+    """Обратно из метров в градусы: (долгота, широта)."""
+    lon = bbox.lon0 + math.degrees(x / (EARTH_RADIUS_M * math.cos(math.radians(bbox.lat0))))
+    lat = bbox.lat0 + math.degrees(y / EARTH_RADIUS_M)
+    return lon, lat
+
+
 def _tag_filter(key: str, values: Iterable[str]) -> str:
     pattern = "|".join(sorted(values))
     return f'["{key}"~"^({pattern})$"]'
