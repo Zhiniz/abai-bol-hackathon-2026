@@ -1,0 +1,6 @@
+# Проба данных: python scripts/probe_green_network.py
+shapely>=2.0
+networkx>=3.0
+# Тесты: python -m pytest tests
+pytest>=8.0
+pytest-cov>=5.0

@@ -7,3 +7,6 @@ node_modules/
 dist/
 __pycache__/
 docs/media/raw/
+data/raw/
+.pytest_cache/
+.coverage
