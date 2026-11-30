@@ -1,122 +1,86 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useMemo, useState } from 'react';
+import { I18nContext, makeT } from './i18n';
+import type { Key, Lang } from './i18n';
+import { loadDataset } from './data/loader';
+import { buildModel } from './data/model';
+import type { Model } from './data/model';
+import { parseHash } from './state/url';
+import { Workspace } from './Workspace';
 
-function App() {
-  const [count, setCount] = useState(0)
+type Load = { stage: string; share: number } | { error: string } | null;
+
+const STAGE_KEY: Record<string, Key> = {
+  meta: 'load.meta',
+  patches: 'load.patches',
+  sites: 'load.sites',
+  edges: 'load.edges',
+  graph: 'load.graph',
+};
+
+/** Корень: загрузка данных, карта и оболочка интерфейса. */
+export default function App() {
+  const initial = useMemo(() => parseHash(location.hash), []);
+  const [lang, setLang] = useState<Lang>(initial.lang ?? 'ru');
+  const i18n = useMemo(() => ({ lang, t: makeT(lang) }), [lang]);
+  const [load, setLoad] = useState<Load>({ stage: 'meta', share: 0 });
+  const [model, setModel] = useState<Model | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    loadDataset((stage, share) => alive && setLoad({ stage, share }))
+      .then(async (data) => {
+        if (!alive) return;
+        setLoad({ stage: 'graph', share: 1 });
+        // Даём индикатору отрисоваться перед тяжёлым построением графа.
+        await new Promise((r) => setTimeout(r, 30));
+        setModel(buildModel(data));
+        setLoad(null);
+      })
+      .catch((e: unknown) => alive && setLoad({ error: e instanceof Error ? e.message : String(e) }));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'kk' ? 'kk' : 'ru';
+  }, [lang]);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <I18nContext.Provider value={i18n}>
+      {model ? (
+        <Workspace model={model} initial={initial} lang={lang} setLang={setLang} />
+      ) : (
+        <Splash load={load} t={i18n.t} />
+      )}
+    </I18nContext.Provider>
+  );
 }
 
-export default App
+function Splash({ load, t }: { load: Load; t: ReturnType<typeof makeT> }) {
+  const error = load && 'error' in load ? load.error : null;
+  const share = load && 'share' in load ? load.share : 0;
+  const stage = load && 'stage' in load ? STAGE_KEY[load.stage] : undefined;
+  return (
+    <div className="splash">
+      <div className="splash__logo" aria-hidden="true">
+        <span className="hex" />
+      </div>
+      <h1>AraCity</h1>
+      <p className="muted">{t('app.tagline')}</p>
+      {error ? (
+        <p className="warn">
+          {t('load.error')}: {error}
+        </p>
+      ) : (
+        <>
+          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}>
+            <i style={{ width: `${Math.max(4, share * 100)}%` }} />
+          </div>
+          <p className="fineprint">{stage ? t(stage) : ''}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
