@@ -127,9 +127,9 @@ def obstacle_tree(snapshot: Mapping | None, bbox: base.Bbox = BBOX,
     for coords in snapshot["buildings"]:
         geom = _geom("building", coords, bbox)
         if geom is not None and not geom.is_empty:
-            parts.append(geom.buffer(clearance_m, quad_segs=2))
+            parts.append(geom.buffer(clearance_m, quad_segs=4))
     for kind, coords in snapshot["lines"]:
-        parts.append(_geom(kind, coords, bbox).buffer(HALF_WIDTH_M[kind], quad_segs=2, cap_style="flat"))
+        parts.append(_geom(kind, coords, bbox).buffer(HALF_WIDTH_M[kind], quad_segs=4))
     return STRtree(parts) if parts else None
 
 
