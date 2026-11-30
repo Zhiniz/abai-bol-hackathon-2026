@@ -1,0 +1,10 @@
+{
+  "name": "aracity-pitch-tools",
+  "private": true,
+  "type": "module",
+  "description": "Скриншоты, рендер слайдов и черновое видео для питча AraCity",
+  "dependencies": {
+    "playwright-core": "1.58.2",
+    "qrcode": "1.5.4"
+  }
+}
