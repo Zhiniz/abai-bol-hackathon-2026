@@ -3,10 +3,10 @@ import json
 
 import pytest
 from shapely.geometry import box
+from test_patches import GRASS, PARK, WOOD, rect_way
 
 from pipeline import build as B
-from pipeline.config import base
-from test_patches import GRASS, PARK, WOOD, rect_way
+from pipeline import geo
 
 SNAPSHOT = {"timestamp_osm_base": "2026-11-29T19:37:51Z"}
 
@@ -31,7 +31,7 @@ def write_cache(folder):
 
 
 def lonlat_of(x, y):
-    lon, lat = base.unproject(x, y, base.BBOX)
+    lon, lat = geo.unproject(x, y, geo.BBOX)
     return {"lon": lon, "lat": lat}
 
 
@@ -69,7 +69,7 @@ def test_patches_have_contract_properties_and_rounded_coordinates(built):
     for feature in features:
         for lon, lat in feature["geometry"]["coordinates"][0]:
             assert round(lon, 5) == lon and round(lat, 5) == lat
-            assert base.BBOX.west <= lon <= base.BBOX.east and base.BBOX.south <= lat <= base.BBOX.north
+            assert geo.BBOX.west <= lon <= geo.BBOX.east and geo.BBOX.south <= lat <= geo.BBOX.north
 
 
 def test_sites_are_points_with_address_and_osm_link(built):
@@ -82,7 +82,7 @@ def test_sites_are_points_with_address_and_osm_link(built):
     assert school["area_m2"] == 400 and school["part_m2"] == pytest.approx(220, abs=2)  # 20 × 11 м к северу от улицы
     assert (lawn["kind"], lawn["osm"]) == ("lawn", "way/5")
     assert school["address_src"] == "osm" and lawn["address"] is None and lawn["address_src"] is None
-    _, y = base.project(*features[0]["geometry"]["coordinates"], base.BBOX)
+    _, y = geo.project(*features[0]["geometry"]["coordinates"], geo.BBOX)
     assert y > 49  # точка вне полосы улицы
 
 
@@ -126,8 +126,8 @@ def test_suitability_hook_fills_suit_from_the_nearest_cell(tmp_path):
     cache.mkdir()
     out.mkdir()
     write_cache(cache)
-    lon, lat = base.unproject(50, 50, base.BBOX)
-    far_lon, far_lat = base.unproject(-4000, -4000, base.BBOX)
+    lon, lat = geo.unproject(50, 50, geo.BBOX)
+    far_lon, far_lat = geo.unproject(-4000, -4000, geo.BBOX)
     (out / "suitability.json").write_text(json.dumps({"cell_m": 250, "cells": [[lon, lat, 0.8], [far_lon, far_lat, 0.1]]}))
     B.build(cache, out)
     suits = {f["properties"]["name"]: f["properties"]["suit"] for f in read(out, "patches.geojson")["features"]}
@@ -137,5 +137,5 @@ def test_suitability_hook_fills_suit_from_the_nearest_cell(tmp_path):
 def test_to_lonlat_reverses_project():
     geom = B.to_lonlat(box(100, 200, 300, 400))
     lon, lat = geom.exterior.coords[0]
-    x, y = base.project(lon, lat, base.BBOX)
+    x, y = geo.project(lon, lat, geo.BBOX)
     assert x == pytest.approx(300, abs=1) and y == pytest.approx(200, abs=1)

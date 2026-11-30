@@ -3,13 +3,13 @@ import math
 
 import pytest
 
+from pipeline import geo
 from pipeline import patches as P
-from pipeline.config import base
 
 
-def lonlat(x_m, y_m, bbox=base.BBOX):
+def lonlat(x_m, y_m, bbox=geo.BBOX):
     """Метры от центра рамки -> точка в формате Overpass."""
-    lon, lat = base.unproject(x_m, y_m, bbox)
+    lon, lat = geo.unproject(x_m, y_m, bbox)
     return {"lat": lat, "lon": lon}
 
 
@@ -66,7 +66,7 @@ def test_patch_count_matches_the_probe_on_the_snapshot():
     from pipeline import osm
     snapshot = Path(__file__).resolve().parents[2] / "data" / "snapshot"
     payload = osm.load_green(snapshot)
-    expected = base.collect_patches(payload["elements"], (base.HABITAT_TAGS,), base.BBOX)
+    expected = geo.collect_patches(payload["elements"], (geo.HABITAT_TAGS,), geo.BBOX)
     patches = P.build_patches(payload["elements"])
     assert len(patches) == len(expected) == 4464
     assert patches[0].np and math.isclose(patches[0].geom.area, max(p.area for p in expected))

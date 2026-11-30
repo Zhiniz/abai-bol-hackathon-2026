@@ -21,8 +21,8 @@ from shapely import STRtree
 from shapely.geometry import Point, mapping
 from shapely.geometry.base import BaseGeometry
 
-from pipeline import geocode, graph, obstacles, optimizer, osm
-from pipeline.config import BBOX, DEFAULT_D_M, MAX_EDGE_M, RANDOM_RUNS, RAW_DIR, SEED, THRESHOLDS_M, WEB_DATA_DIR, base
+from pipeline import geo, geocode, graph, obstacles, optimizer, osm
+from pipeline.config import BBOX, DEFAULT_D_M, MAX_EDGE_M, RANDOM_RUNS, RAW_DIR, SEED, THRESHOLDS_M, WEB_DATA_DIR
 from pipeline.patches import Patch, build_patches, np_part_ids
 from pipeline.sites import PlantPoint, Site, build_sites, planting_points
 
@@ -82,13 +82,13 @@ def build_network(cache_dir: Path = RAW_DIR, refresh: bool = False, max_m: float
                  blocked_osm.get("osm_snapshot", ""), obstacles.counts(blocked_osm))
 
 
-def to_lonlat(geom: BaseGeometry, bbox: base.Bbox = BBOX, digits: int = COORD_DIGITS) -> BaseGeometry:
-    """Метры от центра рамки → градусы (обратная к base.project), с округлением координат."""
-    scale_x = base.EARTH_RADIUS_M * math.cos(math.radians(bbox.lat0))
+def to_lonlat(geom: BaseGeometry, bbox: geo.Bbox = BBOX, digits: int = COORD_DIGITS) -> BaseGeometry:
+    """Метры от центра рамки → градусы (обратная к geo.project), с округлением координат."""
+    scale_x = geo.EARTH_RADIUS_M * math.cos(math.radians(bbox.lat0))
 
     def back(coords: np.ndarray) -> np.ndarray:
         lon = bbox.lon0 + np.degrees(coords[:, 0] / scale_x)
-        lat = bbox.lat0 + np.degrees(coords[:, 1] / base.EARTH_RADIUS_M)
+        lat = bbox.lat0 + np.degrees(coords[:, 1] / geo.EARTH_RADIUS_M)
         return np.round(np.column_stack([lon, lat]), digits)
 
     return shapely.transform(geom, back)
@@ -105,7 +105,7 @@ def load_suitability(path: Path) -> tuple[STRtree, list[float]] | None:
     cells = json.loads(path.read_text(encoding="utf-8")).get("cells") or []
     if not cells:
         return None
-    points = [Point(base.project(lon, lat, BBOX)) for lon, lat, _ in cells]
+    points = [Point(geo.project(lon, lat, BBOX)) for lon, lat, _ in cells]
     return STRtree(points), [float(score) for _, _, score in cells]
 
 

@@ -19,7 +19,8 @@ from shapely import STRtree, box, unary_union
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import polylabel
 
-from pipeline.config import BBOX, base
+from pipeline import geo
+from pipeline.config import BBOX
 from pipeline.osm import SITE_TAGS
 from pipeline.patches import Patch
 
@@ -46,20 +47,20 @@ def address_of(tags: Mapping[str, str]) -> str | None:
     return f"{street}, {number}" if number else street
 
 
-def _frame(bbox: base.Bbox) -> BaseGeometry:
-    return box(*base.project(bbox.west, bbox.south, bbox), *base.project(bbox.east, bbox.north, bbox))
+def _frame(bbox: geo.Bbox) -> BaseGeometry:
+    return box(*geo.project(bbox.west, bbox.south, bbox), *geo.project(bbox.east, bbox.north, bbox))
 
 
-def _element_geom(element: Mapping, frame: BaseGeometry, bbox: base.Bbox) -> BaseGeometry | None:
+def _element_geom(element: Mapping, frame: BaseGeometry, bbox: geo.Bbox) -> BaseGeometry | None:
     """Полигон(ы) элемента OSM, обрезанные по рамке; None, если полигона нет."""
-    polygons = base.element_polygons(element, bbox)
+    polygons = geo.element_polygons(element, bbox)
     if not polygons:
         return None
     geom = unary_union(polygons).intersection(frame)
     return None if geom.is_empty or geom.area <= 0 else geom
 
 
-def amenity_sites(elements: Iterable[Mapping], bbox: base.Bbox = BBOX) -> list[dict]:
+def amenity_sites(elements: Iterable[Mapping], bbox: geo.Bbox = BBOX) -> list[dict]:
     """Территории учреждений из SITE_TAGS (без id — его ставит build_sites)."""
     frame, allowed = _frame(bbox), SITE_TAGS["amenity"]
     found = []
@@ -74,7 +75,7 @@ def amenity_sites(elements: Iterable[Mapping], bbox: base.Bbox = BBOX) -> list[d
     return found
 
 
-def lawn_sites(elements: Iterable[Mapping], patches: Sequence[Patch], bbox: base.Bbox = BBOX,
+def lawn_sites(elements: Iterable[Mapping], patches: Sequence[Patch], bbox: geo.Bbox = BBOX,
                min_m2: float = MIN_LAWN_M2) -> list[dict]:
     """Газоны не меньше min_m2, которые не заходят внутрь пятен «Среды» (касание границей допустимо)."""
     frame = _frame(bbox)
@@ -82,7 +83,7 @@ def lawn_sites(elements: Iterable[Mapping], patches: Sequence[Patch], bbox: base
     found = []
     for element in elements:
         tags = element.get("tags") or {}
-        if tags.get("landuse") not in base.GRASS_TAGS["landuse"]:
+        if tags.get("landuse") not in geo.GRASS_TAGS["landuse"]:
             continue
         geom = _element_geom(element, frame, bbox)
         if geom is None or geom.area < min_m2:
@@ -97,7 +98,7 @@ def lawn_sites(elements: Iterable[Mapping], patches: Sequence[Patch], bbox: base
 
 
 def build_sites(site_elements: Sequence[Mapping], green_elements: Sequence[Mapping], patches: Sequence[Patch],
-                bbox: base.Bbox = BBOX) -> list[Site]:
+                bbox: geo.Bbox = BBOX) -> list[Site]:
     """Все площадки: сначала учреждения, потом газоны; внутри — по ссылке OSM. id = порядковый номер."""
     def osm_key(item: dict) -> tuple:
         kind, number = item["osm"].split("/")

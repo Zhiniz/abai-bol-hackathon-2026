@@ -13,7 +13,7 @@ import shapely
 from shapely import STRtree
 from shapely.geometry.base import BaseGeometry
 
-from pipeline.config import base
+from pipeline import geo
 
 Edge = tuple[int, int, int]  # (i, j, расстояние в целых метрах)
 
@@ -27,8 +27,8 @@ def _with_distances(left: Sequence[BaseGeometry], right: Sequence[BaseGeometry],
 
 
 def edges_within(geoms: Sequence[BaseGeometry], max_m: float) -> list[Edge]:
-    """Рёбра внутри одного набора (i < j) с расстоянием не больше max_m. Пары ищет base.pairs_within."""
-    edges = _with_distances(geoms, geoms, base.pairs_within(geoms, max_m))
+    """Рёбра внутри одного набора (i < j) с расстоянием не больше max_m. Пары ищет geo.pairs_within."""
+    edges = _with_distances(geoms, geoms, geo.pairs_within(geoms, max_m))
     return [edge for edge in edges if edge[2] <= max_m]
 
 

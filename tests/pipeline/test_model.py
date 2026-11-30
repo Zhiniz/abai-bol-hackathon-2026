@@ -5,10 +5,10 @@ import numpy as np
 import pytest
 
 from pipeline import features as feat
-from pipeline import model
-from pipeline.config import ROOT, base
+from pipeline import geo, model
+from pipeline.config import ROOT
 
-BIG = base.Bbox(south=43.20, west=76.85, north=43.30, east=77.00)
+BIG = geo.Bbox(south=43.20, west=76.85, north=43.30, east=77.00)
 
 
 def test_labels_presence_background_unlabelled():
@@ -69,7 +69,7 @@ def test_expert_score_prefers_green_near_park():
 
 
 def test_suitability_payload_matches_contract():
-    grid = feat.make_grid(base.Bbox(43.25, 76.925, 43.2545, 76.9312), 250)
+    grid = feat.make_grid(geo.Bbox(43.25, 76.925, 43.2545, 76.9312), 250)
     score = model.rank01(np.arange(len(grid), dtype=float))
     r = model.CvResult("logreg", [0.7, 0.72, 0.68, 0.71, 0.69])
     b = model.CvResult("base", [0.6] * 5)

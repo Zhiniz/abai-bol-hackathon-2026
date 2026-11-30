@@ -1,6 +1,6 @@
 """Пятна зелёных зон (набор «Среда»): полигоны OSM, слитые в пятна, с типом и именем.
 
-Сами пятна строит проверенная функция пробы base.collect_patches. Здесь мы только
+Сами пятна строит проверенная функция пробы geo.collect_patches. Здесь мы только
 подписываем каждое пятно: какой тег в нём преобладает по площади и как оно называется.
 Газоны (landuse=grass) в «Среду» не входят — это площадки, см. pipeline/sites.py.
 """
@@ -14,7 +14,8 @@ from shapely import STRtree, unary_union
 from shapely.geometry import Polygon
 from shapely.geometry.base import BaseGeometry
 
-from pipeline.config import BBOX, base
+from pipeline import geo
+from pipeline.config import BBOX
 
 TAG_KEYS = ("leisure", "landuse", "natural")  # порядок: какой ключ главный, если в элементе их несколько
 
@@ -42,12 +43,12 @@ def habitat_kind(tags: Mapping[str, str]) -> str | None:
     """Тег «Среды» элемента: park, forest, wood… или None, если элемент не из набора."""
     for key in TAG_KEYS:
         value = tags.get(key)
-        if value in base.HABITAT_TAGS.get(key, ()):
+        if value in geo.HABITAT_TAGS.get(key, ()):
             return value
     return None
 
 
-def habitat_sources(elements: Iterable[Mapping], bbox: base.Bbox = BBOX) -> list[Source]:
+def habitat_sources(elements: Iterable[Mapping], bbox: geo.Bbox = BBOX) -> list[Source]:
     """Все полигоны «Среды» с тегами — до слияния в пятна."""
     sources = []
     for element in elements:
@@ -55,7 +56,7 @@ def habitat_sources(elements: Iterable[Mapping], bbox: base.Bbox = BBOX) -> list
         kind = habitat_kind(tags)
         if kind is None:
             continue
-        polygons = base.element_polygons(element, bbox)
+        polygons = geo.element_polygons(element, bbox)
         if polygons:
             sources.append(Source(geom=unary_union(polygons), kind=kind, name=tags.get("name")))
     return sources
@@ -81,9 +82,9 @@ def label_patches(patches: Sequence[Polygon], sources: Sequence[Source]) -> list
     return labels
 
 
-def build_patches(elements: Sequence[Mapping], bbox: base.Bbox = BBOX) -> list[Patch]:
+def build_patches(elements: Sequence[Mapping], bbox: geo.Bbox = BBOX) -> list[Patch]:
     """Пятна «Среды», отсортированные по убыванию площади: id 0 — нацпарк (крупнейшее пятно)."""
-    polygons = base.collect_patches(elements, (base.HABITAT_TAGS,), bbox)
+    polygons = geo.collect_patches(elements, (geo.HABITAT_TAGS,), bbox)
     polygons = sorted(polygons, key=lambda polygon: (-polygon.area, polygon.bounds))
     labels = label_patches(polygons, habitat_sources(elements, bbox))
     park_name = labels[0][1] if labels else None

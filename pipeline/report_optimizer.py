@@ -8,7 +8,15 @@ from __future__ import annotations
 from typing import Sequence
 
 from pipeline.optimizer import (
-    N_MAX, Network, Placement, StepResult, before_stats, greedy, index_after, random_runs, sort_baseline,
+    N_MAX,
+    Network,
+    Placement,
+    StepResult,
+    before_stats,
+    greedy,
+    index_after,
+    random_runs,
+    sort_baseline,
     summarize_random,
 )
 
@@ -34,13 +42,14 @@ def _geom_key(geom) -> tuple:
 
 def _probe_steps():
     """Проба 8.3 на снимке: (шаги, кандидаты, пятна без нацпарка, метки компонент, индекс до)."""
-    import probe_bridges as bridges  # scripts/ уже в sys.path (pipeline/config.py)
-    from pipeline import osm
-    from pipeline.config import BBOX, SNAPSHOT_DIR, base
+    from pipeline import geo, osm
+    from pipeline.config import BBOX, SNAPSHOT_DIR, load_script
+
+    bridges = load_script("probe_bridges")
 
     payload = osm.load_green(SNAPSHOT_DIR)
-    patches = bridges.without_largest(base.collect_patches(payload["elements"], (base.HABITAT_TAGS,), BBOX))
-    labels = bridges.label_components(len(patches), base.pairs_within(patches, bridges.FLIGHT_M))
+    patches = bridges.without_largest(geo.collect_patches(payload["elements"], (geo.HABITAT_TAGS,), BBOX))
+    labels = bridges.label_components(len(patches), geo.pairs_within(patches, bridges.FLIGHT_M))
     candidates = bridges.find_candidates(patches, labels, bridges.FLIGHT_M)
     state = bridges.initial_state([1.0] * len(patches), labels)
     steps = bridges.greedy(state, [c.links for c in candidates], 20)

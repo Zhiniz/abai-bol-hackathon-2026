@@ -24,7 +24,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterable, Mapping, Sequence
 
-from pipeline.config import BBOX, SNAPSHOT_DIR, base
+from pipeline import geo
+from pipeline.config import BBOX, SNAPSHOT_DIR
 
 GBIF_SEARCH_URL = "https://api.gbif.org/v1/occurrence/search"
 GBIF_DATASET_URL = "https://api.gbif.org/v1/dataset/"
@@ -84,7 +85,7 @@ def _http_get_json(url: str) -> dict:
     raise RuntimeError(f"GBIF не ответил после {RETRIES} попыток: {url}: {last_error}")
 
 
-def search_params(bbox: base.Bbox, taxon_key: int) -> list[tuple[str, object]]:
+def search_params(bbox: geo.Bbox, taxon_key: int) -> list[tuple[str, object]]:
     """Фильтры запроса: рамка, только с координатами, без геопроблем."""
     return [
         ("decimalLatitude", f"{bbox.south},{bbox.north}"),
@@ -95,7 +96,7 @@ def search_params(bbox: base.Bbox, taxon_key: int) -> list[tuple[str, object]]:
     ]
 
 
-def fetch_taxon(bbox: base.Bbox, taxon_key: int, fetch: Fetch = _http_get_json, log=print) -> list[dict]:
+def fetch_taxon(bbox: geo.Bbox, taxon_key: int, fetch: Fetch = _http_get_json, log=print) -> list[dict]:
     """Все записи таксона в рамке страницами по 300 (limit + offset).
 
     Первая страница говорит, сколько всего записей; остальные страницы качаем
@@ -144,7 +145,7 @@ def is_pollinator(record: Mapping) -> bool:
     return record.get("family") in POLLINATOR_TAXA or record.get("order") in POLLINATOR_TAXA
 
 
-def clean(records: Iterable[Mapping], bbox: base.Bbox = BBOX) -> tuple[list[dict], Counter]:
+def clean(records: Iterable[Mapping], bbox: geo.Bbox = BBOX) -> tuple[list[dict], Counter]:
     """Фильтры качества. Возвращает чистые записи и счётчик причин отбраковки.
 
     1. нет координат или точка вне рамки;
@@ -199,7 +200,7 @@ def _summary(records: Sequence[Mapping]) -> dict:
 
 def download(
     taxa: Mapping[str, int],
-    bbox: base.Bbox = BBOX,
+    bbox: geo.Bbox = BBOX,
     exclude_pollinators: bool = False,
     fetch: Fetch = _http_get_json,
     log=print,

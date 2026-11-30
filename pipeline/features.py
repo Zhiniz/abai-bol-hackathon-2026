@@ -29,7 +29,8 @@ import shapely
 from shapely import STRtree
 from shapely.geometry import LineString, Polygon
 
-from pipeline.config import BBOX, RAW_DIR, SNAPSHOT_DIR, base
+from pipeline import geo
+from pipeline.config import BBOX, RAW_DIR, SNAPSHOT_DIR
 
 CELL_M = 250.0
 LARGE_PARK_M2 = 50_000.0  # 5 га
@@ -76,10 +77,10 @@ class Grid:
         return np.where(inside, row * ncols + col, -1)
 
 
-def make_grid(bbox: base.Bbox = BBOX, cell_m: float = CELL_M) -> Grid:
+def make_grid(bbox: geo.Bbox = BBOX, cell_m: float = CELL_M) -> Grid:
     """Покрывает рамку клетками cell_m × cell_m, начиная с юго-западного угла."""
-    x0, y0 = base.project(bbox.west, bbox.south, bbox)
-    x1, y1 = base.project(bbox.east, bbox.north, bbox)
+    x0, y0 = geo.project(bbox.west, bbox.south, bbox)
+    x1, y1 = geo.project(bbox.east, bbox.north, bbox)
     ncols = int(math.ceil((x1 - x0) / cell_m))
     nrows = int(math.ceil((y1 - y0) / cell_m))
     row, col = np.divmod(np.arange(nrows * ncols), ncols)
@@ -168,12 +169,12 @@ def line_length(grid: Grid, lines: Sequence[LineString]) -> np.ndarray:
 
 # ---------- OSM: здания и дороги ----------
 
-def urban_query(bbox: base.Bbox = BBOX) -> str:
+def urban_query(bbox: geo.Bbox = BBOX) -> str:
     """Запрос Overpass: центры зданий и линии автодорог."""
     area = f"({bbox.south},{bbox.west},{bbox.north},{bbox.east})"
     roads = "|".join(ROAD_TYPES)
     return (
-        f"[out:json][timeout:{base.OVERPASS_TIMEOUT_S}];"
+        f"[out:json][timeout:{geo.OVERPASS_TIMEOUT_S}];"
         f'way["building"]{area};out center qt;'
         f'way["highway"~"^({roads})$"]{area};out geom qt;'
     )
@@ -205,7 +206,7 @@ def load_urban(refresh: bool = False) -> dict | None:
     if URBAN_SNAPSHOT.exists() and not refresh:
         return json.loads(URBAN_SNAPSHOT.read_text(encoding="utf-8"))
     try:
-        payload = base.fetch_overpass(urban_query(), URBAN_RAW, refresh)
+        payload = geo.fetch_overpass(urban_query(), URBAN_RAW, refresh)
     except RuntimeError as error:
         print(f"Здания и дороги не загружены ({error}); признаки застройки будут нулевыми.")
         return None
@@ -215,7 +216,7 @@ def load_urban(refresh: bool = False) -> dict | None:
 
 
 def load_green(cache_dir: Path = SNAPSHOT_DIR) -> dict:
-    return json.loads((cache_dir / base.CACHE_NAME).read_text(encoding="utf-8"))
+    return json.loads((cache_dir / geo.CACHE_NAME).read_text(encoding="utf-8"))
 
 
 # ---------- Сборка таблицы признаков ----------
@@ -225,9 +226,9 @@ def compute_features(
     habitat: Sequence[Polygon],
     grass: Sequence[Polygon],
     urban: Mapping | None,
-    bbox: base.Bbox = BBOX,
+    bbox: geo.Bbox = BBOX,
 ) -> dict[str, np.ndarray]:
-    """Все признаки для всех клеток. habitat/grass — пятна в метрах (из base.collect_patches)."""
+    """Все признаки для всех клеток. habitat/grass — пятна в метрах (из geo.collect_patches)."""
     green_share = area_share(grid, habitat)
     areas = [p.area for p in habitat]
     np_index = int(np.argmax(areas)) if areas else -1  # нацпарк = крупнейшее пятно
@@ -237,7 +238,7 @@ def compute_features(
         "grass_share": area_share(grid, grass),
         "dist_green_m": nearest_distance(grid, habitat),
         "dist_large_park_m": nearest_distance(grid, large),
-        "green_ha_500m": neighbour_sum(grid, green_share * grid.cell_m**2) / base.M2_PER_HA,
+        "green_ha_500m": neighbour_sum(grid, green_share * grid.cell_m**2) / geo.M2_PER_HA,
         "y_km": grid.y / 1000.0,
     }
     cell_km2 = (grid.cell_m / 1000.0) ** 2
@@ -252,23 +253,23 @@ def compute_features(
     return {name: features[name] for name in FEATURES}
 
 
-def _project_many(lonlat: Sequence[Sequence[float]], bbox: base.Bbox) -> tuple[np.ndarray, np.ndarray]:
-    """Векторная версия base.project: массив [lon, lat] → (x, y) в метрах."""
+def _project_many(lonlat: Sequence[Sequence[float]], bbox: geo.Bbox) -> tuple[np.ndarray, np.ndarray]:
+    """Векторная версия geo.project: массив [lon, lat] → (x, y) в метрах."""
     arr = np.asarray(lonlat, dtype=float).reshape(-1, 2)
-    x = base.EARTH_RADIUS_M * math.cos(math.radians(bbox.lat0)) * np.radians(arr[:, 0] - bbox.lon0)
-    y = base.EARTH_RADIUS_M * np.radians(arr[:, 1] - bbox.lat0)
+    x = geo.EARTH_RADIUS_M * math.cos(math.radians(bbox.lat0)) * np.radians(arr[:, 0] - bbox.lon0)
+    y = geo.EARTH_RADIUS_M * np.radians(arr[:, 1] - bbox.lat0)
     return x, y
 
 
-def project_points(lon: Sequence[float], lat: Sequence[float], bbox: base.Bbox = BBOX) -> tuple[np.ndarray, np.ndarray]:
+def project_points(lon: Sequence[float], lat: Sequence[float], bbox: geo.Bbox = BBOX) -> tuple[np.ndarray, np.ndarray]:
     return _project_many(np.column_stack([lon, lat]), bbox)
 
 
-def build(refresh: bool = False, bbox: base.Bbox = BBOX) -> tuple[Grid, dict[str, np.ndarray], dict]:
+def build(refresh: bool = False, bbox: geo.Bbox = BBOX) -> tuple[Grid, dict[str, np.ndarray], dict]:
     """Сетка + признаки из снимков OSM. Возвращает и метаданные для отчёта."""
     payload = load_green()
-    habitat = base.collect_patches(payload["elements"], (base.HABITAT_TAGS,), bbox)
-    grass = base.collect_patches(payload["elements"], (base.GRASS_TAGS,), bbox)
+    habitat = geo.collect_patches(payload["elements"], (geo.HABITAT_TAGS,), bbox)
+    grass = geo.collect_patches(payload["elements"], (geo.GRASS_TAGS,), bbox)
     urban = load_urban(refresh)
     grid = make_grid(bbox)
     features = compute_features(grid, habitat, grass, urban, bbox)

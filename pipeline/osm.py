@@ -9,9 +9,10 @@ import time
 from pathlib import Path
 from typing import Mapping
 
-from pipeline.config import BBOX, RAW_DIR, base
+from pipeline import geo
+from pipeline.config import BBOX, RAW_DIR
 
-GREEN_CACHE = base.CACHE_NAME  # osm_green.json — ответ на запрос «Среда + газоны»
+GREEN_CACHE = geo.CACHE_NAME  # osm_green.json — ответ на запрос «Среда + газоны»
 SITES_CACHE = "osm_sites.json"
 # Общественные учреждения с территорией: там можно договориться о цветнике.
 SITE_TAGS: Mapping[str, frozenset] = {
@@ -23,12 +24,12 @@ RETRY_WAIT_S = 60
 
 def green_query() -> str:
     """Запрос зелёных зон и газонов — ровно как в пробе, чтобы кеш совпадал."""
-    return base.build_overpass_query(BBOX, (base.HABITAT_TAGS, base.GRASS_TAGS))
+    return geo.build_overpass_query(BBOX, (geo.HABITAT_TAGS, geo.GRASS_TAGS))
 
 
 def sites_query() -> str:
     """Запрос школ, детсадов, вузов, колледжей, больниц и поликлиник (way и relation с геометрией)."""
-    return base.build_overpass_query(BBOX, (SITE_TAGS,))
+    return geo.build_overpass_query(BBOX, (SITE_TAGS,))
 
 
 def fetch_with_retries(query: str, cache_path: Path, refresh: bool = False,
@@ -36,7 +37,7 @@ def fetch_with_retries(query: str, cache_path: Path, refresh: bool = False,
     """Берёт ответ из кеша или с зеркал Overpass; если все зеркала заняты — ждёт и пробует снова."""
     for attempt in range(1, retries + 1):
         try:
-            return base.fetch_overpass(query, cache_path, refresh)
+            return geo.fetch_overpass(query, cache_path, refresh)
         except RuntimeError:
             if attempt == retries:
                 raise

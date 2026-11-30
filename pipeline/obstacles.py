@@ -18,7 +18,8 @@ from shapely import STRtree
 from shapely.geometry import LineString, Polygon
 from shapely.geometry.base import BaseGeometry
 
-from pipeline.config import BBOX, RAW_DIR, base
+from pipeline import geo
+from pipeline.config import BBOX, RAW_DIR
 from pipeline.osm import fetch_with_retries
 
 OBSTACLES_CACHE = "osm_obstacles.json"
@@ -38,7 +39,7 @@ RAILWAYS = ("rail", "light_rail", "narrow_gauge", "tram")
 UNDERGROUND = frozenset({"yes", "building_passage", "culvert"})
 
 
-def tile_boxes(bbox: base.Bbox = BBOX, tiles: int = TILES) -> list[tuple[float, float, float, float]]:
+def tile_boxes(bbox: geo.Bbox = BBOX, tiles: int = TILES) -> list[tuple[float, float, float, float]]:
     """Плитки рамки (юг, запад, север, восток)."""
     dlat, dlon = (bbox.north - bbox.south) / tiles, (bbox.east - bbox.west) / tiles
     return [(round(bbox.south + i * dlat, 6), round(bbox.west + j * dlon, 6),
@@ -50,7 +51,7 @@ def tile_query(tile: tuple[float, float, float, float]) -> str:
     area = "({},{},{},{})".format(*tile)
     highway = "|".join(HIGHWAYS)
     railway = "|".join(RAILWAYS)
-    return (f"[out:json][timeout:{base.OVERPASS_TIMEOUT_S}];("
+    return (f"[out:json][timeout:{geo.OVERPASS_TIMEOUT_S}];("
             f'way["building"]{area};way["highway"~"^({highway})$"]{area};way["railway"~"^({railway})$"]{area};'
             f");out geom qt;")
 
@@ -79,7 +80,7 @@ def classify(tags: Mapping[str, str]) -> str | None:
 
 
 def compact(payloads: Sequence[Mapping], near: Sequence[BaseGeometry], near_m: float = NEAR_SITES_M,
-            bbox: base.Bbox = BBOX) -> dict:
+            bbox: geo.Bbox = BBOX) -> dict:
     """Ужатый снимок: здания и пути (без повторов между плитками) ближе near_m к геометриям near."""
     tree = STRtree(list(near)) if near else None
     seen: set[int] = set()
@@ -103,8 +104,8 @@ def compact(payloads: Sequence[Mapping], near: Sequence[BaseGeometry], near_m: f
             "tiles": tile_boxes(), "near_sites_m": near_m, "buildings": buildings, "lines": lines}
 
 
-def _geom(kind: str, coords: Sequence[Sequence[float]], bbox: base.Bbox) -> BaseGeometry | None:
-    xy = [base.project(lon, lat, bbox) for lon, lat in coords]
+def _geom(kind: str, coords: Sequence[Sequence[float]], bbox: geo.Bbox) -> BaseGeometry | None:
+    xy = [geo.project(lon, lat, bbox) for lon, lat in coords]
     if kind == "building":
         if len(xy) < 4 or xy[0] != xy[-1]:
             return None
@@ -118,7 +119,7 @@ def load_snapshot(cache_dir: Path) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-def obstacle_tree(snapshot: Mapping | None, bbox: base.Bbox = BBOX,
+def obstacle_tree(snapshot: Mapping | None, bbox: geo.Bbox = BBOX,
                   clearance_m: float = BUILDING_CLEARANCE_M) -> STRtree | None:
     """Где клумбу ставить нельзя: здания + 3 м и полосы дорог и путей, в дереве для быстрого поиска (метры)."""
     if not snapshot:

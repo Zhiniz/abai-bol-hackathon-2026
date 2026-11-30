@@ -28,8 +28,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from pipeline import features as feat
-from pipeline import gbif
-from pipeline.config import BBOX, ROOT, SEED, WEB_DATA_DIR, base
+from pipeline import gbif, geo
+from pipeline.config import BBOX, ROOT, SEED, WEB_DATA_DIR
 
 BLOCK_M = 2000.0
 N_FOLDS = 5
@@ -44,14 +44,14 @@ MODEL_FEATURES = (
 # Эти признаки сильно скошены (много нулей и длинный хвост) — для логрега берём log(1 + x).
 LOG_FEATURES = ("dist_green_m", "dist_large_park_m", "green_ha_500m", "buildings_per_km2", "roads_km_per_km2")
 # Наибольшая возможная green_ha_500m: все 13 соседних клеток целиком зелёные (13 × 6,25 га).
-CIRCLE_500_HA = len(feat.neighbour_offsets()) * feat.CELL_M**2 / base.M2_PER_HA
+CIRCLE_500_HA = len(feat.neighbour_offsets()) * feat.CELL_M**2 / geo.M2_PER_HA
 EXPERT_WEIGHTS = {"green_share": 0.4, "green_500_share": 0.3, "near_large_park": 0.3}
 EXPERT_DIST_SCALE_M = 300.0
 
 
 # ---------- Метки и блоки ----------
 
-def cell_counts(grid: feat.Grid, records: Sequence[Mapping], bbox: base.Bbox = BBOX) -> np.ndarray:
+def cell_counts(grid: feat.Grid, records: Sequence[Mapping], bbox: geo.Bbox = BBOX) -> np.ndarray:
     """Сколько записей GBIF попало в каждую клетку."""
     if not records:
         return np.zeros(len(grid))
@@ -168,10 +168,10 @@ def choose(model: CvResult, best_base: CvResult, min_wins: int = 4) -> bool:
 
 def suitability_payload(
     grid: feat.Grid, score: np.ndarray, model_name: str, chosen: CvResult, best_base: CvResult,
-    coefficients: Mapping[str, float], extra: Mapping, bbox: base.Bbox = BBOX,
+    coefficients: Mapping[str, float], extra: Mapping, bbox: geo.Bbox = BBOX,
 ) -> dict:
     """Формат docs/DATA-CONTRACT.md + поля сверх контракта (веб их игнорирует)."""
-    lon, lat = zip(*(base.unproject(x, y, bbox) for x, y in zip(grid.x, grid.y)))
+    lon, lat = zip(*(geo.unproject(x, y, bbox) for x, y in zip(grid.x, grid.y)))
     cells = [[round(lo, 5), round(la, 5), round(float(s), 3)] for lo, la, s in zip(lon, lat, score)]
     return {
         "cell_m": int(grid.cell_m),

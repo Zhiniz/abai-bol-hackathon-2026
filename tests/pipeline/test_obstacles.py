@@ -3,13 +3,13 @@ import pytest
 from shapely import STRtree
 from shapely.geometry import LineString, box
 
+from pipeline import geo
 from pipeline import obstacles as O
 from pipeline import sites as S
-from pipeline.config import base
 
 
 def node(x, y):
-    lon, lat = base.unproject(x, y, base.BBOX)
+    lon, lat = geo.unproject(x, y, geo.BBOX)
     return {"lon": lon, "lat": lat}
 
 
@@ -29,7 +29,7 @@ def test_classify_skips_tunnels_and_non_buildings():
 def test_tiles_cover_the_frame():
     tiles = O.tile_boxes(tiles=2)
     assert len(tiles) == 4
-    assert min(t[0] for t in tiles) == base.BBOX.south and max(t[3] for t in tiles) == base.BBOX.east
+    assert min(t[0] for t in tiles) == geo.BBOX.south and max(t[3] for t in tiles) == geo.BBOX.east
 
 
 def test_compact_keeps_only_obstacles_near_sites_and_drops_duplicates():

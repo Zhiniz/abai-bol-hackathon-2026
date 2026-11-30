@@ -4,14 +4,14 @@ import pytest
 from shapely.geometry import LineString, box
 
 from pipeline import features as feat
-from pipeline.config import base
+from pipeline import geo
 
-SMALL = base.Bbox(south=43.25, west=76.925, north=43.2545, east=76.9312)  # ~500 × 500 м
+SMALL = geo.Bbox(south=43.25, west=76.925, north=43.2545, east=76.9312)  # ~500 × 500 м
 
 
 def test_grid_covers_bbox_with_250m_cells():
     grid = feat.make_grid(SMALL, 250)
-    x1, y1 = base.project(SMALL.east, SMALL.north, SMALL)
+    x1, y1 = geo.project(SMALL.east, SMALL.north, SMALL)
     assert grid.x.min() == pytest.approx(grid.x0 + 125)
     assert grid.x.max() + 125 >= x1 and grid.y.max() + 125 >= y1
     assert len(grid) == (grid.row.max() + 1) * (grid.col.max() + 1)
@@ -42,7 +42,7 @@ def test_nearest_distance_zero_inside_and_metric_outside():
 
 
 def test_neighbour_sum_uses_radius():
-    grid = feat.make_grid(base.Bbox(43.24, 76.91, 43.26, 76.94), 250)
+    grid = feat.make_grid(geo.Bbox(43.24, 76.91, 43.26, 76.94), 250)
     ncols = grid.col.max() + 1
     centre = int((grid.row.max() // 2) * ncols + ncols // 2)
     values = np.zeros(len(grid))

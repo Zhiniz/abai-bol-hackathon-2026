@@ -1,9 +1,9 @@
 """Тесты площадок: учреждения, газоны, фильтры, адрес."""
 import pytest
+from test_patches import GRASS, PARK, rect_way
 
 from pipeline import sites as S
 from pipeline.patches import build_patches
-from test_patches import GRASS, PARK, rect_way
 
 
 def test_address_joins_street_and_house_number():
