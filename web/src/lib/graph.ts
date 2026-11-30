@@ -77,6 +77,8 @@ export interface PatchInfo {
 export interface Network {
   nPatches: number;
   nSites: number;
+  /** Площадь площадок, м² — для ничьих в оптимизаторе. */
+  siteArea: number[];
   /** 1 — пятно участвует в графе (нацпарк исключён, если excludeNp). */
   active: Uint8Array;
   weight: Float64Array;
@@ -94,6 +96,7 @@ export interface Network {
 export interface NetworkOptions {
   weighting?: Weighting;
   excludeNp?: boolean;
+  siteArea?: number[];
 }
 
 export function buildNetwork(
@@ -128,6 +131,7 @@ export function buildNetwork(
   return {
     nPatches: n,
     nSites,
+    siteArea: opts.siteArea ?? new Array(nSites).fill(0),
     active,
     weight,
     totalWeight,

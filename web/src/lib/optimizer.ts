@@ -1,46 +1,39 @@
-// Жадный оптимизатор мест посадки.
+// Жадный оптимизатор мест посадки. Правила — как в pipeline/optimizer.py и docs/DATA-CONTRACT.md,
+// чтобы браузер давал тот же выбор, что results.json (сверяет vitest на реальных данных).
 //
 // Как для доски:
-// 1. При пороге d пятна собраны в компоненты (graph.ts). Площадка s «касается» компонент,
-//    в которых есть пятно ближе d к ней (рёбра sp). Две площадки ближе d друг к другу (ss) тоже связаны.
-// 2. Кандидаты — одиночные площадки и цепочки из 2–3 площадок. Цепочка — путь s–t или s–t–u
-//    по рёбрам ss ≤ d: по отдельности её площадки разрыв не закрывают, а вместе — да
-//    (возражение 6 в разделе 9 docs/CASE-BREAKDOWN.md).
-// 3. На каждом шаге считаем прирост Σw² (сумма квадратов весов групп) от каждого кандидата
-//    и берём лучший. У цепочки прирост делится на число площадок — так честно сравнить
-//    «одна клумба» и «три клумбы». При равенстве: меньше площадок, затем меньшие номера.
-// 4. Выбранные площадки остаются в графе: следующие кандидаты могут соединиться и через них.
-// 5. Останавливаемся, когда набрали N площадок или ни один кандидат ничего не соединяет.
+// 1. При пороге d пятна собраны в компоненты (graph.ts). Площадка «достаёт» до групп, в которых есть
+//    пятно ближе d (рёбра sp), и до уже выбранных площадок ближе d (рёбра ss).
+// 2. Ход — одна площадка; цепочка из двух соседних площадок (ss ≤ d), каждая из которых достаёт
+//    до группы, которой нет у другой; или цепочка из трёх s–m–u (m посередине может не доставать ни до чего).
+//    По отдельности площадки цепочки разрыв не закрывают, а вместе — да (возражение 6, раздел 9 разбора).
+// 3. Прирост хода — на сколько вырастет Σw² (сумма квадратов весов групп) после слияния групп,
+//    до которых он достаёт. Сравниваем прирост НА ОДНУ площадку: прирост / длина хода.
+// 4. Ничья: меньше площадок → больше суммарная площадь → меньшие номера.
+// 5. N считается в площадках: ход длиннее остатка бюджета не рассматривается.
+//    Стоп, когда ни один ход ничего не соединяет.
 
 import { UnionFind, evaluatePlacements, siteLinks } from './graph';
 import type { Network, PatchState } from './graph';
 
 export interface GreedyStep {
   step: number;
+  /** Площадки хода; у цепочки — по порядку пути (s, t) или (s, m, u). */
   sites: number[];
   chain: boolean;
+  /** Сколько площадок потрачено к концу шага. */
+  nSites: number;
   /** Индекс связности после шага. */
   index: number;
-  /** Сколько пятен получили связь с более крупной группой (как в пробе 8.3). */
+  /** Сколько пятен получили связь с более крупной группой: сумма слитых групп без крупнейшей. */
   joined: number;
-  /** Размеры (в пятнах) групп, которые соединил шаг, по убыванию. */
+  /** Размеры (в пятнах) слитых групп, по убыванию. */
   groupSizes: number[];
   /** Прирост индекса за шаг. */
   gain: number;
 }
 
-export interface Candidate {
-  sites: number[]; // по возрастанию
-  /** Компоненты пятен, которых касается кандидат. */
-  links: number[];
-}
-
-export interface CandidatePool {
-  links: number[][]; // по площадкам
-  singles: Candidate[];
-  chains: Candidate[];
-}
-
+/** Слияние двух отсортированных массивов без повторов. */
 function union(a: number[], b: number[]): number[] {
   const out: number[] = [];
   let i = 0;
@@ -67,11 +60,6 @@ function subset(a: number[], b: number[]): boolean {
   return true;
 }
 
-function lexLess(a: number[], b: number[]): boolean {
-  for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] < b[i];
-  return a.length < b.length;
-}
-
 /** Соседи площадки по ss при пороге d. */
 export function siteNeighbors(net: Network, s: number, d: number): number[] {
   const out: number[] = [];
@@ -79,191 +67,159 @@ export function siteNeighbors(net: Network, s: number, d: number): number[] {
   return out;
 }
 
-/**
- * Кандидаты при пороге d.
- * Цепочка берётся, только если каждая её крайняя площадка добавляет компоненту, которой нет у остальных,
- * и связи цепочки охватывают ≥ 2 компоненты. Из цепочек с одинаковым набором связей оставляем одну:
- * с меньшим числом площадок, затем с меньшими номерами. Цепочку, чей набор совпадает с набором
- * одиночной площадки, не берём — одиночная дешевле.
- * Для средней площадки t среди соседей с одинаковым набором связей берём соседа с меньшим номером
- * (они взаимозаменяемы), иначе тройки растут квадратично.
- */
-export function buildCandidates(net: Network, state: PatchState, maxChain = 3): CandidatePool {
-  const d = state.d;
-  const links = Array.from({ length: net.nSites }, (_, s) => siteLinks(net, state, s));
-  const keyOf = (l: number[]) => l.join(',');
-  const singles: Candidate[] = links.map((l, s) => ({ sites: [s], links: l }));
-  const singleKeys = new Set(singles.filter((c) => c.links.length >= 2).map((c) => keyOf(c.links)));
-  const chainByKey = new Map<string, Candidate>();
+interface Move {
+  sites: number[];
+  gain: number;
+  area: number;
+  sorted: number[];
+}
 
-  const offer = (sites: number[], l: number[]) => {
-    if (l.length < 2) return;
-    const key = keyOf(l);
-    if (singleKeys.has(key)) return;
-    const sorted = [...sites].sort((a, b) => a - b);
-    const prev = chainByKey.get(key);
-    if (!prev || sorted.length < prev.sites.length || (sorted.length === prev.sites.length && lexLess(sorted, prev.sites))) {
-      chainByKey.set(key, { sites: sorted, links: l });
-    }
-  };
-
-  if (maxChain >= 2) {
-    for (let s = 0; s < net.nSites; s++) {
-      const ls = links[s];
-      const nbrs = siteNeighbors(net, s, d);
-      // Пары s–t.
-      if (ls.length > 0) {
-        for (const t of nbrs) {
-          if (t <= s || links[t].length === 0) continue;
-          const u = union(ls, links[t]);
-          if (u.length > ls.length && u.length > links[t].length) offer([s, t], u);
-        }
-      }
-      // Тройки с серединой s: крайние a–s–b.
-      if (maxChain >= 3) {
-        const reps = new Map<string, number>();
-        for (const t of nbrs) {
-          if (links[t].length === 0) continue;
-          const k = keyOf(links[t]);
-          const cur = reps.get(k);
-          if (cur === undefined || t < cur) reps.set(k, t);
-        }
-        const ends = [...reps.values()].sort((a, b) => a - b);
-        for (let i = 0; i < ends.length; i++) {
-          const a = ends[i];
-          const la = union(links[a], ls);
-          for (let j = i + 1; j < ends.length; j++) {
-            const b = ends[j];
-            const lb = links[b];
-            if (subset(lb, la)) continue; // b ничего не добавляет
-            const lsb = union(ls, lb);
-            if (subset(links[a], lsb)) continue; // a ничего не добавляет
-            offer([a, s, b], union(la, lb));
-          }
-        }
-      }
-    }
-  }
-  const chains = [...chainByKey.values()].sort((p, q) => (lexLess(p.sites, q.sites) ? -1 : 1));
-  return { links, singles, chains };
+/** a лучше b? Прирост на площадку (точно, без деления), меньше площадок, больше площадь, меньшие id. */
+function better(a: Move, b: Move): boolean {
+  const ka = a.sites.length;
+  const kb = b.sites.length;
+  const l = a.gain * kb;
+  const r = b.gain * ka;
+  if (l !== r) return l > r;
+  if (ka !== kb) return ka < kb;
+  if (a.area !== b.area) return a.area > b.area;
+  for (let i = 0; i < ka; i++) if (a.sorted[i] !== b.sorted[i]) return a.sorted[i] < b.sorted[i];
+  return false;
 }
 
 export interface GreedyOptions {
   maxChain?: number;
-  pool?: CandidatePool;
 }
 
-/** Жадный выбор до n площадок. */
+/** Жадный выбор, пока не потрачено n площадок. */
 export function greedy(net: Network, state: PatchState, n: number, opts: GreedyOptions = {}): GreedyStep[] {
-  const pool = opts.pool ?? buildCandidates(net, state, opts.maxChain ?? 3);
+  const maxChain = opts.maxChain ?? 3;
   const nc = state.nComp;
+  const M = net.nSites;
+  const area = net.siteArea;
   const total = net.totalWeight;
-  const uf = new UnionFind(nc + net.nSites);
-  // Вес и размер группы хранятся в корне.
-  const w = new Float64Array(nc + net.nSites);
-  const size = new Float64Array(nc + net.nSites);
+  const links = Array.from({ length: M }, (_, s) => siteLinks(net, state, s));
+  const near = Array.from({ length: M }, (_, s) => siteNeighbors(net, s, state.d));
+  // Узлы: компоненты пятен 0..nc-1, площадки nc..nc+M-1. Вес и размер (в пятнах) — в корне.
+  const uf = new UnionFind(nc + M);
+  const w = new Float64Array(nc + M);
+  const size = new Float64Array(nc + M);
   w.set(state.compWeight);
   for (let c = 0; c < nc; c++) size[c] = state.compSize[c];
   let sumSq = state.sumSq;
-  const placed = new Uint8Array(net.nSites);
-  // Размещённые соседи каждой площадки (по ss ≤ d).
-  const placedNbrs: number[][] = Array.from({ length: net.nSites }, () => []);
-  const nbrCache = new Map<number, number[]>();
-  const nbrs = (s: number) => {
-    let v = nbrCache.get(s);
-    if (!v) nbrCache.set(s, (v = siteNeighbors(net, s, state.d)));
-    return v;
-  };
+  const chosen = new Uint8Array(M);
 
-  const roots = new Set<number>();
-  const touched = (sites: number[]) => {
-    roots.clear();
-    for (const s of sites) {
-      for (const c of pool.links[s]) roots.add(uf.find(c));
-      for (const p of placedNbrs[s]) roots.add(uf.find(nc + p));
-    }
-    return roots;
+  const rootsOf = (s: number): number[] => {
+    const set = new Set<number>();
+    for (const c of links[s]) set.add(uf.find(c));
+    for (const t of near[s]) if (chosen[t]) set.add(uf.find(nc + t));
+    return [...set].sort((x, y) => x - y);
   };
-  const gainOf = (sites: number[]) => {
-    const r = touched(sites);
-    if (r.size < 2) return 0;
+  const gainOf = (roots: number[]) => {
     let sum = 0;
     let sq = 0;
-    for (const x of r) {
-      sum += w[x];
-      sq += w[x] * w[x];
+    for (const r of roots) {
+      sum += w[r];
+      sq += w[r] * w[r];
     }
     return sum * sum - sq;
   };
+  const makeMove = (sites: number[], gain: number): Move => ({
+    sites,
+    gain,
+    area: sites.reduce((acc, s) => acc + area[s], 0),
+    sorted: [...sites].sort((x, y) => x - y),
+  });
 
   const steps: GreedyStep[] = [];
   let used = 0;
-  let singles = pool.singles;
-  let chains = pool.chains;
   while (used < n) {
-    const budget = n - used;
-    let best: Candidate | null = null;
-    let bestScore = 0;
-    const consider = (c: Candidate) => {
-      if (c.sites.length > budget) return;
-      const g = gainOf(c.sites);
-      if (g <= 0) return;
-      const score = g / c.sites.length;
-      if (
-        !best ||
-        score > bestScore ||
-        (score === bestScore &&
-          (c.sites.length < best.sites.length || (c.sites.length === best.sites.length && lexLess(c.sites, best.sites))))
-      ) {
-        best = c;
-        bestScore = score;
-      }
+    const chainCap = Math.min(maxChain, n - used);
+    // Группы, до которых достаёт каждая свободная площадка, — пересчитываем на каждом шаге.
+    const reach: number[][] = Array.from({ length: M }, (_, s) => (chosen[s] ? [] : rootsOf(s)));
+    let best: Move | null = null;
+    let bestPerSite = 0; // лучший прирост на площадку — для точного отсечения троек
+    const offer = (m: Move) => {
+      if (m.gain > 0 && (!best || better(m, best))) best = m;
     };
-    for (const c of singles) consider(c);
-    for (const c of chains) consider(c);
-    if (!best) break;
-    const chosen: Candidate = best;
-
-    // Применяем: объединяем все затронутые группы и сами площадки.
-    const r = [...touched(chosen.sites)];
-    const sizes = r.map((x) => size[x]).sort((a, b) => b - a);
-    const joined = sizes.reduce((a, b) => a + b, 0) - sizes[0];
-    for (const x of r) sumSq -= w[x] * w[x];
-    for (const s of chosen.sites) {
-      for (const c of pool.links[s]) uf.union(nc + s, c);
-      for (const p of placedNbrs[s]) uf.union(nc + s, nc + p);
+    for (let s = 0; s < M; s++) {
+      if (chosen[s] || reach[s].length < 2) continue;
+      const g = gainOf(reach[s]);
+      bestPerSite = Math.max(bestPerSite, g);
+      offer(makeMove([s], g));
     }
-    // Цепочка внутри связна по построению; на всякий случай связываем её площадки явно.
-    for (let i = 1; i < chosen.sites.length; i++) uf.union(nc + chosen.sites[0], nc + chosen.sites[i]);
-    const root = uf.find(nc + chosen.sites[0]);
+    if (chainCap >= 2) {
+      for (let s = 0; s < M; s++) {
+        const a = reach[s];
+        if (chosen[s] || !a.length) continue;
+        for (const t of near[s]) {
+          if (t <= s || chosen[t]) continue;
+          const b = reach[t];
+          if (!b.length || subset(a, b) || subset(b, a)) continue; // иначе хватит одной площадки
+          const g = gainOf(union(a, b));
+          bestPerSite = Math.max(bestPerSite, g / 2);
+          offer(makeMove([s, t], g));
+        }
+      }
+    }
+    if (chainCap >= 3) {
+      for (let m = 0; m < M; m++) {
+        if (chosen[m]) continue;
+        // Для каждого набора групп соседа — один представитель: с большей площадью, затем с меньшим id.
+        // Прирост зависит только от групп, поэтому остальные соседи с тем же набором не нужны.
+        const reps = new Map<string, number>();
+        for (const t of near[m]) {
+          if (chosen[t] || !reach[t].length) continue;
+          const key = reach[t].join(',');
+          const cur = reps.get(key);
+          if (cur === undefined || area[t] > area[cur] || (area[t] === area[cur] && t < cur)) reps.set(key, t);
+        }
+        if (reps.size < 2) continue;
+        const ends = [...reps.values()].sort((x, y) => x - y);
+        let everything = reach[m];
+        for (const t of ends) everything = union(everything, reach[t]);
+        if (gainOf(everything) / 3 <= bestPerSite) continue; // даже лучшая тройка тут не выиграет
+        for (let i = 0; i < ends.length; i++) {
+          const withA = union(reach[m], reach[ends[i]]);
+          for (let j = i + 1; j < ends.length; j++) offer(makeMove([ends[i], m, ends[j]], gainOf(union(withA, reach[ends[j]]))));
+        }
+      }
+    }
+    if (!best) break;
+    const move: Move = best;
+
+    // Применяем ход: сливаем все группы, до которых он достаёт, и сами площадки.
+    const rootSet = new Set<number>();
+    for (const s of move.sites) for (const r of reach[s]) rootSet.add(r);
+    const roots = [...rootSet];
+    const sizes = roots.map((r) => size[r]).sort((x, y) => y - x);
+    sumSq += gainOf(roots);
     let mw = 0;
     let ms = 0;
-    for (const x of r) {
-      mw += w[x];
-      ms += size[x];
+    for (const r of roots) {
+      mw += w[r];
+      ms += size[r];
     }
+    const nodes = [...roots, ...move.sites.map((s) => nc + s)];
+    for (const x of nodes.slice(1)) uf.union(nodes[0], x);
+    const root = uf.find(nodes[0]);
     w[root] = mw;
     size[root] = ms;
-    sumSq += mw * mw;
+    for (const s of move.sites) chosen[s] = 1;
+    used += move.sites.length;
 
-    for (const s of chosen.sites) {
-      placed[s] = 1;
-      for (const t of nbrs(s)) placedNbrs[t].push(s);
-    }
-    used += chosen.sites.length;
     const prevIndex = steps.length ? steps[steps.length - 1].index : state.index;
     const index = total > 0 ? sumSq / (total * total) : 0;
     steps.push({
       step: steps.length + 1,
-      sites: chosen.sites,
-      chain: chosen.sites.length > 1,
+      sites: move.sites,
+      chain: move.sites.length > 1,
+      nSites: used,
       index,
-      joined,
+      joined: sizes.reduce((x, y) => x + y, 0) - sizes[0],
       groupSizes: sizes,
       gain: index - prevIndex,
     });
-    singles = singles.filter((c) => !placed[c.sites[0]]);
-    chains = chains.filter((c) => !c.sites.some((s) => placed[s]));
   }
   return steps;
 }
@@ -294,7 +250,7 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-/** Квантиль с линейной интерполяцией (как numpy.percentile по умолчанию). */
+/** Квантиль с линейной интерполяцией (как statistics.quantiles(method="inclusive") и numpy по умолчанию). */
 export function quantile(sorted: number[], q: number): number {
   if (sorted.length === 0) return NaN;
   const pos = (sorted.length - 1) * q;
@@ -310,28 +266,35 @@ export interface RandomBaseline {
   runs: number;
 }
 
-/** База: n случайных площадок из всех, runs повторов с фиксированным зерном. */
-export function randomBaseline(
-  net: Network,
-  state: PatchState,
-  n: number,
-  runs = 100,
-  seed = 20261130,
-  pool?: CandidatePool,
-): RandomBaseline {
-  const links = pool?.links ?? Array.from({ length: net.nSites }, (_, s) => siteLinks(net, state, s));
+/** Площадки, у которых есть хотя бы одно пятно (не нацпарк) ближе d, — из них берёт случайная база. */
+export function touchingSites(net: Network, d: number): number[] {
+  const out: number[] = [];
+  for (let s = 0; s < net.nSites; s++) if (net.siteToPatches[s].some(([, dist]) => dist <= d)) out.push(s);
+  return out;
+}
+
+/**
+ * Случайная база как в пайплайне: runs раз берём nMax площадок без повторов из touchingSites
+ * и считаем индекс после первых k (k = 1..nMax). Генератор другой (mulberry32), поэтому числа
+ * близки к results.json, но не совпадают; когда сценарий есть в results.json, показываем его.
+ */
+export function randomCurves(net: Network, state: PatchState, nMax = 20, runs = 100, seed = 20261130): RandomBaseline[] {
+  const pool = touchingSites(net, state.d);
+  const links = Array.from({ length: net.nSites }, (_, s) => siteLinks(net, state, s));
   const rnd = mulberry32(seed);
-  const k = Math.min(n, net.nSites);
-  const ids = Array.from({ length: net.nSites }, (_, i) => i);
-  const values: number[] = [];
+  const k = Math.min(nMax, pool.length);
+  const ids = [...pool];
+  const values: number[][] = Array.from({ length: k }, () => []);
   for (let r = 0; r < runs; r++) {
     // Частичное перемешивание Фишера — Йетса: первые k элементов — случайная выборка.
     for (let i = 0; i < k; i++) {
       const j = i + Math.floor(rnd() * (ids.length - i));
       [ids[i], ids[j]] = [ids[j], ids[i]];
     }
-    values.push(indexForSites(net, state, ids.slice(0, k), links));
+    for (let m = 1; m <= k; m++) values[m - 1].push(indexForSites(net, state, ids.slice(0, m), links));
   }
-  values.sort((a, b) => a - b);
-  return { median: quantile(values, 0.5), p10: quantile(values, 0.1), p90: quantile(values, 0.9), runs };
+  return values.map((v) => {
+    v.sort((a, b) => a - b);
+    return { median: quantile(v, 0.5), p10: quantile(v, 0.1), p90: quantile(v, 0.9), runs };
+  });
 }

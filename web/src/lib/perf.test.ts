@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildNetwork, patchComponents } from './graph';
-import { buildCandidates, greedy, mulberry32, randomBaseline } from './optimizer';
+import { greedy, mulberry32, randomCurves } from './optimizer';
 import type { EdgeTriple } from './types';
 
 // Синтетический город размером с Алматы: ~4500 пятен-кругов и 5000 площадок.
@@ -58,17 +58,16 @@ describe('скорость', () => {
     for (const [d, n] of [[300, 10], [300, 20], [500, 20]] as const) {
       const t0 = performance.now();
       const st = patchComponents(net, d);
-      const pool = buildCandidates(net, st);
-      const steps = greedy(net, st, n, { pool });
+      const steps = greedy(net, st, n);
       const ms = performance.now() - t0;
-      console.log(`d=${d} N=${n}: ${st.nComp} компонент, ${pool.chains.length} цепочек, ${steps.length} шагов, ${ms.toFixed(0)} мс`);
+      console.log(`d=${d} N=${n}: ${st.nComp} компонент, ${steps.length} шагов, ${ms.toFixed(0)} мс`);
       expect(steps.length).toBeGreaterThan(0);
       expect(ms).toBeLessThan(1000);
     }
     const t1 = performance.now();
-    randomBaseline(net, patchComponents(net, 300), 10, 100);
+    randomCurves(net, patchComponents(net, 300), 20, 100);
     const ms = performance.now() - t1;
-    console.log(`random 100×10: ${ms.toFixed(0)} мс`);
+    console.log(`random 100×20: ${ms.toFixed(0)} мс`);
     expect(ms).toBeLessThan(1000);
   }, 60_000);
 });

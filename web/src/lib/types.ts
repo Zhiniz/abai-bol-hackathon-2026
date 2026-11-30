@@ -74,6 +74,8 @@ export type EdgeTriple = [number, number, number];
 
 export interface EdgesFile {
   max_m: number;
+  /** Рёбра прорежены, но компоненты при любом d те же (docs/DATA-CONTRACT.md). */
+  sparse?: boolean;
   pp: EdgeTriple[];
   sp: EdgeTriple[];
   ss: EdgeTriple[];
@@ -82,6 +84,8 @@ export interface EdgesFile {
 export interface GreedyStepJson {
   step: number;
   sites: number[];
+  n_sites: number;
+  groups?: number[];
   index: number;
   joined: number;
   chain: boolean;
@@ -99,12 +103,16 @@ export interface ScenarioJson {
   greedy: GreedyStepJson[];
   random: Record<string, RandomStat>;
   random_runs: number;
+  random_pool?: number;
   seed: number;
+  sort?: GreedyStepJson[];
+  sort_bridgeable?: number;
 }
 
 export interface ResultsFile {
   weight: 'count' | 'area';
   exclude_np: boolean;
+  n_max?: number;
   scenarios: Record<string, ScenarioJson>;
 }
 
