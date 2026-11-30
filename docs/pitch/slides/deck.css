@@ -1,0 +1,207 @@
+/* AraCity — слайды 1920×1080. Палитра и шрифты — как в продукте (web/src/index.css). */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=block');
+
+:root {
+  --paper: #f3eee2;
+  --card: #fffcf5;
+  --card-2: #f8f2e5;
+  --line: #e4d9c2;
+  --ink: #2a2a20;
+  --ink-2: #4b4838;
+  --muted: #7a7460;
+  --honey: #e39b12;
+  --honey-2: #f2b544;
+  --honey-deep: #a86a05;
+  --honey-pale: #fbefd2;
+  --leaf: #2f7a4d;
+  --leaf-deep: #1f5636;
+  --sage: #86ae9c;
+  --terra: #d2553a;
+  --np: #c9cfbf;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@page {
+  size: 1920px 1080px;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #d9d2c2;
+}
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: lining-nums;
+}
+
+.slide {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--paper);
+  page-break-after: always;
+  break-after: page;
+}
+
+/* ——— Типографика ——— */
+.kicker {
+  position: absolute;
+  font: 600 22px/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--honey-deep);
+}
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+h1 {
+  font-size: 150px;
+  line-height: 0.95;
+}
+h2 {
+  position: absolute;
+  font-size: 74px;
+  line-height: 1.04;
+}
+p {
+  margin: 0;
+}
+.lead {
+  font-size: 34px;
+  line-height: 1.32;
+  color: var(--ink-2);
+}
+.body {
+  font-size: 28px;
+  line-height: 1.36;
+  color: var(--ink-2);
+}
+.big-num {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  color: var(--leaf-deep);
+}
+.honey {
+  color: var(--honey-deep);
+}
+.leaf {
+  color: var(--leaf);
+}
+.terra {
+  color: var(--terra);
+}
+.muted {
+  color: var(--muted);
+}
+b,
+strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Источники мелким шрифтом внизу слайда */
+.src {
+  position: absolute;
+  left: 96px;
+  right: 96px;
+  bottom: 34px;
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.pageno {
+  position: absolute;
+  right: 56px;
+  top: 52px;
+  font: 600 20px/1 var(--sans);
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+/* Логотип-соты, как в шапке продукта */
+.hex {
+  display: inline-block;
+  width: 56px;
+  height: 64px;
+  background: var(--honey);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  position: relative;
+  vertical-align: middle;
+}
+.hex::after {
+  content: '';
+  position: absolute;
+  inset: 15px 13px;
+  background: var(--leaf);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+/* Номер-сота, как маркеры мест на карте */
+.cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 70px;
+  background: var(--honey);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  font: 700 30px/1 var(--sans);
+  color: var(--ink);
+}
+
+/* Скриншоты продукта: настоящие кадры, скруглённые как окно браузера */
+.shot {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 0 2px 0 rgba(60, 45, 10, 0.05), 0 30px 60px -28px rgba(60, 45, 10, 0.45);
+  border: 1px solid var(--line);
+}
+.shot img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+.shot--bleed {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Подписи прямо на слайде */
+.note {
+  position: absolute;
+  font-size: 24px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.tag {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--honey-pale);
+  color: var(--honey-deep);
+  font: 600 20px/1.2 var(--sans);
+}
+.rule {
+  position: absolute;
+  height: 2px;
+  background: var(--line);
+}

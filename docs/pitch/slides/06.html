@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>AraCity — 6</title>
+<link rel="stylesheet" href="deck.css">
+<script src="deck.js"></script>
+<style>
+  .s6 .kicker { left: 96px; top: 96px; }
+  .s6 h2 { left: 96px; top: 140px; width: 1100px; font-size: 62px; }
+  .s6 #chart6 { position: absolute; left: 96px; top: 320px; width: 1060px; height: 600px; overflow: visible; }
+  .s6 .lab { position: absolute; font-size: 24px; line-height: 1.25; }
+  .s6 .axis { position: absolute; font-size: 21px; color: var(--muted); }
+  .s6 .side { position: absolute; left: 1260px; width: 580px; }
+  .s6 .side .big-num { font-size: 96px; white-space: nowrap; }
+  .s6 .side p { font-size: 26px; line-height: 1.32; color: var(--ink-2); }
+  .s6 table { position: absolute; left: 1260px; top: 760px; width: 580px; border-collapse: collapse; font-size: 23px; color: var(--ink-2); }
+  .s6 th, .s6 td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .s6 th:first-child, .s6 td:first-child { text-align: left; }
+  .s6 th { font-weight: 600; color: var(--muted); font-size: 19px; }
+</style>
+</head>
+<body>
+<section class="slide s6">
+  <div class="kicker" data-t>Результаты · порог 300 м</div>
+  <h2 data-t>Десять клумб в нужных местах против десяти случайных</h2>
+
+  <svg id="chart6" viewBox="0 0 1060 620"></svg>
+  <div class="lab leaf" style="left:915px;top:375px;width:320px" data-t><b class="leaf">наш жадный выбор</b><br><span style="font-size:21px;color:var(--honey-deep)">оранжевые точки — цепочки</span></div>
+  <div class="lab" style="left:915px;top:500px;width:320px;color:#5d8a76" data-t><b style="color:#5d8a76">сортировка</b>: соседние группы по размеру</div>
+  <div class="lab muted" style="left:915px;top:740px;width:320px" data-t><b class="muted">случайные точки</b>: медиана 100 прогонов</div>
+  <div class="axis" style="left:186px;top:930px;width:710px;text-align:center" data-t>число точек посадки (цепочка тратит 2–3)</div>
+
+  <div class="side" style="top:320px">
+    <div class="big-num" data-t>0,353 <span class="honey">→ 0,592</span></div>
+    <p style="margin-top:14px" data-t>индекс CCP после 10 точек; после 20 — 0,604. Сортировка упирается в 0,516, случайные точки индекс не меняют.</p>
+  </div>
+  <div class="side" style="top:590px">
+    <p data-t><b>Группу из 187 пятен</b> жадный выбор находит на 4-й точке (цепочка: гимназия № 38 и газон), без цепочек — на 7-й, сортировка — ни разу за 20.</p>
+  </div>
+  <table>
+    <tr><th data-t>d</th><th data-t>до</th><th data-t>10 точек</th><th data-t>20 точек</th><th data-t>сортировка</th></tr>
+    <tr><td data-t>200 м</td><td data-t>0,309</td><td data-t>0,340</td><td data-t>0,395</td><td data-t>0,338</td></tr>
+    <tr><td data-t><b>300 м</b></td><td data-t>0,353</td><td data-t><b>0,592</b></td><td data-t><b>0,604</b></td><td data-t>0,516</td></tr>
+    <tr><td data-t>500 м</td><td data-t>0,731</td><td data-t>0,831</td><td data-t>0,872</td><td data-t>0,767</td></tr>
+  </table>
+
+  <p class="src" data-t>docs/evals/optimizer.md, прогон 2026-11-30 14:07; web/public/data/results.json. По числу пятен, без нацпарка. «10 точек» — шаги, уложившиеся в 10 точек (при 300 м это 9); карта тратит ровно 10 и показывает 0,594.</p>
+</section>
+<script>
+(function () {
+  const R = window.DATASET && window.DATASET.results;
+  const svg = document.getElementById('chart6');
+  if (!R || !svg) return;
+  const sc = R.scenarios['300'];
+  const W = 1060, H = 600, L = 90, Rr = 260, T = 20, B = 60;
+  const x = (n) => L + (n / 20) * (W - L - Rr);
+  const lo = 0.30, hi = 0.65;
+  const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const stepPath = (pts, before) => {
+    let d = `M${x(0)},${y(before)}`;
+    for (const p of pts) d += ` H${x(p.n_sites)} V${y(p.index)}`;
+    return d + ` H${x(20)}`;
+  };
+  let s = '';
+  // сетка
+  for (const v of [0.35, 0.45, 0.55, 0.65]) {
+    s += `<line x1="${L}" x2="${x(20)}" y1="${y(v)}" y2="${y(v)}" stroke="#E4D9C2" stroke-width="2"/>`;
+    s += `<text x="${L - 16}" y="${y(v) + 8}" text-anchor="end" font-family="Inter" font-size="22" fill="#7A7460">${v.toFixed(2).replace('.', ',')}</text>`;
+  }
+  for (const n of [0, 5, 10, 15, 20]) s += `<text x="${x(n)}" y="${H - 22}" text-anchor="middle" font-family="Inter" font-size="22" fill="#7A7460">${n}</text>`;
+  s += `<line x1="${x(10)}" x2="${x(10)}" y1="${T}" y2="${H - B}" stroke="#E39B12" stroke-width="2" stroke-dasharray="6 8"/>`;
+  // случайный
+  const rnd = Object.entries(sc.random).map(([k, v]) => ({ n_sites: +k, index: v.median })).sort((a, b) => a.n_sites - b.n_sites);
+  s += `<path d="${stepPath(rnd, sc.before)}" fill="none" stroke="#7A7460" stroke-width="4" stroke-dasharray="10 9"/>`;
+  // сортировка
+  s += `<path d="${stepPath(sc.sort, sc.before)}" fill="none" stroke="#86AE9C" stroke-width="6"/>`;
+  // жадный
+  s += `<path d="${stepPath(sc.greedy, sc.before)}" fill="none" stroke="#1F5636" stroke-width="8" stroke-linejoin="round"/>`;
+  for (const p of sc.greedy) s += `<circle cx="${x(p.n_sites)}" cy="${y(p.index)}" r="${p.chain ? 9 : 6}" fill="${p.chain ? '#E39B12' : '#1F5636'}"/>`;
+  // подпись первого шага
+  const g1 = sc.greedy[0];
+  s += `<text x="${x(1) + 16}" y="${y(g1.index) + 40}" font-family="Inter" font-size="22" fill="#4B4838">1-я точка: +${(g1.index - sc.before).toFixed(3).replace('.', ',')}</text>`;
+  svg.innerHTML = s;
+})();
+</script>
+</body>
+</html>

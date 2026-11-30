@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>AraCity — 10</title>
+<link rel="stylesheet" href="deck.css">
+<script src="deck.js"></script>
+<style>
+  .s10 .shot { right: 0; top: 0; }
+  .s10 .veil { position: absolute; left: 1000px; top: 0; width: 160px; height: 1080px; background: linear-gradient(90deg, var(--paper), rgba(243,238,226,0)); }
+  .s10 .kicker { left: 96px; top: 96px; }
+  .s10 h2 { left: 96px; top: 140px; width: 920px; font-size: 60px; }
+  .s10 .team { position: absolute; left: 96px; top: 340px; width: 880px; }
+  .s10 .member { display: grid; grid-template-columns: 330px 1fr; padding: 14px 0; border-top: 1px solid var(--line); font-size: 27px; color: var(--ink-2); }
+  .s10 .member b { color: var(--ink); }
+  .s10 .qr { position: absolute; top: 680px; width: 400px; }
+  .s10 .qr .box { width: 190px; height: 190px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+  .s10 .qr img { width: 100%; height: 100%; display: block; }
+  .s10 .qr p { margin-top: 14px; font-size: 22px; line-height: 1.3; color: var(--ink-2); }
+  .s10 .qr p b { display: block; font-size: 26px; }
+  .s10 .ask { position: absolute; left: 1220px; top: 840px; width: 620px; padding: 24px 30px; background: rgba(255,252,245,.95); border: 1px solid var(--line); border-radius: 20px; font-size: 28px; line-height: 1.3; color: var(--ink); box-shadow: 0 20px 40px -24px rgba(60,45,10,.45); }
+</style>
+</head>
+<body>
+<section class="slide s10">
+  <div class="shot shot--bleed" style="width:860px" data-crop="410 200 560 700" data-img="shot-04-whatif" data-alt="Своя клумба у школы на карте AraCity"></div>
+  <div class="veil"></div>
+
+  <div class="kicker" data-t>Команда</div>
+  <h2 data-t>Откройте карту и поставьте клумбу у своей школы</h2>
+
+  <div class="team">
+    <div class="member" data-t><b>TODO: имя</b>TODO: роль</div>
+    <div class="member" data-t><b>TODO: имя</b>TODO: роль</div>
+    <div class="member" data-t><b>TODO: имя</b>TODO: роль</div>
+  </div>
+
+  <div class="qr" style="left:96px">
+    <div class="box"><img src="../assets/qr-demo.svg" alt="QR: демо"></div>
+    <p data-t><b>Демо</b>zhiniz.github.io/<br>abai-bol-hackathon-2026</p>
+  </div>
+  <div class="qr" style="left:520px">
+    <div class="box"><img src="../assets/qr-repo.svg" alt="QR: репозиторий"></div>
+    <p data-t><b>Код и замеры</b>github.com/Zhiniz/<br>abai-bol-hackathon-2026</p>
+  </div>
+
+  <div class="ask" data-t>Добавьте <b>#demo</b> к ссылке — карта сама проиграет весь сценарий.</div>
+</section>
+</body>
+</html>
