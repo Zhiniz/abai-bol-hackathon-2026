@@ -11,3 +11,22 @@ python scripts/probe_green_network.py --cache-dir data/snapshot
 python scripts/probe_bridges.py --cache-dir data/snapshot
 python scripts/plot_green_network.py --cache-dir data/snapshot
 ```
+
+# Здания и дороги OpenStreetMap
+
+`osm_urban.json` — ужатый ответ Overpass на запрос `urban_query()` из `pipeline/features.py`: центры всех полигонов `building` (214 329) и линии автодорог `highway` = motorway … service (42 744) в той же рамке. Снимок базы OSM — 2026-11-30T08:22:19Z. Координаты округлены до 5 знаков. Полный ответ (92 МБ) кешируется в `data/raw/` и в git не попадает. Лицензия та же — ODbL 1.0, © участники OpenStreetMap.
+
+# Снимок данных GBIF
+
+Выгрузка через GBIF occurrence search API (`https://api.gbif.org/v1/occurrence/search`, страницы по 300 записей) кодом `pipeline/gbif.py`. Фильтры: рамка 43.15–43.35° с. ш., 76.75–77.10° в. д., `hasCoordinate=true`, `hasGeospatialIssue=false`. После выгрузки отброшены записи с погрешностью координат больше 1000 м и дубликаты «та же точка + та же дата». Записи хранятся строками в порядке поля `fields`: `key, taxon, lat, lon, date, basisOfRecord, coordinateUncertaintyInMeters, license, datasetKey`. `key` — номер записи GBIF: запись открывается по адресу `https://www.gbif.org/occurrence/<key>`.
+
+- `gbif_pollinators.json` — опылители: Apidae 4334, Megachilidae 7911, Andrenidae 7901, Halictidae 7908, Colletidae 7905, Melittidae 4345, Syrphidae 6920, Lepidoptera 797 (taxonKey из GBIF Backbone, Colletidae и Melittidae найдены через `/v1/species/match`). Выгружено 2026-11-30 13:22 UTC+5. До очистки 2255 записей, после — 1401 (отброшено 632 дубликата и 222 записи с погрешностью > 1000 м). Colletidae и Melittidae в рамке — 0 записей.
+- `gbif_background.json` — фон с тем же перекосом наблюдателей (target-group background, Phillips et al. 2009, doi:10.1890/07-2153.1): Plantae 6, Insecta 216 без семейств и отрядов опылителей, Arachnida 367, Fungi 5. Выгружено 2026-11-30 13:48 UTC+5. До очистки 21 390 записей (Plantae 16 856, Insecta без опылителей 2290, Arachnida 1439, Fungi 805), после — 15 578 (отброшено 4171 дубликат и 1641 запись с погрешностью > 1000 м). После очистки: Plantae 12 681, Insecta 1771, Fungi 629, Arachnida 497; из них наблюдения людей (`HUMAN_OBSERVATION`) — 15 167.
+
+**Источники записей.** Опылители: iNaturalist Research-grade Observations — 1261 запись из 1401 (doi:10.15468/ab3s5x); остальные 140 — из 11 наборов, в основном музейные коллекции и штрихкодирование: Estonian University of Life Sciences Entomological Collection — 60 (doi:10.15468/qn6223), iBOL — 19 (doi:10.15468/inygc6), University of Tartu Natural History Museum — 17 (doi:10.15468/6hfnux), Observation.org — 11 (doi:10.15468/5nilie) и др. Фон: iNaturalist — 14 664 из 15 578, Pl@ntNet automatically identified occurrences — 392 (doi:10.15468/mma2ec), Spider fauna of the Balkhash-Alakol basin, IZRK collection — 113 (doi:10.15468/5wwewh), Pl@ntNet observations — 66 (doi:10.15468/gtebaa); всего 64 набора. Полные счётчики по `datasetKey` — в поле `summary.by_dataset` каждого файла.
+
+**Лицензии записей.** Опылители: CC BY-NC 4.0 — 1101, CC BY 4.0 — 249, CC0 — 51. Фон: CC BY-NC 4.0 — 11 975, CC BY 4.0 — 3481, CC0 — 122. Записи CC BY-NC нельзя использовать в коммерческих целях; для некоммерческого школьного проекта это допустимо с указанием авторства.
+
+**Цитирование.** Выгрузка сделана через search API, а не через download API, поэтому единого DOI на выгрузку нет (download API требует учётной записи GBIF — не делали). Ссылка: GBIF.org (30 November 2026) GBIF Occurrence Search, https://api.gbif.org/v1/occurrence/search, фильтры выше; плюс DOI наборов данных из списка выше.
+
+Воспроизведение модели на этих снимках без сети: `python -m pipeline.model`. Перевыгрузка GBIF и зданий с дорогами из OSM (перезаписывает снимки): `python -m pipeline.model --refresh`.

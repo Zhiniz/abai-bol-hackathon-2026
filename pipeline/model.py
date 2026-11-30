@@ -330,11 +330,41 @@ def run(refresh: bool = False) -> dict:
     return payload
 
 
+def seed_check(n_seeds: int) -> None:
+    """Проверка после прогона (в правило выбора НЕ входит): зависит ли вывод от того,
+    как блоки случайно разложены по фолдам. Повторяем блочную проверку с seed 1..n."""
+    pol_snap, bg_snap = gbif.load_all(False)
+    grid, table, _ = feat.build(False)
+    labels = make_labels(cell_counts(grid, gbif.records_of(pol_snap)), cell_counts(grid, gbif.records_of(bg_snap)))
+    used = labels >= 0
+    y = labels[used]
+    sub = {k: v[used] for k, v in table.items()}
+    X = design_matrix(sub, MODEL_FEATURES)
+    blocks = block_ids(grid)
+    rows = []
+    for seed in range(1, n_seeds + 1):
+        folds = assign_folds(blocks, N_FOLDS, seed)[used]
+        lr = cv_model("logreg", make_logreg, X, y, folds)
+        green = cv_score("green", sub["green_share"], y, folds)
+        expert = cv_score("expert", expert_score(sub), y, folds)
+        rows.append((lr.mean, green.mean, expert.mean, choose(lr, green)))
+    arr = np.array([r[:3] for r in rows])
+    diff = arr[:, 0] - arr[:, 1]
+    print(f"seed 1..{n_seeds}: средний AUC logreg {arr[:, 0].mean():.3f}, доля зелени {arr[:, 1].mean():.3f}, "
+          f"экспертная формула {arr[:, 2].mean():.3f}")
+    print(f"logreg − доля зелени: от {diff.min():+.3f} до {diff.max():+.3f}; "
+          f"правило выбора выполнено в {sum(r[3] for r in rows)} из {n_seeds}")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Модель пригодности клеток для опылителей.")
     parser.add_argument("--refresh", action="store_true", help="скачать GBIF и OSM заново")
+    parser.add_argument("--seed-check", type=int, metavar="N", help="только проверка устойчивости: N раскладок блоков")
     args = parser.parse_args(argv)
-    run(args.refresh)
+    if args.seed_check:
+        seed_check(args.seed_check)
+    else:
+        run(args.refresh)
     return 0
 
 
