@@ -3,20 +3,25 @@ import { AttributionControl, Map as MlMap, Marker, NavigationControl, setWorkerU
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { firstSymbolLayer, loadBasemap } from './basemap';
+import { firstSymbolLayer, labelField, loadBasemap, nameLayers } from './basemap';
+import { suitabilityImage } from './suitability';
 import { CLS, COLORS } from '../theme';
 import type { Model, Placement } from '../data/model';
 import { placementKey, placementLonLat } from '../data/model';
 import type { LonLat, SuitabilityFile } from '../lib/types';
+import type { T } from '../i18n';
+import type { MapView as MapViewState } from '../state/url';
 
 // Воркер MapLibre собираем через Vite: путь по умолчанию (рядом с модулем) ломается после сборки.
 setWorkerUrl(workerUrl);
 
 export interface MapApi {
   flyTo: (ll: LonLat, zoom?: number) => void;
+  /** Вид на город (центр, где большинство пятен). */
   fitAll: () => void;
   /** Сдвинуть карту, если точка спрятана под карточкой. */
   reveal: (ll: LonLat, mobile: boolean) => void;
+  getView: () => MapViewState;
 }
 
 type Geo = GeoJSON.FeatureCollection;
@@ -27,74 +32,98 @@ interface Props {
   patchClass: Uint8Array;
   edgesGeo: Geo | null;
   linksGeo: Geo;
+  hotGeo: Geo | null;
   placements: Placement[];
-  stepOf: Map<string, number>;
+  /** Подпись места на карте: «3», «3а»; у своих клумб — пусто. */
+  labelOf: Map<string, string>;
+  /** Бейдж прироста у своих клумб: «+0,012». */
+  badgeOf: Map<string, string>;
   selectedKey: string | null;
   showSites: boolean;
   suitability: SuitabilityFile | null;
   showSuit: boolean;
   whatIf: boolean;
+  lang: 'ru' | 'kk';
+  t: T;
+  initialView?: MapViewState;
   padding: { left: number; bottom: number; top: number; right: number };
   onMapClick: (ll: LonLat) => void;
   onSiteClick: (site: number) => void;
   onPlacementClick: (key: string) => void;
   onReady: (api: MapApi) => void;
   onBasemap: (online: boolean) => void;
+  onViewChange: (v: MapViewState) => void;
 }
 
-/** Ячейки пригодности — квадраты cell_m×cell_m вокруг центра. */
-function suitabilityGeo(s: SuitabilityFile): Geo {
-  const half = s.cell_m / 2;
-  const dLat = half / 111_195;
-  return {
-    type: 'FeatureCollection',
-    features: s.cells.map(([lon, lat, score]) => {
-      const dLon = half / (111_195 * Math.cos((lat * Math.PI) / 180));
-      return {
-        type: 'Feature',
-        properties: { score },
-        geometry: {
-          type: 'Polygon',
-          coordinates: [[[lon - dLon, lat - dLat], [lon + dLon, lat - dLat], [lon + dLon, lat + dLat], [lon - dLon, lat + dLat], [lon - dLon, lat - dLat]]],
-        },
-      };
-    }),
-  };
-}
+const FLOWER =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="6.5" r="3.6"/><circle cx="17.2" cy="10.3" r="3.6"/><circle cx="15.2" cy="16.4" r="3.6"/><circle cx="8.8" cy="16.4" r="3.6"/><circle cx="6.8" cy="10.3" r="3.6"/></g><circle cx="12" cy="12" r="3" fill="#FFF3C9"/></svg>';
 
 /** Обёртку двигает MapLibre (transform), а анимируем внутреннюю кнопку — иначе маркер «прыгает» в угол. */
-function bedElement(p: Placement, step: number | undefined): { wrap: HTMLElement; el: HTMLElement } {
+function bedElement(p: Placement, label: string, t: T): { wrap: HTMLElement; el: HTMLElement; badge: HTMLElement } {
   const wrap = document.createElement('div');
   wrap.className = 'bed-wrap';
   const el = document.createElement('button');
   el.type = 'button';
-  el.setAttribute('aria-label', step ? `Место ${step}` : 'Клумба');
+  el.setAttribute('aria-label', label ? t('map.place', { k: label }) : t('map.bed'));
   wrap.append(el);
-  el.className = `bed ${p.by === 'opt' ? 'bed--opt' : 'bed--user'} bed--pop`;
-  if (p.by === 'opt' && step) el.innerHTML = `<span>${step}</span>`;
-  else el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="6.5" r="3.6"/><circle cx="17.2" cy="10.3" r="3.6"/><circle cx="15.2" cy="16.4" r="3.6"/><circle cx="8.8" cy="16.4" r="3.6"/><circle cx="6.8" cy="10.3" r="3.6"/></g><circle cx="12" cy="12" r="3" fill="#FFF3C9"/></svg>';
+  const long = label.length > 1;
+  el.className = `bed ${p.by === 'opt' ? 'bed--opt' : 'bed--user'} ${long ? 'bed--long' : ''} bed--pop`;
+  if (p.by === 'opt' && label) {
+    const span = document.createElement('span');
+    span.textContent = label;
+    el.append(span);
+  } else el.innerHTML = FLOWER;
+  const badge = document.createElement('span');
+  badge.className = 'bed__badge';
+  badge.hidden = true;
+  wrap.append(badge);
   el.addEventListener('animationend', () => el.classList.remove('bed--pop'), { once: true });
-  return { wrap, el };
+  return { wrap, el, badge };
+}
+
+/** Рамка города: 10–90-й процентиль центров пятен (без нацпарка) — без пустых окраин рамки. */
+function cityBounds(model: Model): [[number, number], [number, number]] | null {
+  const lons: number[] = [];
+  const lats: number[] = [];
+  model.data.patches.features.forEach((f, i) => {
+    if (f.properties.np || f.properties.np_part) return;
+    lons.push(model.centroids[i][0]);
+    lats.push(model.centroids[i][1]);
+  });
+  if (!lons.length) return null;
+  lons.sort((a, b) => a - b);
+  lats.sort((a, b) => a - b);
+  const q = (arr: number[], p: number) => arr[Math.min(arr.length - 1, Math.max(0, Math.round((arr.length - 1) * p)))];
+  const lo = lons.length > 50 ? 0.06 : 0;
+  return [
+    [q(lons, lo), q(lats, lo)],
+    [q(lons, 1 - lo), q(lats, 1 - lo)],
+  ];
 }
 
 export function MapView(props: Props) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const [ready, setReady] = useState(false);
+  const [style, setStyle] = useState<StyleSpecification | null>(null);
   const prevClass = useRef<Uint8Array | null>(null);
-  const markers = useRef(new globalThis.Map<string, { marker: Marker; el: HTMLElement }>());
-  // Обработчики кликов меняются при каждом рендере — держим последние в ref.
+  const markers = useRef(new globalThis.Map<string, MarkerRec>());
+  // Обработчики кликов меняются при каждом рендере — держим последние в ref (обновляем в эффекте).
   const handlers = useRef(props);
-  handlers.current = props;
+  useEffect(() => {
+    handlers.current = props;
+  });
   const { model } = props;
 
   // Инициализация карты — один раз.
   useEffect(() => {
     let cancelled = false;
     let map: MlMap | null = null;
-    loadBasemap().then(({ style, online }) => {
+    const h = () => handlers.current;
+    loadBasemap(h().lang).then(({ style, online }) => {
       if (cancelled || !box.current) return;
-      handlers.current.onBasemap(online);
+      h().onBasemap(online);
+      const mobile = matchMedia('(max-width: 760px)').matches;
       const m = new MlMap({
         container: box.current,
         style,
@@ -111,7 +140,7 @@ export function MapView(props: Props) {
       m.addControl(
         new AttributionControl({
           // На телефоне — свёрнутая кнопка «i», на десктопе подпись видна целиком.
-          compact: matchMedia('(max-width: 760px)').matches,
+          compact: mobile,
           customAttribution: online
             ? undefined
             : '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">участники OpenStreetMap</a>, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noreferrer">ODbL</a>',
@@ -124,26 +153,36 @@ export function MapView(props: Props) {
       m.on('load', () => {
         if (cancelled) return;
         addLayers(m, model, style);
-        fit(m, model, handlers.current.padding, false);
+        setStyle(style);
+        const v = h().initialView;
+        if (v) m.jumpTo({ center: v.center, zoom: v.zoom });
+        else fit(m, model, h().padding, false);
         setReady(true);
-        handlers.current.onReady({
-          flyTo: (ll, zoom = 15) => m.flyTo({ center: ll, zoom, padding: handlers.current.padding, speed: 1.2 }),
-          fitAll: () => fit(m, model, handlers.current.padding, true),
-          reveal: (ll, mobile) => {
+        h().onReady({
+          flyTo: (ll, zoom = 15) => m.flyTo({ center: ll, zoom, padding: h().padding, speed: 1.1 }),
+          fitAll: () => fit(m, model, h().padding, true),
+          reveal: (ll, isMobile) => {
             const p = m.project(ll);
-            const { clientWidth: w, clientHeight: h } = m.getContainer();
-            const hidden = mobile ? p.y > h * 0.3 : p.x > w - 480 || p.x < 410;
-            if (hidden) m.easeTo({ center: ll, padding: mobile ? { top: 70, bottom: h * 0.7, left: 0, right: 0 } : { left: 410, right: 460, top: 0, bottom: 0 }, duration: 600 });
+            const { clientWidth: w, clientHeight: hh } = m.getContainer();
+            const hidden = isMobile ? p.y > hh * 0.3 || p.y < 80 : p.x > w - 480 || p.x < 410 || p.y < 60 || p.y > hh - 60;
+            if (hidden)
+              m.easeTo({ center: ll, padding: isMobile ? { top: 70, bottom: hh * 0.7, left: 0, right: 0 } : { left: 410, right: 460, top: 0, bottom: 0 }, duration: 600 });
           },
+          getView: () => ({ zoom: m.getZoom(), center: [m.getCenter().lng, m.getCenter().lat] }),
         });
       });
+      m.on('zoom', () => spreadChains(m, markers.current));
+      m.on('moveend', () => h().onViewChange({ zoom: m.getZoom(), center: [m.getCenter().lng, m.getCenter().lat] }));
       m.on('click', (e) => {
-        const hit = m.queryRenderedFeatures(e.point, { layers: ['sites'] });
-        if (hit.length && hit[0].properties) handlers.current.onSiteClick(Number(hit[0].properties.id));
-        else handlers.current.onMapClick([e.lngLat.lng, e.lngLat.lat]);
+        const layers = ['hot', 'sites'].filter((id) => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
+        const hit = layers.length ? m.queryRenderedFeatures(e.point, { layers }) : [];
+        if (hit.length && hit[0].properties) h().onSiteClick(Number(hit[0].properties.id));
+        else h().onMapClick([e.lngLat.lng, e.lngLat.lat]);
       });
-      m.on('mouseenter', 'sites', () => (m.getCanvas().style.cursor = 'pointer'));
-      m.on('mouseleave', 'sites', () => (m.getCanvas().style.cursor = ''));
+      for (const id of ['sites', 'hot']) {
+        m.on('mouseenter', id, () => (m.getCanvas().style.cursor = 'pointer'));
+        m.on('mouseleave', id, () => (m.getCanvas().style.cursor = h().whatIf ? 'crosshair' : ''));
+      }
     });
     return () => {
       cancelled = true;
@@ -181,34 +220,55 @@ export function MapView(props: Props) {
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    map.setLayoutProperty('sites', 'visibility', props.showSites ? 'visible' : 'none');
-  }, [ready, props.showSites]);
+    (map.getSource('hot') as GeoJSONSource).setData(props.hotGeo ?? EMPTY);
+    map.setLayoutProperty('hot', 'visibility', props.hotGeo ? 'visible' : 'none');
+  }, [ready, props.hotGeo]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
+    map.setLayoutProperty('sites', 'visibility', props.showSites ? 'visible' : 'none');
+  }, [ready, props.showSites]);
+
+  // Подписи подложки — на языке интерфейса.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !style) return;
+    for (const id of nameLayers(style)) if (map.getLayer(id)) map.setLayoutProperty(id, 'text-field', labelField(props.lang));
+  }, [ready, style, props.lang]);
+
+  // Пригодность — растровая картинка с плавной интерполяцией между клетками (без видимой сетки).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
     if (props.suitability && !map.getSource('suit')) {
-      map.addSource('suit', {
-        type: 'geojson',
-        data: suitabilityGeo(props.suitability),
-        attribution: 'Пригодность: данные <a href="https://www.gbif.org" target="_blank" rel="noreferrer">GBIF.org</a>',
-      });
-      map.addLayer(
-        {
-          id: 'suit',
-          type: 'fill',
-          source: 'suit',
-          paint: {
-            'fill-color': ['interpolate', ['linear'], ['get', 'score'], 0, '#FBF3DA', 0.35, '#F2CF6B', 0.7, '#D98A2B', 1, '#A6521C'],
-            'fill-opacity': ['interpolate', ['linear'], ['get', 'score'], 0, 0.05, 0.2, 0.35, 1, 0.62],
-            'fill-opacity-transition': { duration: 400 },
+      const img = suitabilityImage(props.suitability, model.origin);
+      if (img) {
+        map.addSource('suit', {
+          type: 'image',
+          url: img.url,
+          coordinates: img.corners,
+        });
+        map.addLayer(
+          {
+            id: 'suit',
+            type: 'raster',
+            source: 'suit',
+            paint: { 'raster-opacity': 0.55, 'raster-resampling': 'linear', 'raster-fade-duration': 0, 'raster-opacity-transition': { duration: 400 } },
           },
-        },
-        'patches-fill',
-      );
+          'patches-fill',
+        );
+        // У картинки нет своей атрибуции — подпись GBIF.org несёт пустой слой, видимый вместе с пригодностью.
+        map.addSource('suit-attr', {
+          type: 'geojson',
+          data: EMPTY,
+          attribution: `${handlers.current.t('layers.suit.attr')} <a href="https://www.gbif.org" target="_blank" rel="noreferrer">GBIF.org</a>`,
+        });
+        map.addLayer({ id: 'suit-attr', type: 'circle', source: 'suit-attr' });
+      }
     }
-    if (map.getLayer('suit')) map.setLayoutProperty('suit', 'visibility', props.showSuit ? 'visible' : 'none');
-  }, [ready, props.suitability, props.showSuit]);
+    for (const id of ['suit', 'suit-attr']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', props.showSuit ? 'visible' : 'none');
+  }, [ready, props.suitability, props.showSuit, model]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -216,56 +276,85 @@ export function MapView(props: Props) {
     map.getCanvas().style.cursor = props.whatIf ? 'crosshair' : '';
   }, [ready, props.whatIf]);
 
-  // Маркеры клумб: добавляем новые с анимацией, убираем лишние.
+  // Маркеры клумб: ключ — место и его подпись, поэтому смена номера пересоздаёт маркер.
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    const want = new globalThis.Map(props.placements.map((p) => [placementKey(p), p]));
-    for (const [key, m] of markers.current) {
-      if (!want.has(key)) {
+    const want = new globalThis.Map(props.placements.map((p) => [`${placementKey(p)}|${props.labelOf.get(placementKey(p)) ?? ''}|${props.lang}`, p]));
+    for (const [id, m] of markers.current) {
+      if (!want.has(id)) {
         m.marker.remove();
-        markers.current.delete(key);
+        markers.current.delete(id);
       }
     }
-    for (const [key, p] of want) {
-      if (markers.current.has(key)) continue;
-      const { wrap, el } = bedElement(p, props.stepOf.get(key));
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        handlers.current.onPlacementClick(key);
-      });
-      const marker = new Marker({ element: wrap }).setLngLat(placementLonLat(model, p)).addTo(map);
-      markers.current.set(key, { marker, el });
+    for (const [id, p] of want) {
+      const key = placementKey(p);
+      const label = props.labelOf.get(key) ?? '';
+      let m = markers.current.get(id);
+      if (!m) {
+        const { wrap, el, badge } = bedElement(p, props.labelOf.get(key) ?? '', props.t);
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handlers.current.onPlacementClick(key);
+        });
+        const marker = new Marker({ element: wrap }).setLngLat(placementLonLat(model, p)).addTo(map);
+        m = { marker, el, badge };
+        markers.current.set(id, m);
+      }
+      m.chain = /^\d+[а-г]$/.test(label) ? label.slice(0, -1) : undefined;
+      m.el.classList.toggle('bed--selected', key === props.selectedKey);
+      const badge = props.badgeOf.get(key);
+      m.badge.hidden = !badge;
+      m.badge.textContent = badge ?? '';
     }
-    for (const [key, m] of markers.current) m.el.classList.toggle('bed--selected', key === props.selectedKey);
-  }, [ready, props.placements, props.selectedKey, props.stepOf, model]);
+    spreadChains(map, markers.current);
+  }, [ready, props.placements, props.selectedKey, props.labelOf, props.badgeOf, props.lang, props.t, model]);
 
-  return <div ref={box} className="map" aria-label="Карта зелёных зон" />;
+  return <div ref={box} className="map" aria-label={props.t('map.aria')} />;
+}
+
+interface MarkerRec {
+  marker: Marker;
+  el: HTMLElement;
+  badge: HTMLElement;
+  /** Номер хода, если место — часть цепочки. */
+  chain?: string;
+}
+
+/** Места одной цепочки стоят рядом и на мелком масштабе накрывают друг друга — разводим их подписи в стороны. */
+function spreadChains(map: MlMap, markers: globalThis.Map<string, MarkerRec>) {
+  const groups = new globalThis.Map<string, MarkerRec[]>();
+  for (const m of markers.values()) {
+    if (!m.chain) {
+      m.marker.setOffset([0, 0]);
+      continue;
+    }
+    const list = groups.get(m.chain);
+    if (list) list.push(m);
+    else groups.set(m.chain, [m]);
+  }
+  for (const list of groups.values()) {
+    const pts = list.map((m) => map.project(m.marker.getLngLat()));
+    let close = false;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (pts[i].dist(pts[j]) < 40) close = true;
+    if (!close) {
+      for (const m of list) m.marker.setOffset([0, 0]);
+      continue;
+    }
+    // Ставим подписи в ряд вокруг середины цепочки: «а, б, в» слева направо.
+    const mx = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+    const my = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+    const order = list.map((m, i) => ({ m, i, label: m.el.textContent ?? '' })).sort((a, b) => a.label.localeCompare(b.label));
+    order.forEach(({ m, i }, k) => m.marker.setOffset([mx + (k - (list.length - 1) / 2) * 36 - pts[i].x, my - pts[i].y]));
+  }
 }
 
 function fit(map: MlMap, model: Model, padding: Props['padding'], animate: boolean) {
-  // Рамка по 2–98-му процентилю центров пятен: город крупнее, редкие окраинные пятна не растягивают вид.
-  const lons: number[] = [];
-  const lats: number[] = [];
-  model.data.patches.features.forEach((f, i) => {
-    if (f.properties.np) return;
-    lons.push(model.centroids[i][0]);
-    lats.push(model.centroids[i][1]);
-  });
-  if (!lons.length) return;
+  const b = cityBounds(model);
+  if (!b) return;
   // flyTo/easeTo с padding меняют постоянный отступ карты — сбрасываем, иначе отступы сложатся.
   map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
-  lons.sort((a, b) => a - b);
-  lats.sort((a, b) => a - b);
-  const q = (arr: number[], p: number) => arr[Math.min(arr.length - 1, Math.max(0, Math.round((arr.length - 1) * p)))];
-  const lo = lons.length > 50 ? 0.02 : 0;
-  map.fitBounds(
-    [
-      [q(lons, lo), q(lats, lo)],
-      [q(lons, 1 - lo), q(lats, 1 - lo)],
-    ],
-    { padding, animate, duration: animate ? 900 : 0 },
-  );
+  map.fitBounds(b, { padding, animate, duration: animate ? 900 : 0 });
 }
 
 function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
@@ -282,6 +371,7 @@ function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
   });
   map.addSource('edges', { type: 'geojson', data: EMPTY });
   map.addSource('links', { type: 'geojson', data: EMPTY });
+  map.addSource('hot', { type: 'geojson', data: EMPTY });
   map.addSource('sites', {
     type: 'geojson',
     data: model.data.sites as unknown as Geo,
@@ -296,7 +386,8 @@ function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
       id: 'edges',
       type: 'line',
       source: 'edges',
-      paint: { 'line-color': COLORS.edge, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.4, 15, 1.4], 'line-opacity': 0.4 },
+      layout: { 'line-cap': 'round' },
+      paint: { 'line-color': COLORS.edge, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 13, 2, 16, 3.2], 'line-opacity': 0.8 },
     },
     before,
   );
@@ -345,20 +436,6 @@ function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
     before,
   );
   map.addLayer({
-    id: 'links-glow',
-    type: 'line',
-    source: 'links',
-    layout: { 'line-cap': 'round' },
-    paint: { 'line-color': COLORS.link, 'line-width': 9, 'line-opacity': 0.22, 'line-blur': 4 },
-  });
-  map.addLayer({
-    id: 'links',
-    type: 'line',
-    source: 'links',
-    layout: { 'line-cap': 'round' },
-    paint: { 'line-color': ['case', ['get', 'pair'], '#B87508', COLORS.link], 'line-width': 2.4, 'line-dasharray': [1, 1.6] },
-  });
-  map.addLayer({
     id: 'sites',
     type: 'circle',
     source: 'sites',
@@ -371,4 +448,56 @@ function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
       'circle-opacity': 0.85,
     },
   });
+  // «Горячие» места для своей клумбы: чем больше прирост, тем крупнее круг.
+  map.addLayer({
+    id: 'hot',
+    type: 'circle',
+    source: 'hot',
+    layout: { visibility: 'none' },
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, ['+', 6, ['*', 9, ['get', 'share']]], 14, ['+', 8, ['*', 12, ['get', 'share']]]],
+      'circle-color': COLORS.hot,
+      'circle-opacity': 0.28,
+      'circle-stroke-color': COLORS.hot,
+      'circle-stroke-width': 1.6,
+      'circle-stroke-opacity': 0.85,
+    },
+  });
+  // Коридоры для пчёл: от клумбы до ближайшего края группы. У выбранного места — толще и с подписью.
+  map.addLayer({
+    id: 'links-glow',
+    type: 'line',
+    source: 'links',
+    filter: ['==', ['get', 'sel'], true],
+    layout: { 'line-cap': 'round' },
+    paint: { 'line-color': COLORS.link, 'line-width': 14, 'line-opacity': 0.3, 'line-blur': 5 },
+  });
+  map.addLayer({
+    id: 'links',
+    type: 'line',
+    source: 'links',
+    layout: { 'line-cap': 'round' },
+    paint: {
+      'line-color': ['match', ['get', 'kind'], 'chain', COLORS.chain, 'pair', COLORS.chain, COLORS.corridor],
+      'line-width': ['case', ['get', 'sel'], 5, ['==', ['get', 'kind'], 'chain'], 4, 3],
+      'line-dasharray': ['match', ['get', 'kind'], 'pair', ['literal', [1, 1.5]], ['literal', [1, 0]]],
+    },
+  });
+  if (style.glyphs) {
+    map.addLayer({
+      id: 'links-label',
+      type: 'symbol',
+      source: 'links',
+      filter: ['all', ['==', ['get', 'sel'], true], ['==', ['get', 'kind'], 'corr']],
+      layout: {
+        'symbol-placement': 'line-center',
+        'text-field': ['get', 'label'],
+        'text-size': 13,
+        'text-font': ['Noto Sans Bold'],
+        'text-offset': [0, -0.9],
+        'text-allow-overlap': true,
+      },
+      paint: { 'text-color': '#5A3A00', 'text-halo-color': '#FFF8E6', 'text-halo-width': 2 },
+    });
+  }
 }

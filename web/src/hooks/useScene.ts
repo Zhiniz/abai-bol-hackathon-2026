@@ -1,15 +1,18 @@
 // Всё, что выводится из (данные, d, N, посадки): компоненты, сцена, раскраска, линии, график.
-// Тяжёлое — в useMemo, чтобы ползунок не пересчитывал лишнего.
+// Тяжёлое — в useMemo; жадный выбор и случайная база считаются только когда ползунок остановился.
 
 import { useEffect, useMemo, useState } from 'react';
 import { patchComponents, prefixLength } from '../lib/graph';
 import type { PatchState } from '../lib/graph';
 import { greedy, randomCurves } from '../lib/optimizer';
 import type { GreedyStep } from '../lib/optimizer';
-import { evaluateScene, placementKey, placementLonLat, placementPatches } from '../data/model';
+import { corridors, evaluateScene, hotSites, placementKey, placementLonLat } from '../data/model';
 import type { Model, Placement, Scene } from '../data/model';
+import { buildLedger } from '../data/ledger';
+import type { Ledger } from '../data/ledger';
 import { CLS } from '../theme';
 import type { ChartData } from '../components/CompareChart';
+import type { ScenarioJson } from '../lib/types';
 
 type Geo = GeoJSON.FeatureCollection;
 
@@ -17,13 +20,25 @@ export interface SceneView {
   state: PatchState;
   steps: GreedyStep[] | null;
   placements: Placement[];
-  stepOf: Map<string, number>;
-  chainOf: Map<string, number>;
+  ledger: Ledger;
   scene: Scene;
   patchClass: Uint8Array;
   edgesGeo: Geo | null;
   linksGeo: Geo;
+  hotGeo: Geo | null;
+  hot: [number, number][];
   chart: ChartData | null;
+  /** Сценарий пайплайна для текущих d и веса (для ec_ha и сверки), если он есть. */
+  scenario: ScenarioJson | null;
+}
+
+/** Сценарии results.json для веса пятна. */
+export function scenariosFor(model: Model): Record<string, ScenarioJson> | undefined {
+  const res = model.data.results;
+  if (!res || !res.exclude_np) return undefined;
+  if (model.weighting === 'area') return res.scenarios_area;
+  if (model.weighting === 'quality') return res.scenarios_quality;
+  return res.weight === 'count' ? res.scenarios : undefined;
 }
 
 export function useScene(
@@ -34,27 +49,24 @@ export function useScene(
   revealed: number,
   user: Placement[],
   showEdges: boolean,
+  selected: string | null,
+  showHot: boolean,
 ): SceneView {
   const state = useMemo(() => patchComponents(model.net, d), [model, d]);
-  const steps = useMemo(() => (optOn ? greedy(model.net, state, n) : null), [model, state, n, optOn]);
+  // Жадный выбор — на порог, который перестал меняться: ползунок не пересчитывает его на каждом шаге.
+  const settledD = useSettled(d, 300);
+  const settledState = useMemo(() => patchComponents(model.net, settledD), [model, settledD]);
+  const steps = useMemo(() => (optOn ? greedy(model.net, settledState, n) : null), [model, settledState, n, optOn]);
 
-  const { placements, stepOf, chainOf } = useMemo(() => {
-    const stepOf = new Map<string, number>();
-    const chainOf = new Map<string, number>();
+  const placements = useMemo(() => {
     const opt: Placement[] = [];
-    for (const s of (steps ?? []).slice(0, revealed)) {
-      for (const site of s.sites) {
-        const p: Placement = { kind: 'site', site, by: 'opt', step: s.step };
-        opt.push(p);
-        stepOf.set(placementKey(p), s.step);
-        chainOf.set(placementKey(p), s.sites.length);
-      }
-    }
+    for (const s of (steps ?? []).slice(0, revealed)) for (const site of s.sites) opt.push({ kind: 'site', site, by: 'opt', step: s.step });
     const taken = new Set(opt.map(placementKey));
-    return { placements: [...opt, ...user.filter((u) => !taken.has(placementKey(u)))], stepOf, chainOf };
+    return [...opt, ...user.filter((u) => !taken.has(placementKey(u)))];
   }, [steps, revealed, user]);
 
   const scene = useMemo(() => evaluateScene(model, state, placements), [model, state, placements]);
+  const ledger = useMemo(() => buildLedger(model, state, placements), [model, state, placements]);
 
   const patchClass = useMemo(() => {
     const ev = scene.evaluation;
@@ -87,59 +99,79 @@ export function useScene(
     return { type: 'FeatureCollection', features } as Geo;
   }, [model, d, showEdges]);
 
+  // Коридоры: от каждой посадки до ближайшего края каждой группы, до которой она достаёт.
+  // У выбранной — толще и с подписью расстояния; между соседними посадками — линия цепочки.
   const linksGeo = useMemo(() => {
     const features: GeoJSON.Feature[] = [];
-    placements.forEach((p, k) => {
-      const from = placementLonLat(model, p);
-      // К каждой затронутой группе — линия до ближайшего пятна этой группы.
-      const seen = new Set<number>();
-      for (const [patch] of placementPatches(model, p, d)) {
-        const c = state.label[patch];
-        if (c < 0 || seen.has(c)) continue;
-        seen.add(c);
-        features.push({ type: 'Feature', properties: { pair: false, k }, geometry: { type: 'LineString', coordinates: [from, model.centroids[patch]] } });
+    placements.forEach((p) => {
+      const key = placementKey(p);
+      const sel = key === selected;
+      for (const c of corridors(model, state, p)) {
+        features.push({
+          type: 'Feature',
+          properties: { kind: 'corr', sel, label: `${Math.round(c.dist)} м` },
+          geometry: { type: 'LineString', coordinates: [c.from, c.to] },
+        });
       }
     });
     for (const [i, j] of scene.pairs) {
+      const a = placements[i];
+      const b = placements[j];
+      const chain = a.by === 'opt' && b.by === 'opt' && a.kind === 'site' && b.kind === 'site' && a.step === b.step;
+      const sel = placementKey(a) === selected || placementKey(b) === selected;
       features.push({
         type: 'Feature',
-        properties: { pair: true },
-        geometry: { type: 'LineString', coordinates: [placementLonLat(model, placements[i]), placementLonLat(model, placements[j])] },
+        properties: { kind: chain ? 'chain' : 'pair', sel, label: '' },
+        geometry: { type: 'LineString', coordinates: [placementLonLat(model, a), placementLonLat(model, b)] },
       });
     }
     return { type: 'FeatureCollection', features } as Geo;
-  }, [model, d, state, placements, scene]);
+  }, [model, state, placements, scene, selected]);
+
+  // «Горячие» места для своей клумбы — только в режиме клумбы.
+  const hot = useMemo(() => (showHot ? hotSites(model, state, placements, scene.evaluation, 30) : []), [showHot, model, state, placements, scene]);
+  const hotGeo = useMemo<Geo | null>(() => {
+    if (!showHot) return null;
+    const top = hot[0]?.[1] ?? 1;
+    return {
+      type: 'FeatureCollection',
+      features: hot.map(([site, gain], rank) => ({
+        type: 'Feature',
+        properties: { id: site, gain, share: gain / top, rank: rank + 1 },
+        geometry: { type: 'Point', coordinates: model.siteLonLat[site] },
+      })),
+    };
+  }, [showHot, hot, model]);
+
+  const scenario = useMemo(() => scenariosFor(model)?.[String(settledD)] ?? null, [model, settledD]);
 
   // Случайная база не зависит от анимации — считаем отдельно и только когда ползунок остановился.
-  const settledD = useSettled(d, 350);
   const random = useMemo(() => {
     if (!optOn) return null;
-    const res = model.data.results;
-    // Сценарии пайплайна: по числу пятен — scenarios, по площади — scenarios_area.
-    const pool = res && res.exclude_np ? (model.weighting === 'area' ? res.scenarios_area : res.weight === 'count' ? res.scenarios : undefined) : undefined;
-    const sc = pool?.[String(settledD)];
+    const sc = scenario;
     if (sc && Object.keys(sc.random).length) {
-      const list = Object.entries(sc.random).map(([k, v]) => ({ n: Number(k), ...v })).sort((x, y) => x.n - y.n);
+      const list = Object.entries(sc.random)
+        .map(([k, v]) => ({ n: Number(k), ...v }))
+        .sort((x, y) => x.n - y.n);
       const sort = (sc.sort ?? []).map((s) => ({ sites: s.n_sites, index: s.index }));
       return { d: settledD, list, runs: sc.random_runs, source: 'py' as const, sort };
     }
-    const st = patchComponents(model.net, settledD);
-    const list = randomCurves(model.net, st, 20, 100).map((r, i) => ({ n: i + 1, ...r }));
+    const list = randomCurves(model.net, settledState, 20, 100).map((r, i) => ({ n: i + 1, ...r }));
     return { d: settledD, list, runs: 100, source: 'web' as const, sort: [] };
-  }, [model, settledD, optOn]);
+  }, [model, settledD, settledState, optOn, scenario]);
 
   const chart = useMemo<ChartData | null>(() => {
     if (!steps || !random || random.d !== d) return null;
     const g = steps.map((s) => ({ sites: s.nSites, index: s.index }));
     const revealedSites = steps.slice(0, revealed).reduce((acc, s) => acc + s.sites.length, 0);
-    return { before: state.index, greedy: g, random: random.list, sort: random.sort, runs: random.runs, source: random.source, revealedSites };
-  }, [d, state, steps, random, revealed]);
+    return { before: state.index, greedy: g, random: random.list, sort: random.sort, runs: random.runs, source: random.source, revealedSites, n };
+  }, [d, n, state, steps, random, revealed]);
 
-  return { state, steps, placements, stepOf, chainOf, scene, patchClass, edgesGeo, linksGeo, chart };
+  return { state, steps, placements, ledger, scene, patchClass, edgesGeo, linksGeo, hotGeo, hot, chart, scenario };
 }
 
 /** Значение, которое перестало меняться delay мс назад. */
-function useSettled<T>(value: T, delay: number): T {
+export function useSettled<T>(value: T, delay: number): T {
   const [v, setV] = useState(value);
   useEffect(() => {
     const id = setTimeout(() => setV(value), delay);
