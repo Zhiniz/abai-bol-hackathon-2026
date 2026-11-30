@@ -10,3 +10,4 @@ docs/media/raw/
 data/raw/
 .pytest_cache/
 .coverage
+.claude/worktrees/

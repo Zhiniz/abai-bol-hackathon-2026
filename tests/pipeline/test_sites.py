@@ -1,0 +1,45 @@
+"""Тесты площадок: учреждения, газоны, фильтры, адрес."""
+import pytest
+
+from pipeline import sites as S
+from pipeline.patches import build_patches
+from test_patches import GRASS, PARK, rect_way
+
+
+def test_address_joins_street_and_house_number():
+    assert S.address_of({"addr:street": "проспект Абая", "addr:housenumber": "10"}) == "проспект Абая, 10"
+    assert S.address_of({"addr:street": "Толе би"}) == "Толе би"
+    assert S.address_of({"addr:housenumber": "5"}) is None
+
+
+def test_school_polygon_becomes_a_site_with_name_address_and_osm_link():
+    school = rect_way(0, 0, 80, 60, {"amenity": "school", "name": "Школа № 1",
+                                     "addr:street": "Абая", "addr:housenumber": "10"}, 77)
+    shop = rect_way(200, 0, 50, 50, {"amenity": "pharmacy"}, 78)
+    sites = S.build_sites([school, shop], [], [])
+    assert len(sites) == 1
+    site = sites[0]
+    assert (site.id, site.kind, site.name, site.address, site.osm) == (0, "school", "Школа № 1", "Абая, 10", "way/77")
+    assert site.area_m2 == pytest.approx(4800, rel=1e-3)
+
+
+def test_small_lawns_and_lawns_inside_green_zones_are_dropped():
+    green = [
+        rect_way(0, 0, 200, 200, PARK, 1),
+        rect_way(50, 50, 40, 40, GRASS, 2),  # внутри парка — уже зелёная зона
+        rect_way(200, 0, 30, 30, GRASS, 3),  # касается парка границей, 900 м² — оставляем
+        rect_way(1000, 0, 10, 10, GRASS, 4),  # 100 м² < 200 — мало
+        rect_way(2000, 0, 20, 20, GRASS, 5),  # 400 м² отдельно — оставляем
+    ]
+    patches = build_patches(green)
+    sites = S.build_sites([], green, patches)
+    assert [s.osm for s in sites] == ["way/3", "way/5"]
+    assert all(s.kind == "lawn" for s in sites)
+
+
+def test_institutions_come_before_lawns_and_ids_are_positions():
+    green = [rect_way(3000, 0, 30, 30, GRASS, 1)]
+    institutions = [rect_way(0, 0, 50, 50, {"amenity": "hospital"}, 9),
+                    rect_way(500, 0, 50, 50, {"amenity": "kindergarten"}, 4)]
+    sites = S.build_sites(institutions, green, [])
+    assert [(s.id, s.kind) for s in sites] == [(0, "kindergarten"), (1, "hospital"), (2, "lawn")]
