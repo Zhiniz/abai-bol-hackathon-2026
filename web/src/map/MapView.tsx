@@ -35,6 +35,7 @@ interface Props {
   edgesGeo: Geo | null;
   linksGeo: Geo;
   hotGeo: Geo | null;
+  gapsGeo: Geo;
   placements: Placement[];
   /** Подпись места на карте: «3», «3а»; у своих клумб — пусто. */
   labelOf: Map<string, string>;
@@ -51,6 +52,7 @@ interface Props {
   padding: { left: number; bottom: number; top: number; right: number };
   onMapClick: (ll: LonLat) => void;
   onSiteClick: (site: number) => void;
+  onGapClick: (i: number) => void;
   onPlacementClick: (key: string) => void;
   onReady: (api: MapApi) => void;
   onBasemap: (online: boolean) => void;
@@ -180,6 +182,8 @@ export function MapView(props: Props) {
             );
           },
           reveal: (ll, isMobile) => {
+            // Карта уже летит к месту (flyTo из панели или демо) — не перебиваем полёт.
+            if (m.isMoving()) return;
             const p = m.project(ll);
             const { clientWidth: w, clientHeight: hh } = m.getContainer();
             const hidden = isMobile ? p.y > hh * 0.27 || p.y < 130 : p.x > w - 480 || p.x < 410 || p.y < 90 || p.y > hh - 110;
@@ -192,12 +196,22 @@ export function MapView(props: Props) {
       m.on('zoom', () => spreadChains(m, markers.current));
       m.on('moveend', () => h().onViewChange({ zoom: m.getZoom(), center: [m.getCenter().lng, m.getCenter().lat] }));
       m.on('click', (e) => {
+        const pad = 6;
+        const box: [[number, number], [number, number]] = [
+          [e.point.x - pad, e.point.y - pad],
+          [e.point.x + pad, e.point.y + pad],
+        ];
+        const gap = m.queryRenderedFeatures(box, { layers: ['gaps', 'gaps-mid'] });
+        if (gap.length && gap[0].properties) {
+          h().onGapClick(Number(gap[0].properties.id));
+          return;
+        }
         const layers = ['hot', 'sites'].filter((id) => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
         const hit = layers.length ? m.queryRenderedFeatures(e.point, { layers }) : [];
         if (hit.length && hit[0].properties) h().onSiteClick(Number(hit[0].properties.id));
         else h().onMapClick([e.lngLat.lng, e.lngLat.lat]);
       });
-      for (const id of ['sites', 'hot']) {
+      for (const id of ['sites', 'hot', 'gaps', 'gaps-mid']) {
         m.on('mouseenter', id, () => (m.getCanvas().style.cursor = 'pointer'));
         m.on('mouseleave', id, () => (m.getCanvas().style.cursor = h().whatIf ? 'crosshair' : ''));
       }
@@ -248,6 +262,12 @@ export function MapView(props: Props) {
     (map.getSource('hot') as GeoJSONSource).setData(props.hotGeo ?? EMPTY);
     map.setLayoutProperty('hot', 'visibility', props.hotGeo ? 'visible' : 'none');
   }, [ready, props.hotGeo]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    (map.getSource('gaps') as GeoJSONSource).setData(props.gapsGeo);
+  }, [ready, props.gapsGeo]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -397,6 +417,7 @@ function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
   map.addSource('edges', { type: 'geojson', data: EMPTY });
   map.addSource('links', { type: 'geojson', data: EMPTY });
   map.addSource('hot', { type: 'geojson', data: EMPTY });
+  map.addSource('gaps', { type: 'geojson', data: EMPTY });
   map.addSource('sites', {
     type: 'geojson',
     data: model.data.sites as unknown as Geo,
@@ -488,6 +509,31 @@ function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
       'circle-stroke-opacity': 0.9,
     },
   });
+  // Разрывы, которые клумбой не закрыть: красный пунктир через середину разрыва, у выбранного — толще.
+  map.addLayer({
+    id: 'gaps',
+    type: 'line',
+    source: 'gaps',
+    filter: ['==', ['geometry-type'], 'LineString'],
+    layout: { 'line-cap': 'round' },
+    paint: {
+      'line-color': COLORS.gap,
+      'line-width': ['case', ['get', 'sel'], 5, 3.5],
+      'line-dasharray': [1.2, 1.4],
+    },
+  });
+  map.addLayer({
+    id: 'gaps-mid',
+    type: 'circle',
+    source: 'gaps',
+    filter: ['==', ['geometry-type'], 'Point'],
+    paint: {
+      'circle-radius': ['case', ['get', 'sel'], 8, 6],
+      'circle-color': '#FFF8F2',
+      'circle-stroke-color': COLORS.gap,
+      'circle-stroke-width': 2.5,
+    },
+  });
   // Коридоры для пчёл: от клумбы до ближайшего края группы. У выбранного места — толще и с подписью.
   map.addLayer({
     id: 'links-glow',
@@ -509,6 +555,21 @@ function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
     },
   });
   if (style.glyphs) {
+    map.addLayer({
+      id: 'gaps-label',
+      type: 'symbol',
+      source: 'gaps',
+      filter: ['==', ['geometry-type'], 'LineString'],
+      layout: {
+        'symbol-placement': 'line-center',
+        'text-field': ['get', 'label'],
+        'text-size': 13,
+        'text-font': ['Noto Sans Bold'],
+        'text-offset': [0, -1],
+        'text-allow-overlap': true,
+      },
+      paint: { 'text-color': '#8E2A14', 'text-halo-color': '#FFF8F2', 'text-halo-width': 2 },
+    });
     map.addLayer({
       id: 'links-label',
       type: 'symbol',

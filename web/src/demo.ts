@@ -2,7 +2,7 @@
 // Каждый шаг — с титром внизу. Все цифры в титрах — из текущего расчёта, ничего не зашито.
 
 import type { Dispatch, SetStateAction } from 'react';
-import { fmt, patchesWord } from './i18n';
+import { fmt, ha, patchesWord } from './i18n';
 import type { Lang, T } from './i18n';
 import type { Model, Placement } from './data/model';
 import { evaluateScene, hotSites, placementKey } from './data/model';
@@ -101,12 +101,24 @@ export function runDemo(ctx: DemoCtx): () => void {
       ctx.setSelected(key);
       const title = siteTitle(t, model.data.sites.features[site].properties);
       say(t('demo.c5', { label: first.labels[0], title, n: patchesWord(first.effect.joined, ctx.lang) }));
+      await wait(8000);
+      if (!alive) return;
+      ctx.setSelected(null);
+    }
+    // 4б. Честный момент: разрыв, который клумбой не закрыть — нужен зелёный коридор (рекомендация городу).
+    const gap = model.data.results?.unbridgeable?.[String(after.d)]?.[0];
+    if (gap) {
+      ctx.api.flyTo(gap.mid, 14.3);
+      await wait(1600);
+      if (!alive) return;
+      ctx.setSelected('g0');
+      say(t('demo.gap', { m: fmt(gap.gap_m), n: patchesWord(gap.patches, ctx.lang), ha: ha(gap.area_ha * 10_000) }));
       await wait(9000);
       if (!alive) return;
       ctx.setSelected(null);
-      ctx.api.fitAll();
-      await wait(1400);
     }
+    ctx.api.fitAll();
+    await wait(1200);
     // 5. Своя клумба туда, где эффект заметен. После 10 мест алгоритма всё крупное уже связано,
     //    поэтому показываем, что даст одна клумба школы сама по себе: убираем выбор и ставим её в «горячее» место.
     ctx.reset();

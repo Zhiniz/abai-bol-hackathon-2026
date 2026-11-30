@@ -6,13 +6,13 @@ import { patchComponents, prefixLength } from '../lib/graph';
 import type { PatchState } from '../lib/graph';
 import { greedy, randomCurves } from '../lib/optimizer';
 import type { GreedyStep } from '../lib/optimizer';
-import { corridors, evaluateScene, hotSites, placementKey, placementLonLat } from '../data/model';
+import { corridors, evaluateScene, gapLine, hotSites, placementKey, placementLonLat } from '../data/model';
 import type { Model, Placement, Scene } from '../data/model';
 import { buildLedger } from '../data/ledger';
 import type { Ledger } from '../data/ledger';
 import { CLS } from '../theme';
 import type { ChartData } from '../components/CompareChart';
-import type { ScenarioJson } from '../lib/types';
+import type { GapJson, ScenarioJson } from '../lib/types';
 
 type Geo = GeoJSON.FeatureCollection;
 
@@ -27,6 +27,9 @@ export interface SceneView {
   linksGeo: Geo;
   hotGeo: Geo | null;
   hot: [number, number][];
+  /** Разрывы, которые клумбой не закрыть, при текущем пороге (results.json → unbridgeable). */
+  gaps: GapJson[];
+  gapsGeo: Geo;
   chart: ChartData | null;
   /** Сценарий пайплайна для текущих d и веса (для ec_ha и сверки), если он есть. */
   scenario: ScenarioJson | null;
@@ -37,7 +40,7 @@ export function scenariosFor(model: Model): Record<string, ScenarioJson> | undef
   const res = model.data.results;
   if (!res || !res.exclude_np) return undefined;
   if (model.weighting === 'area') return res.scenarios_area;
-  if (model.weighting === 'quality') return res.scenarios_quality;
+  if (model.weighting === 'quality') return res.scenarios_quality ?? undefined;
   return res.weight === 'count' ? res.scenarios : undefined;
 }
 
@@ -145,6 +148,22 @@ export function useScene(
     };
   }, [showHot, hot, model]);
 
+  const gaps = useMemo(() => model.data.results?.unbridgeable?.[String(d)] ?? [], [model, d]);
+  const gapsGeo = useMemo<Geo>(
+    () => ({
+      type: 'FeatureCollection',
+      features: gaps.flatMap((g, i) => [
+        {
+          type: 'Feature' as const,
+          properties: { id: i, sel: selected === `g${i}`, label: `${g.gap_m} м` },
+          geometry: { type: 'LineString' as const, coordinates: gapLine(model, g) },
+        },
+        { type: 'Feature' as const, properties: { id: i, sel: selected === `g${i}`, label: '' }, geometry: { type: 'Point' as const, coordinates: g.mid } },
+      ]),
+    }),
+    [gaps, model, selected],
+  );
+
   const scenario = useMemo(() => scenariosFor(model)?.[String(settledD)] ?? null, [model, settledD]);
 
   // Случайная база не зависит от анимации — считаем отдельно и только когда ползунок остановился.
@@ -169,7 +188,7 @@ export function useScene(
     return { before: state.index, greedy: g, random: random.list, sort: random.sort, runs: random.runs, source: random.source, revealedSites, n };
   }, [d, n, state, steps, random, revealed]);
 
-  return { state, steps, placements, ledger, scene, patchClass, edgesGeo, linksGeo, hotGeo, hot, chart, scenario };
+  return { state, steps, placements, ledger, scene, patchClass, edgesGeo, linksGeo, hotGeo, hot, gaps, gapsGeo, chart, scenario };
 }
 
 /** Значение, которое перестало меняться delay мс назад. */

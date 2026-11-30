@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { fmt, useT } from './i18n';
+import { fmt, ha, patchesWord, useT } from './i18n';
 import type { Lang } from './i18n';
 import { loadSuitability } from './data/loader';
 import { corridors, placementKey, placementLonLat } from './data/model';
 import type { Model, Placement } from './data/model';
 import { previewEffect, round3 } from './data/ledger';
+import { stabilityOf } from './data/describe';
 import { buildHash } from './state/url';
 import type { LayerKey, MapView as MapViewState, UrlState } from './state/url';
 import { MapView } from './map/MapView';
@@ -16,6 +17,7 @@ import { CompareChart } from './components/CompareChart';
 import { Layers } from './components/Layers';
 import type { LayerState } from './components/Layers';
 import { SiteCard } from './components/SiteCard';
+import { GapCard } from './components/GapCard';
 import type { CardInfo } from './components/SiteCard';
 import { Onboarding } from './components/Onboarding';
 import { InfoModal } from './components/InfoModal';
@@ -252,7 +254,6 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
     let effect;
     let label: string | undefined;
     let chain: string[] | undefined;
-    let ecHa: number | undefined;
     if (k >= 0) {
       p = placements[k];
       const move = ledger.moves[ledger.moveOf.get(selected) ?? -1];
@@ -260,9 +261,6 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
       effect = move.effect;
       label = ledger.labelOf.get(selected) || undefined;
       chain = move.keys.length > 1 ? move.labels : undefined;
-      // EC в гектарах — из сценария пайплайна, если там тот же шаг с теми же точками.
-      const sc = view.scenario?.greedy.find((g) => g.step === move.step);
-      if (move.by === 'opt' && sc?.ec_ha !== undefined && p.kind === 'site' && sc.sites.includes(p.site)) ecHa = sc.ec_ha;
     } else {
       if (!selected.startsWith('s')) return null;
       const site = Number(selected.slice(1));
@@ -270,9 +268,10 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
       p = { kind: 'site', site, by: 'user' };
       effect = previewEffect(model, state, placements, p);
     }
+    const site = p.kind === 'site' ? model.data.sites.features[p.site].properties : null;
     return {
       key: selected,
-      site: p.kind === 'site' ? model.data.sites.features[p.site].properties : null,
+      site,
       lonLat: placementLonLat(model, p),
       placed: k >= 0,
       removable: k >= 0 && p.by === 'user',
@@ -280,14 +279,17 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
       chain,
       effect,
       corridors: corridors(model, state, p).map((c) => c.dist),
-      ecHa,
+      stability: stabilityOf(model.data.results, site),
       d,
     };
-  }, [selected, placements, model, state, d, ledger, view.scenario]);
+  }, [selected, placements, model, state, d, ledger]);
 
   // Открыли карточку — если место под ней, сдвигаем карту.
-  const cardKey = card?.key;
-  const cardLonLat = card?.lonLat;
+  // Разрыв, который клумбой не закрыть: ключ g<номер> в списке unbridgeable для текущего порога.
+  const gapIdx = selected?.startsWith('g') ? Number(selected.slice(1)) : -1;
+  const gap = gapIdx >= 0 ? (view.gaps[gapIdx] ?? null) : null;
+  const cardKey = card?.key ?? (gap ? selected : undefined);
+  const cardLonLat = card?.lonLat ?? gap?.mid;
   useEffect(() => {
     if (cardKey && cardLonLat && api) api.reveal(cardLonLat, mobile);
   }, [cardKey, api]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -347,7 +349,7 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
   };
 
   return (
-    <div className={`app ${isDemo ? 'is-demo' : ''} ${whatIf ? 'is-whatif' : ''} ${initial.demo ? 'is-demo-run' : ''} ${card ? 'has-card' : ''}`}>
+    <div className={`app ${isDemo ? 'is-demo' : ''} ${whatIf ? 'is-whatif' : ''} ${initial.demo ? 'is-demo-run' : ''} ${card || gap ? 'has-card' : ''}`}>
       <MapView
         model={baseModel}
         patchClass={view.patchClass}
@@ -368,6 +370,8 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
         padding={padding}
         onMapClick={onMapClick}
         onSiteClick={onSiteClick}
+        onGapClick={(i) => setSelected(`g${i}`)}
+        gapsGeo={view.gapsGeo}
         onPlacementClick={onPlacementClick}
         onReady={setApi}
         onBasemap={setOnline}
@@ -448,6 +452,31 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
 
           {view.chart && <CompareChart data={view.chart} />}
 
+          {view.gaps.length > 0 && (
+            <section className="gaps">
+              <h3 className="section-title">{t('gaps.title')}</h3>
+              <p className="fineprint">{t('gaps.sub')}</p>
+              <ul className="gaps__list">
+                {view.gaps.map((g, i) => (
+                  <li key={`${g.pair[0]}-${g.pair[1]}`}>
+                    <button
+                      type="button"
+                      className={`gaps__item ${selected === `g${i}` ? 'is-on' : ''}`}
+                      onClick={() => {
+                        setSelected(`g${i}`);
+                        api?.flyTo(g.mid, 14.5);
+                        if (mobile) setSheet(false);
+                      }}
+                    >
+                      <i className="sw sw--gap" aria-hidden="true" />
+                      <span>{t('gaps.item', { m: fmt(g.gap_m), n: patchesWord(g.patches, lang), ha: ha(g.area_ha * 10_000) })}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <div data-onb="slider">
             <ThresholdSlider d={d} thresholds={meta.thresholds_m ?? [100, 200, 300, 500, 1000]} onChange={changeD} />
           </div>
@@ -469,6 +498,7 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
             layers={layers}
             suitAvailable={suitAvail}
             hasPlacements={placements.length > 0}
+            hasGaps={view.gaps.length > 0}
             onToggle={(k) => setLayers((l) => ({ ...l, [k]: !l[k] }))}
             onHow={() => setInfo('how')}
           />
@@ -505,6 +535,7 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
         </div>
       </aside>
 
+      {gap && !card && <GapCard key={selected} gap={gap} d={d} onClose={() => setSelected(null)} />}
       {card && (
         <SiteCard
           key={card.key}

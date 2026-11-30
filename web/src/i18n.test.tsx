@@ -13,6 +13,7 @@ import { ThresholdSlider } from './components/ThresholdSlider';
 import { Onboarding } from './components/Onboarding';
 import { InfoModal } from './components/InfoModal';
 import { PlantsBlock } from './components/PlantsBlock';
+import { GapCard } from './components/GapCard';
 import type { Meta, PlantsFile, SiteProps, SuitabilityFile } from './lib/types';
 import fxPlants from './fixtures/plants.json';
 import fxMeta from './fixtures/meta.json';
@@ -34,17 +35,16 @@ const site: SiteProps = {
   part_m2: 500,
   osm: 'way/1',
   suit: 0.62,
-  stability: true,
-  check: { verdict: 'unclear' },
+  check: { verdict: 'unclear', note: 'не видно', img: 'docs/media/field/site-1.jpg' },
 };
-const effect = { gain: 0.128, sizes: [2592, 490], areas: [1e7, 2e5], touchesMain: true, joined: 490, joinedArea: 2e5 };
+const effect = { gain: 0.128, sizes: [2592, 490], areas: [1e7, 2e5], touchesMain: true, joined: 490, joinedArea: 2e5, ecGain: 7.6 };
 const noop = () => {};
 
 /** Все экраны, где есть текст из словаря. */
 function screens(): ReactElement[] {
   const card = (s: SiteProps | null, placed: boolean) => (
     <SiteCard
-      info={{ key: 'k', site: s, lonLat: [76.9, 43.2], placed, removable: placed, label: '3а', chain: ['3а', '3б'], effect, corridors: [120, 240], ecHa: 12.3, d: 300 }}
+      info={{ key: 'k', site: s, lonLat: [76.9, 43.2], placed, removable: placed, label: '3а', chain: ['3а', '3б'], effect, corridors: [120, 240], stability: 3, d: 300 }}
       plants={plants}
       isDemo
       onAdd={noop}
@@ -55,6 +55,7 @@ function screens(): ReactElement[] {
   return [
     card(site, true),
     card({ ...site, kind: 'school', name: null, check: { verdict: 'bad', note: '' } }, false),
+    card({ ...site, check: { verdict: 'ok', note: null, img: null } }, true),
     card(null, true),
     <SiteCard
       key="nothing"
@@ -80,7 +81,8 @@ function screens(): ReactElement[] {
         n: 1,
       }}
     />,
-    <Layers key="l" layers={{ edges: true, suit: true, sites: true }} suitAvailable={false} hasPlacements onToggle={noop} onHow={noop} />,
+    <Layers key="l" layers={{ edges: true, suit: true, sites: true }} suitAvailable={false} hasPlacements hasGaps onToggle={noop} onHow={noop} />,
+    <GapCard key="g" gap={{ patches: 490, area_ha: 1167.3, main_patches: 2592, gap_m: 485, pair: [1, 2], mid: [76.9, 43.2] }} d={300} onClose={noop} />,
     ...[150, 400, 800].map((d) => <ThresholdSlider key={d} d={d} thresholds={[100, 300, 1000]} onChange={noop} />),
     <Onboarding key="o" onClose={noop} />,
     <InfoModal key="h" kind="how" meta={meta} isDemo suitability={suit} nActive={4463} hasQuality onClose={noop} />,

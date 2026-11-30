@@ -66,11 +66,11 @@ if (want('02-find10') || want('03-card')) {
   await sleep(800);
   if (want('02-find10')) await save(page, '02-find10');
 
-  // 3. Карточка места: шаг 3 — цепочка «гимназия № 38 + газон».
+  // 3. Карточка места: ход 3 — цепочка «3а, 3б» (КазБСҚА + школа ЭЛКО на ул. Торайгырова).
   if (want('03-card')) {
     await page.evaluate(() => document.querySelector('.panel__scroll')?.scrollTo({ top: 0 }));
     // Маркер перекрыт обёрткой MapLibre — кликаем из страницы.
-    await page.evaluate(() => document.querySelector('button.bed[aria-label="Место 3"]')?.click());
+    await page.evaluate(() => document.querySelector('button.bed[aria-label="Место 3а"]')?.click());
     await sleep(3500);
     await save(page, '03-card');
     // Тот же экран, карточка прокручена к календарю цветения.
@@ -85,8 +85,8 @@ if (want('02-find10') || want('03-card')) {
   await ctx.close();
 }
 
-// 4. What-if: своя клумба у школы-гимназии № 113 (площадка 1781 в sites.geojson) на исходной карте, без оптимизатора.
-export const WHATIF_SITE = 1781;
+// 4. What-if: своя клумба у школы-гимназии № 113 (точка 1337 в sites.geojson) на исходной карте, без оптимизатора.
+export const WHATIF_SITE = 1337;
 if (want('04-whatif')) {
   const { ctx, page } = await open(`#d=300&n=10&p=s${WHATIF_SITE}`);
   const bed = page.locator('.bed--user').first();

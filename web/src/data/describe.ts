@@ -1,7 +1,7 @@
 // Человеческие подписи места: заголовок карточки и CSV из имени, адреса и типа площадки.
 
 import type { Key, T } from '../i18n';
-import type { SiteProps } from '../lib/types';
+import type { ResultsFile, SiteProps } from '../lib/types';
 
 const SHORT: Record<string, Key> = {
   school: 'kindShort.school',
@@ -32,8 +32,15 @@ export function siteAddress(t: T, site: SiteProps): { text: string; note?: strin
   return { text: site.name ? site.address : '', note };
 }
 
-/** Устойчиво ли место к порогу перелёта (поле stability из пайплайна, если оно есть). */
-export function isStable(site: SiteProps | null): boolean {
-  const s = site?.stability;
-  return s === true || (typeof s === 'number' && s >= 1);
+/** Снимок полевой проверки: docs/media/field/x.jpg в репозитории → field/x.jpg рядом с картой (копирует сборка). */
+export function fieldImage(path: string | null | undefined): string | null {
+  const name = path?.split('/').pop();
+  return name && /^[\w.-]+\.jpe?g$/i.test(name) ? `${import.meta.env.BASE_URL}field/${name}` : null;
+}
+
+/** Устойчивость места к порогу: results.json → stability["300"][id] — при скольких порогах из 250, 300, 350 м
+ *  точка (или соседняя, той же площадки) в топ-20. 3 — от выбора порога не зависит. */
+export function stabilityOf(results: ResultsFile | null, site: SiteProps | null): number | undefined {
+  if (!site) return undefined;
+  return results?.stability?.['300']?.[String(site.id)];
 }

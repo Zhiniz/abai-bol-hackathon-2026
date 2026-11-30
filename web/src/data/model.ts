@@ -4,7 +4,7 @@ import { GridIndex, closestPointOnShape, distanceXY, project, projectGeometry, s
 import type { Origin, XY } from '../lib/geo';
 import { buildNetwork, evaluatePlacements, siteLinks } from '../lib/graph';
 import type { Evaluation, Network, PatchState, Weighting } from '../lib/graph';
-import type { Dataset, LonLat } from '../lib/types';
+import type { Dataset, GapJson, LonLat } from '../lib/types';
 
 /** Посадка: площадка из sites (id) или своя клумба в произвольной точке. */
 export type Placement =
@@ -42,10 +42,12 @@ export function buildModel(data: Dataset): Model {
   // Ничьи в оптимизаторе решает площадь куска участка (part_m2), у старых файлов — площадь площадки.
   const siteArea = data.sites.features.map((f) => f.properties.part_m2 ?? f.properties.area_m2 ?? 0);
   const excludeNpParts = !!data.results?.exclude_np_parts;
+  // Точки, которые полевая проверка забраковала, не кандидаты (docs/DATA-CONTRACT.md, sites.geojson).
+  const badSites = data.sites.features.map((f) => f.properties.check?.verdict === 'bad');
   const nets = new Map<Weighting, Network>();
   const netFor = (w: Weighting) => {
     let n = nets.get(w);
-    if (!n) nets.set(w, (n = buildNetwork(props, data.sites.features.length, data.edges, { weighting: w, excludeNp: true, excludeNpParts, siteArea })));
+    if (!n) nets.set(w, (n = buildNetwork(props, data.sites.features.length, data.edges, { weighting: w, excludeNp: true, excludeNpParts, siteArea, badSites })));
     return n;
   };
   let grid: GridIndex | null = null;
@@ -154,6 +156,19 @@ export function placementEffect(m: Model, st: PatchState, placements: Placement[
   };
 }
 
+/** Линия разрыва, который клумбой не закрыть: край пятна главной группы → середина → край пятна группы. */
+export function gapLine(m: Model, gap: GapJson): LonLat[] {
+  const [mx, my] = project(gap.mid[0], gap.mid[1], m.origin);
+  const shapes = m.grid().shapes;
+  const end = (patch: number): LonLat => {
+    const s = shapes[patch];
+    if (!s) return gap.mid;
+    const [x, y] = closestPointOnShape(mx, my, s);
+    return unproject(x, y, m.origin);
+  };
+  return [end(gap.pair[0]), gap.mid, end(gap.pair[1])];
+}
+
 /** Коридор: от посадки до ближайшего края каждой группы, до которой она достаёт при пороге d. */
 export interface Corridor {
   from: LonLat;
@@ -203,7 +218,7 @@ export function hotSites(m: Model, st: PatchState, placements: Placement[], ev: 
   const sets: string[] = [];
   const roots = new Set<number>();
   for (let s = 0; s < m.net.nSites; s++) {
-    if (taken.has(s)) continue;
+    if (taken.has(s) || !m.net.candidate[s]) continue;
     roots.clear();
     for (const [patch, dist] of m.net.siteToPatches[s]) {
       if (dist > st.d) break;

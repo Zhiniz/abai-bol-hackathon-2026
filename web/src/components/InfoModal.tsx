@@ -99,7 +99,7 @@ function Data({ meta, isDemo, suitability, nActive }: { meta: Meta; isDemo: bool
           <a href={LINKS.odbl} {...ext}>
             ODbL
           </a>
-          . {t('data.osmDates', { snap: fmtDate(meta.osm_snapshot, lang), built: fmtDate(meta.built_at, lang) })}
+          . {t('data.osmDates', { snap: fmtDate(meta.osm_snapshot, lang) })}
         </li>
         <li>
           {t('data.counts', {
@@ -116,7 +116,7 @@ function Data({ meta, isDemo, suitability, nActive }: { meta: Meta; isDemo: bool
           <a href={LINKS.gbif} {...ext}>
             <strong>GBIF.org</strong>
           </a>{' '}
-          {t('data.gbif')} {suitability && suitability.model !== 'synthetic' && t('data.gbifRun', { date: fmtDate(suitability.run_at, lang) })}
+          {t('data.gbif')} {suitability?.run_at && suitability.model !== 'synthetic' && t('data.gbifRun', { date: fmtDate(suitability.run_at, lang) })}
         </li>
         <li>{t('data.addr')}</li>
         <li>{t('data.basemap')}</li>
@@ -158,6 +158,7 @@ function SuitabilityItem({ s }: { s: SuitabilityFile }) {
         ? t('how.8.logreg', {
             folds: cv.folds,
             km: fmt(cv.block_m / 1000),
+            buf: cv.buffer_m ? t('how.8.buf', { m: cv.buffer_m }) : '',
             auc: fmt(logreg, 3),
             base: fmt(s.auc_baseline, 3),
             baseName: baseName(s.baseline, t),
