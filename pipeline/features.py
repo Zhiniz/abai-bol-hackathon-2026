@@ -26,7 +26,7 @@ from typing import Mapping, Sequence
 
 import numpy as np
 import shapely
-from shapely import STRtree, box
+from shapely import STRtree
 from shapely.geometry import LineString, Polygon
 
 from pipeline.config import BBOX, RAW_DIR, SNAPSHOT_DIR, base

@@ -19,6 +19,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterable, Mapping, Sequence
@@ -31,6 +32,8 @@ PAGE_LIMIT = 300  # максимум, который отдаёт API за од�
 MAX_UNCERTAINTY_M = 1000.0  # записи с погрешностью координат больше 1 км отбрасываем
 RETRIES = 5
 RETRY_PAUSE_S = 5.0
+REQUEST_TIMEOUT_S = 30  # если сервер молчит 30 с — обрываем и повторяем
+PARALLEL_PAGES = 4
 USER_AGENT = "aracity-pipeline/0.1"
 TZ_ALMATY = timezone(timedelta(hours=5))
 
@@ -73,7 +76,7 @@ def _http_get_json(url: str) -> dict:
     for attempt in range(RETRIES):
         try:
             request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(request, timeout=120) as response:
+            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_S) as response:
                 return json.load(response)
         except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as error:
             last_error = error
@@ -93,19 +96,29 @@ def search_params(bbox: base.Bbox, taxon_key: int) -> list[tuple[str, object]]:
 
 
 def fetch_taxon(bbox: base.Bbox, taxon_key: int, fetch: Fetch = _http_get_json, log=print) -> list[dict]:
-    """Все записи таксона в рамке: идём страницами по 300 (limit + offset)."""
+    """Все записи таксона в рамке страницами по 300 (limit + offset).
+
+    Первая страница говорит, сколько всего записей; остальные страницы качаем
+    в 4 потока (GBIF отвечает 2–4 с на страницу) и склеиваем по порядку offset.
+    """
     params = search_params(bbox, taxon_key)
-    results: list[dict] = []
-    offset = 0
-    while True:
+
+    def page_at(offset: int) -> dict:
         query = urllib.parse.urlencode([*params, ("limit", PAGE_LIMIT), ("offset", offset)])
-        page = fetch(f"{GBIF_SEARCH_URL}?{query}")
-        results.extend(page.get("results", []))
-        offset += PAGE_LIMIT
-        if log and offset % 3000 == 0:
-            log(f"  taxonKey {taxon_key}: {len(results)} из {page.get('count')}")
-        if page.get("endOfRecords", True) or not page.get("results"):
-            return results
+        return fetch(f"{GBIF_SEARCH_URL}?{query}")
+
+    first = page_at(0)
+    results: list[dict] = list(first.get("results", []))
+    if first.get("endOfRecords", True) or not results:
+        return results
+    total = int(first.get("count") or 0)
+    offsets = list(range(PAGE_LIMIT, max(total, PAGE_LIMIT + 1), PAGE_LIMIT))
+    with ThreadPoolExecutor(max_workers=PARALLEL_PAGES) as pool:
+        for done, page in enumerate(pool.map(page_at, offsets), start=1):
+            results.extend(page.get("results", []))
+            if log and done % 10 == 0:
+                log(f"  taxonKey {taxon_key}: {len(results)} из {total}")
+    return results
 
 
 def compact(record: Mapping, taxon: str) -> dict:

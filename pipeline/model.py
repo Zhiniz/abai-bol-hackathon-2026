@@ -219,6 +219,19 @@ def _row(r: CvResult) -> str:
     return f"| {r.name} | {r.mean:.3f} ± {r.sd:.3f} | {folds} |"
 
 
+def robustness(grid: feat.Grid, table: Mapping[str, np.ndarray], labels: np.ndarray, tag: str) -> list[CvResult]:
+    """Та же проверка на другом определении presence: логрег против баз."""
+    used = labels >= 0
+    folds = assign_folds(block_ids(grid))[used]
+    sub = {k: v[used] for k, v in table.items()}
+    y = labels[used]
+    return [
+        cv_model(f"logreg ({tag}; клеток {int(y.sum())}/{int((y == 0).sum())})", make_logreg,
+                 design_matrix(sub, MODEL_FEATURES), y, folds),
+        *(cv_score(f"{name} ({tag})", fn(sub), y, folds) for name, fn in BASELINES.items()),
+    ]
+
+
 def run(refresh: bool = False) -> dict:
     """Весь прогон: данные → признаки → проверка → финальная модель → файлы."""
     pol_snap, bg_snap = gbif.load_all(refresh)
@@ -247,15 +260,16 @@ def run(refresh: bool = False) -> dict:
     best_base = max(bases, key=lambda r: r.mean)
     logreg_ok = choose(by_name["logreg"], best_base)
 
-    # Устойчивость: только пчёлы и журчалки (без бабочек и молей).
-    labels_b = make_labels(bees, bg + (pres - bees))  # клетки только с бабочками — тоже «наблюдали, пчёл нет»
-    used_b = labels_b >= 0
-    folds_b = assign_folds(block_ids(grid))[used_b]
-    sub_b = {k: v[used_b] for k, v in table.items()}
-    yb = labels_b[used_b]
-    bees_results = [
-        cv_model("logreg (пчёлы+журчалки)", make_logreg, design_matrix(sub_b, MODEL_FEATURES), yb, folds_b),
-        *(cv_score(f"{n} (пчёлы+журчалки)", fn(sub_b), yb, folds_b) for n, fn in BASELINES.items()),
+    # Устойчивость 1: только пчёлы и журчалки (без бабочек и молей).
+    # Клетки только с бабочками — тоже «наблюдали, а пчёл нет», поэтому идут в фон.
+    labels_b = make_labels(bees, bg + (pres - bees))
+    # Устойчивость 2: только наблюдения людей — у фона почти все записи такие, а музейные
+    # экземпляры часто привязаны к «центру Алма-Аты», а не к месту сбора.
+    human = [r for r in pollinators if r["basisOfRecord"] == "HUMAN_OBSERVATION"]
+    labels_h = make_labels(cell_counts(grid, human), bg)
+    sensitivity = [
+        *robustness(grid, table, labels_b, "пчёлы+журчалки"),
+        *robustness(grid, table, labels_h, "только HUMAN_OBSERVATION"),
     ]
 
     final = make_logreg().fit(X, y)
@@ -271,7 +285,17 @@ def run(refresh: bool = False) -> dict:
     extra = {
         "features": list(MODEL_FEATURES),
         "log_features": list(LOG_FEATURES),
-        "coefficients_note": "логрег на стандартизованных признаках (скошенные — log1p); знак + значит «больше признак — выше шанс встретить опылителя»",
+        "coefficients_note": (
+            "логрег на всех размеченных клетках, стандартизованные признаки (скошенные — log1p); "
+            "знак + значит «больше признак — чаще опылители, чем фон». "
+            + ("Оценка в cells — НЕ логрег, а экспертная формула: логрег не прошёл правило выбора."
+               if model_name == "expert" else "Оценка в cells — этот логрег.")
+        ),
+        "expert_formula": (
+            f"{EXPERT_WEIGHTS['green_share']}·green_share + {EXPERT_WEIGHTS['green_500_share']}·(green_ha_500m/"
+            f"{CIRCLE_500_HA:g}) + {EXPERT_WEIGHTS['near_large_park']}·exp(−dist_large_park_m/{EXPERT_DIST_SCALE_M:g})"
+        ),
+        "auc_mean": {r.name: round(r.mean, 3) for r in results},
         "auc_folds": {r.name: [round(a, 3) for a in r.folds] for r in results},
         "cv": {"block_m": int(BLOCK_M), "folds": N_FOLDS, "seed": SEED},
         "n_cells": {"presence": int((labels == 1).sum()), "background": int((labels == 0).sum()), "all": len(grid)},
@@ -292,12 +316,11 @@ def run(refresh: bool = False) -> dict:
         f"GBIF опылители: {len(pollinators)} записей; {dict(Counter(r['taxon'] for r in pollinators).most_common())}",
         f"GBIF фон: {len(background)} записей; {dict(Counter(r['taxon'] for r in background).most_common())}",
         f"Клеток: presence {extra['n_cells']['presence']}, background {extra['n_cells']['background']}, всего {len(grid)}",
-        f"Пчёлы+журчалки: presence {int((labels_b == 1).sum())}, background {int((labels_b == 0).sum())}",
         "",
         "| Модель / база | AUC, среднее ± sd | По фолдам 1–5 |",
         "|---|---|---|",
         *(_row(r) for r in results),
-        *(_row(r) for r in bees_results),
+        *(_row(r) for r in sensitivity),
         "",
         f"Лучшая база: {best_base.name}. Логрег проходит правило: {logreg_ok}. В файл: {model_name}.",
         "Коэффициенты логрега: " + ", ".join(f"{k} {v:+.3f}" for k, v in coefs.items()),
