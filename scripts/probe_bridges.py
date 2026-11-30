@@ -17,12 +17,11 @@ from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
 import networkx as nx
+import probe_green_network as base
 import shapely
 from shapely import STRtree
 from shapely.geometry import Point, Polygon
 from shapely.ops import nearest_points
-
-import probe_green_network as base
 
 FLIGHT_M = 300
 N_VALUES = (5, 10, 20)

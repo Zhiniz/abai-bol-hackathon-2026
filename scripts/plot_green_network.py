@@ -17,14 +17,13 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import probe_bridges as bridges  # noqa: E402
+import probe_green_network as base  # noqa: E402
 from matplotlib import patheffects  # noqa: E402
 from matplotlib.collections import PolyCollection  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch, Rectangle  # noqa: E402
 from shapely.geometry import Polygon  # noqa: E402
-
-import probe_bridges as bridges  # noqa: E402
-import probe_green_network as base  # noqa: E402
 
 # Три первых слота категориальной палитры в фиксированном порядке; парк — нейтральный фон.
 COLORS = {"main": "#2a78d6", "other": "#eb6834", "isolated": "#1baf7a"}
