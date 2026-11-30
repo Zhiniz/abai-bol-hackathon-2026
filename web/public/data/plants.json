@@ -5010,12 +5010,14 @@
     "profile": "school",
     "ids": [
      "croala",
+     "crotom",
+     "allsch",
      "cicint",
-     "meloff",
-     "tripra",
-     "camglo"
+     "tripra"
     ],
     "covered": [
+     3,
+     4,
      5,
      6,
      7,
@@ -5023,29 +5025,50 @@
      9,
      10
     ],
-    "missing": [
-     3,
-     4
+    "missing": [],
+    "covered_confirmed": 6,
+    "covered_reference": 8,
+    "covered_confirmed_months": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
     ],
-    "method": "exact+greedy",
+    "reference_used": true,
+    "method": "exact(ref)",
     "relaxed": false,
     "need": 2,
     "per_month": {
+     "3": 2,
+     "4": 2,
+     "5": 3,
+     "6": 2,
+     "7": 2,
+     "8": 2,
+     "9": 2,
+     "10": 2
+    },
+    "per_month_confirmed": {
      "3": 1,
      "4": 1,
-     "5": 3,
-     "6": 3,
-     "7": 4,
-     "8": 3,
-     "9": 4,
+     "5": 2,
+     "6": 2,
+     "7": 2,
+     "8": 2,
+     "9": 2,
      "10": 2
     },
     "groups": 5,
     "month_groups": 34,
     "month_groups_max": 34,
     "water_need": "средний",
-    "caution_ids": [],
-    "note": "Для солнца мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр цветёт меньше 2 видов набора.",
+    "caution_ids": [
+     "allsch"
+    ],
+    "claim": "Набор цветёт с марта по октябрь по справочникам; 6 из 8 месяцев подтверждены наблюдениями в Алматы.",
+    "note": "Месяцы мар, апр закрыты по справочным срокам (Сент-Луис, Великобритания): цветение в Алматы не подтверждено.",
     "minimum": {
      "ids": [
       "croala",
@@ -5068,43 +5091,68 @@
    "partial": {
     "profile": "school",
     "ids": [
+     "allsch",
+     "musarm",
+     "camglo",
      "lamalb",
      "meloff",
      "trirep",
-     "camglo",
-     "gerpra"
+     "orivul"
     ],
     "covered": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "missing": [
+     3
+    ],
+    "covered_confirmed": 5,
+    "covered_reference": 7,
+    "covered_confirmed_months": [
      5,
      6,
      7,
      8,
      9
     ],
-    "missing": [
-     3,
-     4,
-     10
-    ],
-    "method": "exact+greedy",
+    "reference_used": true,
+    "method": "exact(ref)+greedy+swap",
     "relaxed": false,
     "need": 2,
     "per_month": {
+     "3": 0,
+     "4": 2,
+     "5": 5,
+     "6": 4,
+     "7": 4,
+     "8": 4,
+     "9": 5,
+     "10": 2
+    },
+    "per_month_confirmed": {
      "3": 0,
      "4": 0,
      "5": 3,
      "6": 2,
      "7": 2,
      "8": 3,
-     "9": 3,
+     "9": 4,
      "10": 0
     },
     "groups": 5,
     "month_groups": 25,
     "month_groups_max": 25,
     "water_need": "средний",
-    "caution_ids": [],
-    "note": "Для полутени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, окт цветёт меньше 2 видов набора.",
+    "caution_ids": [
+     "allsch"
+    ],
+    "claim": "Набор цветёт с апреля по октябрь по справочникам; 5 из 8 месяцев подтверждены наблюдениями в Алматы.",
+    "note": "Для полутени мало видов: в месяцы мар даже по справочным срокам цветёт меньше 2 видов набора. Месяцы апр, окт закрыты по справочным срокам (Сент-Луис, Великобритания): цветение в Алматы не подтверждено.",
     "minimum": {
      "ids": [
       "meloff"
@@ -5138,10 +5186,24 @@
      9,
      10
     ],
+    "covered_confirmed": 0,
+    "covered_reference": 0,
+    "covered_confirmed_months": [],
+    "reference_used": false,
     "method": "exact",
     "relaxed": false,
     "need": 2,
     "per_month": {
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0
+    },
+    "per_month_confirmed": {
      "3": 0,
      "4": 0,
      "5": 0,
@@ -5156,6 +5218,7 @@
     "month_groups_max": 0,
     "water_need": null,
     "caution_ids": [],
+    "claim": "",
     "note": "Для тени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, май, июн, июл, авг, сен, окт цветёт меньше 2 видов набора. Если можно, выберите участок посветлее — в полутени видов больше.",
     "minimum": {
      "ids": [],
@@ -5179,12 +5242,14 @@
     "profile": "lawn",
     "ids": [
      "croala",
+     "glehed",
      "cicint",
      "echvul",
-     "tripra",
      "censca"
     ],
     "covered": [
+     3,
+     4,
      5,
      6,
      7,
@@ -5192,29 +5257,48 @@
      9,
      10
     ],
-    "missing": [
-     3,
-     4
+    "missing": [],
+    "covered_confirmed": 6,
+    "covered_reference": 8,
+    "covered_confirmed_months": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
     ],
-    "method": "exact+greedy",
+    "reference_used": true,
+    "method": "exact(ref)+greedy+swap",
     "relaxed": false,
     "need": 2,
     "per_month": {
+     "3": 2,
+     "4": 2,
+     "5": 3,
+     "6": 2,
+     "7": 3,
+     "8": 3,
+     "9": 3,
+     "10": 2
+    },
+    "per_month_confirmed": {
      "3": 1,
      "4": 1,
-     "5": 3,
-     "6": 3,
-     "7": 3,
-     "8": 4,
-     "9": 3,
-     "10": 3
+     "5": 2,
+     "6": 2,
+     "7": 2,
+     "8": 3,
+     "9": 2,
+     "10": 2
     },
     "groups": 5,
     "month_groups": 34,
     "month_groups_max": 34,
     "water_need": "средний",
     "caution_ids": [],
-    "note": "Для солнца мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр цветёт меньше 2 видов набора.",
+    "claim": "Набор цветёт с марта по октябрь по справочникам; 6 из 8 месяцев подтверждены наблюдениями в Алматы.",
+    "note": "Месяцы мар, апр закрыты по справочным срокам (Сент-Луис, Великобритания): цветение в Алматы не подтверждено.",
     "minimum": {
      "ids": [
       "croala",
@@ -5237,35 +5321,56 @@
    "partial": {
     "profile": "lawn",
     "ids": [
+     "glehed",
+     "tusfar",
+     "camglo",
      "lamalb",
      "meloff",
-     "trirep",
-     "camglo",
+     "galver",
      "orivul"
     ],
     "covered": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "missing": [],
+    "covered_confirmed": 5,
+    "covered_reference": 8,
+    "covered_confirmed_months": [
      5,
      6,
      7,
      8,
      9
     ],
-    "missing": [
-     3,
-     4,
-     10
-    ],
-    "method": "exact+greedy",
+    "reference_used": true,
+    "method": "exact(ref)+greedy+swap",
     "relaxed": false,
     "need": 2,
     "per_month": {
+     "3": 2,
+     "4": 2,
+     "5": 4,
+     "6": 4,
+     "7": 5,
+     "8": 4,
+     "9": 5,
+     "10": 2
+    },
+    "per_month_confirmed": {
      "3": 0,
      "4": 0,
-     "5": 3,
+     "5": 2,
      "6": 2,
      "7": 2,
-     "8": 3,
-     "9": 4,
+     "8": 2,
+     "9": 3,
      "10": 0
     },
     "groups": 5,
@@ -5273,7 +5378,8 @@
     "month_groups_max": 25,
     "water_need": "средний",
     "caution_ids": [],
-    "note": "Для полутени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, окт цветёт меньше 2 видов набора.",
+    "claim": "Набор цветёт с марта по октябрь по справочникам; 5 из 8 месяцев подтверждены наблюдениями в Алматы.",
+    "note": "Месяцы мар, апр, окт закрыты по справочным срокам (Сент-Луис, Великобритания): цветение в Алматы не подтверждено.",
     "minimum": {
      "ids": [
       "meloff"
@@ -5307,10 +5413,24 @@
      9,
      10
     ],
+    "covered_confirmed": 0,
+    "covered_reference": 0,
+    "covered_confirmed_months": [],
+    "reference_used": false,
     "method": "exact",
     "relaxed": false,
     "need": 2,
     "per_month": {
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0
+    },
+    "per_month_confirmed": {
      "3": 0,
      "4": 0,
      "5": 0,
@@ -5325,6 +5445,7 @@
     "month_groups_max": 0,
     "water_need": null,
     "caution_ids": [],
+    "claim": "",
     "note": "Для тени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, май, июн, июл, авг, сен, окт цветёт меньше 2 видов набора. Если можно, выберите участок посветлее — в полутени видов больше.",
     "minimum": {
      "ids": [],
@@ -5348,12 +5469,14 @@
     "profile": "default",
     "ids": [
      "croala",
+     "glehed",
      "cicint",
-     "echvul",
      "tripra",
-     "camglo"
+     "censca"
     ],
     "covered": [
+     3,
+     4,
      5,
      6,
      7,
@@ -5361,29 +5484,48 @@
      9,
      10
     ],
-    "missing": [
-     3,
-     4
+    "missing": [],
+    "covered_confirmed": 6,
+    "covered_reference": 8,
+    "covered_confirmed_months": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
     ],
-    "method": "exact+greedy",
+    "reference_used": true,
+    "method": "exact(ref)+greedy+swap",
     "relaxed": false,
     "need": 2,
     "per_month": {
+     "3": 2,
+     "4": 2,
+     "5": 3,
+     "6": 2,
+     "7": 3,
+     "8": 3,
+     "9": 3,
+     "10": 2
+    },
+    "per_month_confirmed": {
      "3": 1,
      "4": 1,
-     "5": 3,
-     "6": 3,
-     "7": 4,
+     "5": 2,
+     "6": 2,
+     "7": 2,
      "8": 3,
-     "9": 4,
-     "10": 3
+     "9": 2,
+     "10": 2
     },
     "groups": 5,
     "month_groups": 34,
     "month_groups_max": 34,
     "water_need": "средний",
     "caution_ids": [],
-    "note": "Для солнца мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр цветёт меньше 2 видов набора.",
+    "claim": "Набор цветёт с марта по октябрь по справочникам; 6 из 8 месяцев подтверждены наблюдениями в Алматы.",
+    "note": "Месяцы мар, апр закрыты по справочным срокам (Сент-Луис, Великобритания): цветение в Алматы не подтверждено.",
     "minimum": {
      "ids": [
       "croala",
@@ -5406,35 +5548,56 @@
    "partial": {
     "profile": "default",
     "ids": [
+     "glehed",
+     "tusfar",
+     "camglo",
      "lamalb",
      "meloff",
      "trirep",
-     "camglo",
-     "gerpra"
+     "orivul"
     ],
     "covered": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "missing": [],
+    "covered_confirmed": 5,
+    "covered_reference": 8,
+    "covered_confirmed_months": [
      5,
      6,
      7,
      8,
      9
     ],
-    "missing": [
-     3,
-     4,
-     10
-    ],
-    "method": "exact+greedy",
+    "reference_used": true,
+    "method": "exact(ref)+greedy+swap",
     "relaxed": false,
     "need": 2,
     "per_month": {
+     "3": 2,
+     "4": 2,
+     "5": 5,
+     "6": 4,
+     "7": 4,
+     "8": 4,
+     "9": 5,
+     "10": 2
+    },
+    "per_month_confirmed": {
      "3": 0,
      "4": 0,
      "5": 3,
      "6": 2,
      "7": 2,
      "8": 3,
-     "9": 3,
+     "9": 4,
      "10": 0
     },
     "groups": 5,
@@ -5442,7 +5605,8 @@
     "month_groups_max": 25,
     "water_need": "средний",
     "caution_ids": [],
-    "note": "Для полутени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, окт цветёт меньше 2 видов набора.",
+    "claim": "Набор цветёт с марта по октябрь по справочникам; 5 из 8 месяцев подтверждены наблюдениями в Алматы.",
+    "note": "Месяцы мар, апр, окт закрыты по справочным срокам (Сент-Луис, Великобритания): цветение в Алматы не подтверждено.",
     "minimum": {
      "ids": [
       "meloff"
@@ -5476,10 +5640,24 @@
      9,
      10
     ],
+    "covered_confirmed": 0,
+    "covered_reference": 0,
+    "covered_confirmed_months": [],
+    "reference_used": false,
     "method": "exact",
     "relaxed": false,
     "need": 2,
     "per_month": {
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0
+    },
+    "per_month_confirmed": {
      "3": 0,
      "4": 0,
      "5": 0,
@@ -5494,6 +5672,7 @@
     "month_groups_max": 0,
     "water_need": null,
     "caution_ids": [],
+    "claim": "",
     "note": "Для тени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, май, июн, июл, авг, сен, окт цветёт меньше 2 видов набора. Если можно, выберите участок посветлее — в полутени видов больше.",
     "minimum": {
      "ids": [],

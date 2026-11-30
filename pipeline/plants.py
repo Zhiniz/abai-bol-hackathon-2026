@@ -99,6 +99,11 @@ class Species:
         return self.almaty if self.almaty is not None else self.bloom
 
     @property
+    def ref(self) -> tuple[int, ...]:
+        """Подтверждённые для Алматы месяцы плюс сроки по справочникам (для наборов площадок)."""
+        return tuple(sorted(set(self.cover) | set(self.bloom)))
+
+    @property
     def sources(self) -> list[str]:
         """Все источники вида без повторов, в порядке полей."""
         seen: list[str] = []
@@ -356,11 +361,14 @@ class Cover:
         return len(self.covered) / (len(self.covered) + len(self.missing)) if (self.covered or self.missing) else 1.0
 
 
-def month_counts(chosen: Iterable[Species], months: Sequence[int] = MONTHS) -> dict[int, int]:
-    """Сколько видов из набора цветёт в каждый месяц."""
+def month_counts(chosen: Iterable[Species], months: Sequence[int] = MONTHS, attr: str = "cover") -> dict[int, int]:
+    """Сколько видов из набора цветёт в каждый месяц.
+
+    attr = "cover" — по подтверждённым для Алматы месяцам, "ref" — плюс сроки по справочникам.
+    """
     counts = {m: 0 for m in months}
     for sp in chosen:
-        for m in sp.cover:
+        for m in getattr(sp, attr):
             if m in counts:
                 counts[m] += 1
     return counts
@@ -372,9 +380,10 @@ def month_groups(chosen: Iterable[Species], months: Sequence[int] = MONTHS) -> i
     return sum(len({g for sp in chosen if m in sp.cover for g in sp.pollinators}) for m in months)
 
 
-def reachable_target(cands: Sequence[Species], months: Sequence[int], need: int) -> dict[int, int]:
+def reachable_target(cands: Sequence[Species], months: Sequence[int], need: int,
+                     attr: str = "cover") -> dict[int, int]:
     """Сколько цветущих видов в месяц вообще можно набрать из кандидатов (не больше need)."""
-    counts = month_counts(cands, months)
+    counts = month_counts(cands, months, attr)
     return {m: min(need, counts[m]) for m in months}
 
 
@@ -436,15 +445,21 @@ def greedy_cover(cands: Sequence[Species], months: Sequence[int] = MONTHS, need:
 
 
 def exact_cover(cands: Sequence[Species], months: Sequence[int] = MONTHS, need: int = 1,
-                max_size: int = 10, key: KeyFn = tie_key) -> Cover:
+                max_size: int = 10, key: KeyFn = tie_key, attr: str = "cover",
+                base: Sequence[Species] = ()) -> Cover:
     """Точный минимум: перебор с возвратом, размер набора растёт с 0 до max_size.
 
     На каждом уровне ветвимся только по видам, которые цветут в первом недобранном месяце, —
     так любой минимальный набор будет найден. Среди всех минимальных берём лучший по `key`.
+    `base` — виды, которые уже в наборе: ищем наименьшее дополнение к ним (ответ — base + дополнение).
+    `attr` — по каким месяцам считать: "cover" (подтверждённые) или "ref" (плюс справочные).
     """
-    target = reachable_target(cands, months, need)
-    pool = sorted(cands, key=lambda s: s.id)
-    by_month = {m: [i for i, sp in enumerate(pool) if m in sp.cover] for m in months}
+    base = list(base)
+    base_ids = {sp.id for sp in base}
+    target = reachable_target(list(cands) + base, months, need, attr)
+    pool = sorted((sp for sp in cands if sp.id not in base_ids), key=lambda s: s.id)
+    by_month = {m: [i for i, sp in enumerate(pool) if m in getattr(sp, attr)] for m in months}
+    start = month_counts(base, months, attr)
 
     def search(size: int) -> list[frozenset[int]]:
         found: set[frozenset[int]] = set()
@@ -460,20 +475,21 @@ def exact_cover(cands: Sequence[Species], months: Sequence[int] = MONTHS, need: 
                 if i in chosen:
                     continue
                 nxt = dict(counts)
-                for m in pool[i].cover:
+                for m in getattr(pool[i], attr):
                     if m in nxt:
                         nxt[m] += 1
                 go(chosen | {i}, nxt)
 
-        go(frozenset(), {m: 0 for m in months})
+        go(frozenset(), dict(start))
         return list(found)
 
     for size in range(0, max_size + 1):
         sols = search(size)
         if sols:
-            best = min(sols, key=lambda s: key([pool[i] for i in s], months))
-            chosen = sorted((pool[i] for i in best), key=lambda sp: (min(sp.cover, default=13), sp.id))
-            return _finish(chosen, months, need, "exact")
+            best = min(sols, key=lambda s: key(base + [pool[i] for i in s], months))
+            chosen = sorted(base + [pool[i] for i in best],
+                            key=lambda sp: (min(getattr(sp, attr), default=13), sp.id))
+            return _finish(chosen, months, need, "exact", attr)
     raise RuntimeError(f"точный перебор не нашёл набор размера ≤ {max_size}")
 
 
@@ -489,8 +505,9 @@ def brute_force_size(cands: Sequence[Species], months: Sequence[int] = MONTHS, n
     return None
 
 
-def _finish(chosen: Sequence[Species], months: Sequence[int], need: int, method: str) -> Cover:
-    counts = month_counts(chosen, months)
+def _finish(chosen: Sequence[Species], months: Sequence[int], need: int, method: str,
+            attr: str = "cover") -> Cover:
+    counts = month_counts(chosen, months, attr)
     covered = tuple(m for m in months if counts[m] >= need)
     missing = tuple(m for m in months if counts[m] < need)
     return Cover(tuple(sp.id for sp in chosen), covered, missing, method)
@@ -556,6 +573,109 @@ def diverse_cover(cands: Sequence[Species], months: Sequence[int] = MONTHS, need
                       month_groups(chosen, months), upper, len(core.ids))
 
 
+def covered_months(chosen: Sequence[Species], months: Sequence[int], need: int, attr: str = "cover") -> tuple[int, ...]:
+    counts = month_counts(chosen, months, attr)
+    return tuple(m for m in months if counts[m] >= need)
+
+
+@dataclass(frozen=True)
+class SiteSet:
+    """Набор для площадки: подтверждённое покрытие и покрытие со справочными сроками."""
+
+    diverse: DiverseSet    # подтверждённая часть (как набор по умолчанию)
+    ids: tuple[str, ...]
+    confirmed: Cover       # покрытие по подтверждённым для Алматы месяцам
+    reference: Cover       # покрытие по объединению «подтверждено ∪ справочники»
+    month_groups: int      # разнообразие по подтверждённым месяцам
+    method: str
+
+
+def site_cover(cands: Sequence[Species], months: Sequence[int] = MONTHS, need: int = DIVERSE_NEED,
+               min_size: int = DIVERSE_MIN, max_size: int = DIVERSE_MAX, prefer_dry: bool = False,
+               reference: bool = True) -> SiteSet:
+    """Набор для карточки площадки: закрыть все месяцы, подтверждённые важнее справочных.
+
+    1) Ядро. Если reference — точный минимальный набор, при котором каждый месяц закрывают
+       ≥ need видов по объединению «подтверждено для Алматы ∪ сроки по справочникам»; среди
+       минимальных — больше месяцев, закрытых подтверждёнными видами, затем diverse_key.
+       Без reference (тень) — точный минимум только по подтверждённым месяцам.
+    2) Добор до min_size и дальше до max_size, пока растёт число подтверждённых месяцев или
+       разнообразие: прирост подтверждённых месяцев, разнообразия, укрепление слабых месяцев,
+       местный, нетоксичный, засухоустойчивый (газон).
+    3) Замены одного вида на другой при том же размере, пока улучшается (месяцы со справочными,
+       подтверждённые месяцы, разнообразие, сухость для газона, местные, без токсичности).
+    """
+    attr = "ref" if reference else "cover"
+    by_id = {sp.id: sp for sp in cands}
+    useful = sorted((sp for sp in cands if any(m in sp.cover for m in months)), key=lambda s: s.id)
+    upper = month_groups(useful, months)
+
+    def key(ch: Sequence[Species], ms: Sequence[int]) -> tuple:
+        return (-len(covered_months(ch, ms, need)),) + diverse_key(ch, ms, prefer_dry)
+
+    if reference:
+        ref_pool = [sp for sp in cands if any(m in sp.ref for m in months)]
+        try:
+            core = exact_cover(ref_pool, months, need, key=key, attr="ref")
+        except RuntimeError:
+            core = greedy_cover(useful, months, need)
+    else:
+        core = best_cover(useful, months, need, key=lambda ch, ms: diverse_key(ch, ms, prefer_dry))
+    chosen = [by_id[i] for i in core.ids]
+    method = core.method + ("(ref)" if reference else "")
+    left = sorted((sp for sp in cands if sp.id not in {c.id for c in chosen}
+                   and any(m in getattr(sp, attr) for m in months)), key=lambda s: s.id)
+    while left and len(chosen) < max_size:
+        conf = len(covered_months(chosen, months, need))
+        score = month_groups(chosen, months)
+        counts = month_counts(chosen, months, attr)
+
+        def gain(sp: Species, conf: int = conf, score: int = score, counts: dict[int, int] = counts) -> tuple:
+            return (len(covered_months(chosen + [sp], months, need)) - conf,
+                    month_groups(chosen + [sp], months) - score,
+                    sum(1 for m in getattr(sp, attr) if m in counts and counts[m] <= need),
+                    sp.native, not sp.toxic, not sp.caution,
+                    -WATERS.index(sp.water) if prefer_dry else 0)
+
+        best = max(left, key=gain)
+        g = gain(best)
+        # после min_size добавляем только то, что прибавляет подтверждённые месяцы или разнообразие
+        if len(chosen) >= min_size and (g[0] <= 0 and (g[1] <= 0 or score >= upper)):
+            break
+        chosen.append(best)
+        left.remove(best)
+        method += "" if method.endswith("+greedy") else "+greedy"
+
+    # Улучшение заменой одного вида на другой при том же размере: сначала месяцы со справочными
+    # сроками, потом подтверждённые месяцы, разнообразие, сухость (газон), местные, без токсичности,
+    # и в конце — меньше полива для всех профилей.
+    def score_of(ch: Sequence[Species]) -> tuple:
+        return (len(covered_months(ch, months, need, attr)), len(covered_months(ch, months, need)),
+                month_groups(ch, months), -sum(WATERS.index(sp.water) for sp in ch) if prefer_dry else 0,
+                sum(sp.native for sp in ch), -sum(bool(sp.toxic) for sp in ch), -sum(bool(sp.caution) for sp in ch),
+                -sum(WATERS.index(sp.water) for sp in ch))
+
+    pool_all = sorted((sp for sp in cands if any(m in getattr(sp, attr) for m in months)), key=lambda s: s.id)
+    improved = True
+    while improved:
+        improved = False
+        best_score = score_of(chosen)
+        for i in range(len(chosen)):
+            for sp in pool_all:
+                if sp in chosen:
+                    continue
+                trial = chosen[:i] + [sp] + chosen[i + 1:]
+                if score_of(trial) > best_score:
+                    chosen, best_score, improved = trial, score_of(trial), True
+                    method += "" if method.endswith("+swap") else "+swap"
+    chosen.sort(key=lambda sp: (min((m for m in getattr(sp, attr) if m in months), default=13), sp.id))
+    ds = DiverseSet(_finish(chosen, months, need, method), len({g for sp in chosen for g in sp.pollinators}),
+                    month_groups(chosen, months), upper, len(core.ids))
+    ids = tuple(sp.id for sp in chosen)
+    return SiteSet(ds, ids, _finish(chosen, months, need, method), _finish(chosen, months, need, method, attr),
+                   month_groups(chosen, months), method)
+
+
 # ---------- фильтры по условиям и типу площадки ----------
 
 def candidates(species: Sequence[Species], condition: str, max_water: str | None = None,
@@ -611,13 +731,49 @@ def water_need(species: Sequence[Species], ids: Iterable[str]) -> str | None:
     return max(ws, key=WATERS.index) if ws else None
 
 
-def gap_note(condition: str, missing: Sequence[int], need: int) -> str:
+MONTH_SHORT = ["", "янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
+MONTH_FROM = ["", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября",
+              "октября", "ноября", "декабря"]
+MONTH_TO = ["", "январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь",
+            "октябрь", "ноябрь", "декабрь"]
+
+# Для тени справочными сроками провалы не закрываем: там всего 3 вида, и ни один не подтверждён
+# в Алматы — честнее показать note.
+REFERENCE_CONDITIONS = ("sun", "partial")
+
+
+def claim(reference: Sequence[int], confirmed: Sequence[int], months: Sequence[int] = MONTHS) -> str:
+    """Честная фраза для карточки и питча."""
+    if not reference:
+        return ""
+    ref = sorted(reference)
+    if ref == list(range(ref[0], ref[-1] + 1)):
+        span = f"с {MONTH_FROM[ref[0]]} по {MONTH_TO[ref[-1]]}"
+    else:
+        span = "в месяцы " + ", ".join(MONTH_SHORT[m] for m in reference)
+    return (f"Набор цветёт {span} по справочникам; {len(confirmed)} из {len(months)} месяцев "
+            f"подтверждены наблюдениями в Алматы.")
+
+
+def confirm_note(reference: Sequence[int], confirmed: Sequence[int]) -> str:
+    """Какие месяцы закрыты только справочными сроками."""
+    only_ref = [m for m in reference if m not in confirmed]
+    if not only_ref:
+        return ""
+    return ("Месяцы " + ", ".join(MONTH_SHORT[m] for m in only_ref) +
+            " закрыты по справочным срокам (Сент-Луис, Великобритания): цветение в Алматы не подтверждено.")
+
+
+def gap_note(condition: str, missing: Sequence[int], need: int, reference: bool = False) -> str:
     if not missing:
         return ""
-    names = ["", "янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
-    ms = ", ".join(names[m] for m in missing)
-    text = (f"Для {CONDITION_RU[condition]} мало видов с подтверждённым цветением в Алматы: "
-            f"в месяцы {ms} цветёт меньше {need} видов набора.")
+    ms = ", ".join(MONTH_SHORT[m] for m in missing)
+    if reference:
+        text = (f"Для {CONDITION_RU[condition]} мало видов: в месяцы {ms} даже по справочным срокам "
+                f"цветёт меньше {need} видов набора.")
+    else:
+        text = (f"Для {CONDITION_RU[condition]} мало видов с подтверждённым цветением в Алматы: "
+                f"в месяцы {ms} цветёт меньше {need} видов набора.")
     if condition == "shade":
         text += " Если можно, выберите участок посветлее — в полутени видов больше."
     return text
@@ -634,23 +790,33 @@ def recommend(species: Sequence[Species], kind: str, condition: str = "sun",
     p = PROFILES[profile_name]
     args = dict(max_water=p.get("max_water"), no_toxic=p.get("no_toxic", False), types=p.get("types"))
     dry = p.get("prefer_dry", False)
+    ref = condition in REFERENCE_CONDITIONS
     pool = candidates(species, condition, native_only=p.get("native_only", False), **args)
-    ds = diverse_cover(pool, months, need, prefer_dry=dry)
+    ss = site_cover(pool, months, need, prefer_dry=dry, reference=ref)
     relaxed = False
-    if ds.cover.missing and p.get("native_only"):
+    if ss.reference.missing and p.get("native_only"):
         wider_pool = candidates(species, condition, **args)
-        wider = diverse_cover(wider_pool, months, need, prefer_dry=dry)
-        if len(wider.cover.covered) > len(ds.cover.covered):
-            ds, pool, relaxed = wider, wider_pool, True
+        wider = site_cover(wider_pool, months, need, prefer_dry=dry, reference=ref)
+        if len(wider.reference.covered) > len(ss.reference.covered):
+            ss, pool, relaxed = wider, wider_pool, True
     minimum = best_cover(pool, months, 1)
     by_id = {sp.id: sp for sp in species}
-    return {"profile": profile_name, "ids": list(ds.cover.ids), "covered": list(ds.cover.covered),
-            "missing": list(ds.cover.missing), "method": ds.cover.method, "relaxed": relaxed, "need": need,
-            "per_month": per_month(species, ds.cover.ids, months),
-            "groups": ds.groups, "month_groups": ds.month_groups, "month_groups_max": ds.month_groups_max,
-            "water_need": water_need(species, ds.cover.ids),
-            "caution_ids": [i for i in ds.cover.ids if by_id[i].caution],
-            "note": gap_note(condition, ds.cover.missing, need),
+    chosen = [by_id[i] for i in ss.ids]
+    conf, refc = ss.confirmed, ss.reference
+    note = " ".join(filter(None, [gap_note(condition, refc.missing, need, ref), confirm_note(refc.covered, conf.covered)]))
+    return {"profile": profile_name, "ids": list(ss.ids), "covered": list(refc.covered),
+            "missing": list(refc.missing), "covered_confirmed": len(conf.covered),
+            "covered_reference": len(refc.covered), "covered_confirmed_months": list(conf.covered),
+            "reference_used": ref,
+            "method": ss.method, "relaxed": relaxed, "need": need,
+            "per_month": {str(m): c for m, c in month_counts(chosen, months, "ref" if ref else "cover").items()},
+            "per_month_confirmed": per_month(species, ss.ids, months),
+            "groups": len({g for sp in chosen for g in sp.pollinators}), "month_groups": ss.month_groups,
+            "month_groups_max": ss.diverse.month_groups_max,
+            "water_need": water_need(species, ss.ids),
+            "caution_ids": [i for i in ss.ids if by_id[i].caution],
+            "claim": claim(refc.covered, conf.covered, months),
+            "note": note,
             "minimum": {"ids": list(minimum.ids), "covered": list(minimum.covered),
                         "missing": list(minimum.missing), "need": 1}}
 
@@ -816,16 +982,19 @@ def evaluate(species: Sequence[Species], months: Sequence[int] = MONTHS, runs: i
                              f"{month_groups(ch, months)}/{5 * len(months)} |")
     lines.append("")
 
-    lines += ["| Площадка | Свет | Видов | Месяцы, где цветут ≥ 2 вида | Групп по месяцам (макс.) | Полив | Состав |",
-              "|---|---|---|---|---|---|---|"]
+    lines += ["| Площадка | Свет | Видов | ≥ 2 вида: подтверждено (`covered_confirmed`) | ≥ 2 вида: со справочными (`covered_reference`) | Групп по подтв. месяцам (макс.) | Полив | Состав |",
+              "|---|---|---|---|---|---|---|---|"]
+    claims = []
     for kind in ("school", "lawn", "default"):
         for cond in CONDITIONS:
             r = recommend(species, kind, cond, months)
             extra = " (`relaxed`)" if r["relaxed"] else ""
-            lines.append(f"| {kind} | {cond} | {len(r['ids'])} | {len(r['covered'])}/{len(months)} | "
+            lines.append(f"| {kind} | {cond} | {len(r['ids'])} | {r['covered_confirmed']}/{len(months)} | "
+                         f"{r['covered_reference']}/{len(months)} | "
                          f"{r['month_groups']} ({r['month_groups_max']}) | {r['water_need'] or '—'} | "
                          f"{_names(species, r['ids'])}{extra} |")
-    lines.append("")
+            claims.append(f"- **{kind}, {cond}:** {r['claim'] or '—'} {r['note']}".rstrip())
+    lines += [""] + claims + [""]
 
     if regions:
         lines += ["| Рамка iNaturalist | Видов с подтв. месяцами | Видо-месяцев iNat | солнце: по умолчанию, покрыто | полутень | тень |",

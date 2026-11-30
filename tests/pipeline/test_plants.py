@@ -297,9 +297,42 @@ def test_real_build_phenology_and_profiles(tmp_path):
             r = data["site_sets"][kind][cond]
             assert len(r["ids"]) <= plants.DIVERSE_MAX
             assert r["water_need"] in (None, *plants.WATERS)
-            assert bool(r["note"]) == bool(r["missing"])
+            if r["missing"]:
+                assert r["note"]
+            assert r["covered_confirmed"] <= r["covered_reference"] == len(r["covered"])
+            assert set(r["covered_confirmed_months"]) <= set(r["covered"])
+            if r["covered_confirmed"] < r["covered_reference"]:
+                assert "по справочным срокам" in r["note"]
             assert "ids" in r["minimum"]
+            if cond == "sun":
+                # солнце: все 8 месяцев по справочникам, подтверждённые — сколько есть
+                assert r["covered_reference"] == 8
+                assert r["claim"].startswith("Набор цветёт с марта по октябрь по справочникам; ")
+            if cond == "shade":
+                assert r["reference_used"] is False
     for a in data["avoid"]:
         assert a["why_not"].startswith("чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023)")
         assert a["sources"] == ["S07"] and a["pages"]
     assert data["phenology"]["inat_min_obs"] == plants.INAT_MIN
+
+
+def test_site_cover_prefers_confirmed_months_and_closes_by_reference():
+    # «a», «b» подтверждены в 5–10; «ref1», «ref2» по справочнику цветут в 3–4 (не подтверждены);
+    # «conf_spring» подтверждён в 3–4 — его надо предпочесть справочному.
+    a = plants.apply_phenology([sp("a", range(5, 11))], {"a": {m: 2 for m in range(5, 11)}})[0]
+    b = plants.apply_phenology([sp("b", range(5, 11))], {"b": {m: 2 for m in range(5, 11)}})[0]
+    r1 = plants.apply_phenology([sp("ref1", [3, 4])], {})[0]
+    r2 = plants.apply_phenology([sp("ref2", [3, 4])], {})[0]
+    cs = plants.apply_phenology([sp("conf_spring", [3, 4])], {"conf_spring": {3: 2, 4: 2}})[0]
+    ss = plants.site_cover([a, b, r1, r2, cs], need=2, min_size=1, max_size=7)
+    assert ss.reference.missing == ()
+    assert "conf_spring" in ss.ids
+    assert ss.confirmed.missing == (3, 4)   # во 2-й вид весной подтверждения нет
+    strict = plants.site_cover([a, b, r1, r2, cs], need=2, min_size=1, max_size=7, reference=False)
+    assert strict.reference.missing == (3, 4)
+
+
+def test_claim_text():
+    assert plants.claim(list(M), [5, 6, 7]) == ("Набор цветёт с марта по октябрь по справочникам; "
+                                                "3 из 8 месяцев подтверждены наблюдениями в Алматы.")
+    assert plants.claim([], []) == ""
