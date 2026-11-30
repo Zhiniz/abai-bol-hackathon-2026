@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>AraCity — 1</title>
+<link rel="stylesheet" href="deck.css">
+<script src="deck.js"></script>
+<style>
+  .s1 .shot { right: 0; top: 0; }
+  .s1 .veil { position: absolute; left: 860px; top: 0; width: 140px; height: 1080px; background: linear-gradient(90deg, var(--paper), rgba(243,238,226,0)); }
+  .s1 .brand { position: absolute; left: 96px; top: 120px; display: flex; align-items: center; gap: 26px; }
+  .s1 .brand .hex { width: 92px; height: 104px; }
+  .s1 .brand .hex::after { inset: 25px 21px; }
+  .s1 h1 { font-size: 168px; }
+  .s1 .lead { position: absolute; left: 96px; top: 330px; width: 720px; font-size: 46px; line-height: 1.22; color: var(--ink); font-weight: 500; }
+  .s1 .sub { position: absolute; left: 96px; top: 600px; width: 700px; }
+  .s1 .meta { position: absolute; left: 96px; bottom: 96px; font-size: 24px; line-height: 1.5; color: var(--muted); }
+  .s1 .meta b { color: var(--ink-2); font-weight: 600; }
+  .s1 .pin { position: absolute; left: 1450px; top: 640px; }
+</style>
+</head>
+<body>
+<section class="slide s1">
+  <div class="shot shot--bleed" style="width:1060px" data-crop="470 0 883 900" data-img="shot-02-find10" data-alt="Карта AraCity после выбора 10 мест"></div>
+  <div class="veil"></div>
+
+  <div class="brand"><span class="hex"></span><h1 data-t>AraCity</h1></div>
+  <p class="lead" data-t>Где в Алматы посадить цветы, чтобы дикая пчела долетела от сквера до сквера</p>
+  <p class="body sub" data-t>Карта находит разрывы в сети зелёных зон и выбирает школьные дворы и газоны, где клумба свяжет сеть сильнее всего. К каждому месту — растения, которые цветут с марта по октябрь.</p>
+
+  <p class="meta" data-t><b>Abai Bol Hackathon 2026</b> · кейс 3 «Pollinator City»<br>zhiniz.github.io/abai-bol-hackathon-2026</p>
+</section>
+</body>
+</html>

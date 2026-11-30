@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>AraCity — 7</title>
+<link rel="stylesheet" href="deck.css">
+<script src="deck.js"></script>
+<style>
+  .s7 .kicker { left: 96px; top: 96px; }
+  .s7 h2 { left: 96px; top: 140px; width: 1750px; font-size: 66px; }
+  .s7 .cal { position: absolute; left: 96px; top: 300px; width: 1060px; }
+  .s7 .cal .hdr, .s7 .cal .row { display: grid; grid-template-columns: 380px repeat(8, 1fr); gap: 8px; align-items: center; }
+  .s7 .cal .hdr div { font: 600 22px/1 var(--sans); color: var(--muted); text-align: center; padding-bottom: 12px; }
+  .s7 .cal .row { margin-bottom: 12px; }
+  .s7 .cal .name { font-size: 27px; font-weight: 600; line-height: 1.15; color: var(--ink); }
+  .s7 .cal .name i { display: block; font-size: 19px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+  .s7 .cal .c { height: 72px; border-radius: 10px; background: #EFE6D3; }
+  .s7 .cal .c.on { background: var(--honey-2); }
+  .s7 .cal .cnt { height: 44px; border-radius: 10px; background: var(--leaf); color: #fff; font: 700 24px/44px var(--sans); text-align: center; }
+  .s7 .cal .cntl { font-size: 22px; color: var(--ink-2); font-weight: 600; }
+  .s7 .avoid { position: absolute; left: 1280px; top: 300px; width: 560px; }
+  .s7 .avoid h3 { margin: 0 0 14px; font: 600 24px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--terra); }
+  .s7 .avoid p { position: relative; padding-left: 40px; margin-bottom: 14px; font-size: 24px; line-height: 1.28; color: var(--ink-2); }
+  .s7 .avoid p::before { content: ''; position: absolute; left: 0; top: 5px; width: 22px; height: 22px; border: 3px solid var(--terra); border-radius: 50%; }
+  .s7 .avoid p::after { content: ''; position: absolute; left: 3px; top: 16px; width: 22px; height: 3px; background: var(--terra); transform: rotate(-45deg); }
+  .s7 .facts { position: absolute; left: 96px; top: 850px; width: 1060px; font-size: 25px; line-height: 1.35; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<section class="slide s7">
+  <div class="kicker" data-t>Что посадить</div>
+  <h2 data-t>Цветёт с марта по октябрь, без провалов</h2>
+
+  <div class="cal" id="cal7"></div>
+
+  <div class="avoid" id="avoid7"><h3 data-t>Не сажать</h3></div>
+
+  <p class="facts" data-t>Набор для школьного двора на солнце: в каждый месяц цветут минимум два вида. У школ — без ядовитых видов. Справочник — 49 видов, 38 из них местные; у каждого факта есть источник.</p>
+
+  <p class="src" data-t>web/public/data/plants.json (site_sets.school.sun), docs/evals/plants.md. Сроки цветения: Плантариум (Алматинская обл.), PFAF (Великобритания), MBG (США) — не алматинские наблюдения. «Не сажать» — Чёрная книга Алматинской области, 2023.</p>
+</section>
+<script>
+(function () {
+  const P = window.DATASET && window.DATASET.plants;
+  if (!P) return;
+  const set = P.site_sets.school.sun;
+  const sp = Object.fromEntries(P.species.map((s) => [s.id, s]));
+  const months = P.months; // 3..10
+  const names = { 3: 'мар', 4: 'апр', 5: 'май', 6: 'июн', 7: 'июл', 8: 'авг', 9: 'сен', 10: 'окт' };
+  let h = '<div class="hdr"><div></div>' + months.map((m) => `<div data-t>${names[m]}</div>`).join('') + '</div>';
+  for (const id of set.ids) {
+    const s = sp[id];
+    h += `<div class="row"><div class="name" data-t>${s.ru}<i>${s.latin}${s.native ? ' · <span style="color:var(--leaf);font-style:normal;font-weight:600">местный вид</span>' : ''}</i></div>`;
+    h += months.map((m) => `<div class="c ${s.bloom.includes(m) ? 'on' : ''}"></div>`).join('') + '</div>';
+  }
+  h += '<div class="row" style="margin-top:6px"><div class="cntl" data-t>цветёт видов</div>' + months.map((m) => `<div class="cnt" data-t>${set.per_month[m]}</div>`).join('') + '</div>';
+  document.getElementById('cal7').innerHTML = h;
+  const av = document.getElementById('avoid7');
+  for (const a of P.avoid.slice(0, 6)) {
+    const p = document.createElement('p');
+    p.setAttribute('data-t', '');
+    p.innerHTML = `<b>${a.ru.replace(/ \(.*\)/, '')}</b> — ${a.why_tempting}`;
+    av.appendChild(p);
+  }
+  const more = document.createElement('p');
+  more.setAttribute('data-t', '');
+  more.className = 'muted';
+  more.style.paddingLeft = '0';
+  more.innerHTML = `и ещё ${P.avoid.length - 6} видов. Медоносы среди них хороши для пчёл, но вытесняют местную флору`;
+  more.classList.add('nomark');
+  av.appendChild(more);
+})();
+</script>
+<style>.s7 .avoid p.nomark::before, .s7 .avoid p.nomark::after { display: none; }</style>
+</body>
+</html>
