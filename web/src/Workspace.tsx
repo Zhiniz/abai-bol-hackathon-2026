@@ -247,7 +247,9 @@ export function Workspace({ model, initial, lang, setLang }: Props) {
     });
   }, [initial.demo, api]); // eslint-disable-line react-hooks/exhaustive-deps
   const latest = useRef({ placements, state, steps });
-  latest.current = { placements, state, steps };
+  useEffect(() => {
+    latest.current = { placements, state, steps };
+  });
 
   const optSites = steps ? steps.slice(0, revealed).reduce((a, s) => a + s.sites.length, 0) : 0;
   const lastShown = steps && revealed > 0 ? steps[Math.min(revealed, steps.length) - 1] : null;

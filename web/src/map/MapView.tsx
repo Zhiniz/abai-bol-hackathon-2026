@@ -246,6 +246,8 @@ function fit(map: MlMap, model: Model, padding: Props['padding'], animate: boole
     lats.push(model.centroids[i][1]);
   });
   if (!lons.length) return;
+  // flyTo/easeTo с padding меняют постоянный отступ карты — сбрасываем, иначе отступы сложатся.
+  map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
   lons.sort((a, b) => a - b);
   lats.sort((a, b) => a - b);
   const q = (arr: number[], p: number) => arr[Math.min(arr.length - 1, Math.max(0, Math.round((arr.length - 1) * p)))];

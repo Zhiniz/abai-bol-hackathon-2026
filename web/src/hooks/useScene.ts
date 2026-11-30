@@ -128,11 +128,10 @@ export function useScene(
 
   const chart = useMemo<ChartData | null>(() => {
     if (!steps || !random || random.d !== d) return null;
-    let cum = 0;
-    const g = steps.map((s) => ({ sites: (cum += s.sites.length), index: s.index }));
+    const g = steps.map((s) => ({ sites: s.nSites, index: s.index }));
     const revealedSites = steps.slice(0, revealed).reduce((acc, s) => acc + s.sites.length, 0);
     return { before: state.index, greedy: g, random: random.list, sort: random.sort, runs: random.runs, source: random.source, revealedSites };
-  }, [state, steps, random, revealed]);
+  }, [d, state, steps, random, revealed]);
 
   return { state, steps, placements, stepOf, chainOf, scene, patchClass, edgesGeo, linksGeo, chart };
 }
