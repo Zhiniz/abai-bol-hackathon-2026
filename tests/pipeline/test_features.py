@@ -4,14 +4,14 @@ import pytest
 from shapely.geometry import LineString, box
 
 from pipeline import features as feat
-from pipeline.config import base
+from pipeline import geo
 
-SMALL = base.Bbox(south=43.25, west=76.925, north=43.2545, east=76.9312)  # ~500 × 500 м
+SMALL = geo.Bbox(south=43.25, west=76.925, north=43.2545, east=76.9312)  # ~500 × 500 м
 
 
 def test_grid_covers_bbox_with_250m_cells():
     grid = feat.make_grid(SMALL, 250)
-    x1, y1 = base.project(SMALL.east, SMALL.north, SMALL)
+    x1, y1 = geo.project(SMALL.east, SMALL.north, SMALL)
     assert grid.x.min() == pytest.approx(grid.x0 + 125)
     assert grid.x.max() + 125 >= x1 and grid.y.max() + 125 >= y1
     assert len(grid) == (grid.row.max() + 1) * (grid.col.max() + 1)
@@ -42,7 +42,7 @@ def test_nearest_distance_zero_inside_and_metric_outside():
 
 
 def test_neighbour_sum_uses_radius():
-    grid = feat.make_grid(base.Bbox(43.24, 76.91, 43.26, 76.94), 250)
+    grid = feat.make_grid(geo.Bbox(43.24, 76.91, 43.26, 76.94), 250)
     ncols = grid.col.max() + 1
     centre = int((grid.row.max() // 2) * ncols + ncols // 2)
     values = np.zeros(len(grid))
@@ -72,6 +72,23 @@ def test_compute_features_excludes_national_park_from_large_parks():
     assert np.isinf(table["dist_large_park_m"]).all()  # кроме нацпарка пятен ≥ 5 га нет
     assert table["dist_green_m"][0] == 0
     assert table["buildings_per_km2"].sum() == 0
+
+
+def test_connectivity_features_size_of_nearest_component_and_distance_to_main():
+    grid = feat.make_grid(SMALL, 250)
+    x0, y0 = grid.x0, grid.y0
+    park = box(x0 - 9000, y0 - 9000, x0 - 6000, y0 - 6000)  # нацпарк — не учитываем
+    # главная компонента: 3 пятна по 100 м через 50 м, первое накрывает центр клетки (375, 375)
+    main = [box(x0 + 300 + 150 * i, y0 + 300, x0 + 400 + 150 * i, y0 + 400) for i in range(3)]
+    lone = box(x0 - 700, y0, x0 - 680, y0 + 20)  # одиночное пятно в 680 м левее
+    table = feat.connectivity_features(grid, [park, *main, lone])
+    inner = int(np.flatnonzero((grid.x - x0 == 375) & (grid.y - y0 == 375))[0])
+    assert table["comp_patches_300m"][inner] == 3 and table["dist_main_network_m"][inner] == 0
+    assert table["dist_main_network_m"][0] == pytest.approx(175 * 2**0.5)  # от (125, 125) до угла (300, 300)
+    # одиночное пятно в 165 м от центра (125, 125) и дальше 300 м от главной компоненты — размер 1
+    lone_near = box(x0 - 60, y0 + 100, x0 - 40, y0 + 120)
+    table = feat.connectivity_features(grid, [park, *main, lone_near])
+    assert table["comp_patches_300m"][0] == 1
 
 
 def test_compact_urban_keeps_centres_and_lines():

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>AraCity — 2</title>
+<link rel="stylesheet" href="deck.css">
+<script src="deck.js"></script>
+<style>
+  .s2 .kicker { left: 96px; top: 96px; }
+  .s2 h2 { left: 96px; top: 140px; width: 1300px; }
+  .s2 .num { position: absolute; left: 96px; top: 300px; font-size: 230px; color: var(--honey-deep); }
+  .s2 .num small { font-size: 110px; margin-left: 10px; }
+  .s2 .numcap { position: absolute; left: 96px; top: 530px; width: 760px; font-size: 32px; line-height: 1.3; color: var(--ink); }
+  .s2 .facts { position: absolute; left: 96px; top: 690px; width: 820px; }
+  .s2 .fact { position: relative; padding-left: 46px; margin-bottom: 20px; font-size: 26px; line-height: 1.32; color: var(--ink-2); }
+  .s2 .fact::before { content: ''; position: absolute; left: 0; top: 6px; width: 24px; height: 27px; background: var(--honey); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .s2 .ill { position: absolute; left: 990px; top: 330px; width: 840px; height: 600px; overflow: visible; }
+  .s2 .ill-cap { position: absolute; left: 990px; top: 900px; width: 840px; font-size: 24px; line-height: 1.3; color: var(--muted); }
+</style>
+</head>
+<body>
+<section class="slide s2">
+  <div class="kicker" data-t>Проблема</div>
+  <h2 data-t>Пчеле нужна сеть, а не просто площадь зелени</h2>
+
+  <div class="num big-num" data-t>300<small>м</small></div>
+  <p class="numcap" data-t>У двух изученных видов одиночных пчёл половина самок не улетала за кормом дальше 100–225 и 300 м</p>
+
+  <div class="facts">
+    <p class="fact" data-t>Главные угрозы опылителям — разрушение и <b>фрагментация</b> мест обитания</p>
+    <p class="fact" data-t>Алматы сажает 2,5 млн насаждений к 2030 году. Об опылителях в плане <b>ни слова</b></p>
+    <p class="fact" data-t>Мониторинга диких пчёл в Казахстане нет. Известно 570 видов, и это «сильное занижение»</p>
+  </div>
+
+  <svg class="ill" viewBox="0 0 840 600" aria-label="Схема: разрыв между зелёными зонами и клумба-мост">
+    <!-- Левая группа -->
+    <g fill="#2F7A4D">
+      <path d="M40 210 q40 -70 120 -40 q70 30 40 110 q-30 70 -110 50 q-80 -30 -50 -120z"/>
+      <path d="M150 360 q40 -30 80 0 q30 40 -10 70 q-50 30 -80 -10 q-20 -40 10 -60z"/>
+      <path d="M60 420 q30 -20 50 10 q10 30 -20 40 q-40 0 -30 -50z"/>
+    </g>
+    <!-- Правая группа -->
+    <g fill="#86AE9C">
+      <path d="M640 180 q60 -40 120 0 q50 50 0 120 q-60 50 -120 0 q-40 -60 0 -120z"/>
+      <path d="M690 360 q40 -20 70 20 q10 50 -40 60 q-60 0 -30 -80z"/>
+    </g>
+    <!-- Одиночка -->
+    <path d="M420 520 q20 -16 40 0 q12 22 -10 34 q-30 6 -30 -34z" fill="#D2553A"/>
+    <!-- Радиус перелёта 300 м вокруг левого пятна -->
+    <circle cx="140" cy="240" r="250" fill="none" stroke="#A86A05" stroke-width="2" stroke-dasharray="4 8" opacity=".7"/>
+    <!-- Разрыв -->
+    <line x1="215" y1="245" x2="620" y2="235" stroke="#D2553A" stroke-width="4" stroke-dasharray="14 10"/>
+    <!-- Клумба-мост -->
+    <g transform="translate(418 240)">
+      <polygon points="0,-34 30,-17 30,17 0,34 -30,17 -30,-17" fill="#E39B12"/>
+      <circle r="9" fill="#FFF3C9"/>
+    </g>
+    <!-- Масштаб -->
+    <line x1="40" y1="575" x2="290" y2="575" stroke="#2A2A20" stroke-width="3"/>
+    <line x1="40" y1="565" x2="40" y2="585" stroke="#2A2A20" stroke-width="3"/>
+    <line x1="290" y1="565" x2="290" y2="585" stroke="#2A2A20" stroke-width="3"/>
+  </svg>
+  <div class="note" style="left:1238px;top:600px;width:340px;text-align:center" data-t><b class="terra">разрыв больше 300&nbsp;м:</b><br>пчеле не долететь</div>
+  <div class="note" style="left:1288px;top:485px;width:240px;text-align:center" data-t><b class="honey">клумба</b></div>
+  <div class="note" style="left:860px;top:300px;width:260px;font-size:21px;color:var(--honey-deep)" data-t>куда долетает пчела</div>
+  <div class="note" style="left:1295px;top:888px;width:200px" data-t>300 м</div>
+  <p class="ill-cap" style="top:950px" data-t>Схема. Клумба посередине разрыва — «ступенька»: до обеих групп не дальше 300&nbsp;м.</p>
+
+  <p class="src" style="width:900px" data-t>Zurbuchen и др., 2010, Biological Conservation · IPBES 2016, с. 26 · акимат Алматы, gov.kz, 16.02.2026 · Astafurova и др., 2018. Цитаты — docs/sources/context.md</p>
+</section>
+</body>
+</html>

@@ -1,9 +1,19 @@
-// Состояние сцены в адресе: #d=300&n=10&opt=1&p=s17,c76.93012_43.24511&lang=kk
-// opt=1 — показать выбор оптимизатора для текущих d и n; p — свои клумбы; #demo — автопоказ.
+// Состояние сцены в адресе: #d=300&n=10&opt=1&p=s17,c76.93012_43.24511&sel=s17&l=suit,edges&v=12.4,76.93,43.24&lang=kk
+// opt=1 — показать выбор оптимизатора для текущих d и n; p — свои клумбы; sel — открытая карточка;
+// l — включённые слои; v — масштаб и центр карты; #demo — автопоказ.
 
 import type { Lang } from '../i18n';
 import type { Placement } from '../data/model';
 import { placementKey } from '../data/model';
+import type { Weighting } from '../lib/graph';
+
+export type LayerKey = 'edges' | 'suit' | 'sites';
+const LAYER_KEYS: LayerKey[] = ['edges', 'suit', 'sites'];
+
+export interface MapView {
+  zoom: number;
+  center: [number, number];
+}
 
 export interface UrlState {
   d?: number;
@@ -11,10 +21,16 @@ export interface UrlState {
   opt?: boolean;
   user: Placement[];
   lang?: Lang;
-  /** Вес пятна в индексе: count (по умолчанию) или area. */
-  w?: 'count' | 'area';
+  /** Вес пятна в индексе: count (по умолчанию), area или quality. */
+  w?: Weighting;
+  /** Открытая карточка (ключ места). */
+  sel?: string;
+  layers?: LayerKey[];
+  view?: MapView;
   demo: boolean;
 }
+
+const KEY_RE = /^(s\d+|c-?\d+(?:\.\d+)?_-?\d+(?:\.\d+)?)$/;
 
 export function parseHash(hash: string): UrlState {
   const raw = hash.replace(/^#/, '');
@@ -35,24 +51,48 @@ export function parseHash(hash: string): UrlState {
     }
   }
   const lang = q.get('lang');
+  const w = q.get('w');
+  const sel = q.get('sel') ?? '';
+  const layers = (q.get('l') ?? '').split(',').filter((k): k is LayerKey => (LAYER_KEYS as string[]).includes(k));
+  const v = (q.get('v') ?? '').split(',').map(Number);
+  const view =
+    v.length === 3 && v.every(Number.isFinite) && v[0] >= 5 && v[0] <= 20 && Math.abs(v[1]) <= 180 && Math.abs(v[2]) <= 90
+      ? { zoom: v[0], center: [v[1], v[2]] as [number, number] }
+      : undefined;
   return {
     d: Number.isFinite(d) && d >= 100 && d <= 1000 ? d : undefined,
     n: n === 5 || n === 10 || n === 20 ? n : undefined,
     opt: q.get('opt') === '1',
     user,
     lang: lang === 'kk' || lang === 'ru' ? lang : undefined,
-    w: q.get('w') === 'area' ? 'area' : undefined,
+    w: w === 'area' || w === 'quality' ? w : undefined,
+    sel: KEY_RE.test(sel) ? sel : undefined,
+    layers: layers.length ? layers : undefined,
+    view,
     demo: q.has('demo'),
   };
 }
 
-export function buildHash(s: { d: number; n: number; opt: boolean; user: Placement[]; lang: Lang; w?: 'count' | 'area' }): string {
+export function buildHash(s: {
+  d: number;
+  n: number;
+  opt: boolean;
+  user: Placement[];
+  lang: Lang;
+  w?: Weighting;
+  sel?: string | null;
+  layers?: LayerKey[];
+  view?: MapView | null;
+}): string {
   const q = new URLSearchParams();
   q.set('d', String(s.d));
   q.set('n', String(s.n));
   if (s.opt) q.set('opt', '1');
   if (s.user.length) q.set('p', s.user.map(placementKey).join(','));
-  if (s.w === 'area') q.set('w', 'area');
+  if (s.w && s.w !== 'count') q.set('w', s.w);
+  if (s.sel) q.set('sel', s.sel);
+  if (s.layers?.length) q.set('l', s.layers.join(','));
+  if (s.view) q.set('v', [s.view.zoom.toFixed(2), s.view.center[0].toFixed(5), s.view.center[1].toFixed(5)].join(','));
   if (s.lang !== 'ru') q.set('lang', s.lang);
   // URLSearchParams кодирует запятые — возвращаем их для читаемости ссылки.
   return '#' + q.toString().replaceAll('%2C', ',');

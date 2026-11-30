@@ -4,7 +4,9 @@
     "target": "es2023",
     "lib": ["ES2023", "DOM"],
     "resolveJsonModule": true,
-    "types": ["node"],
+    "types": ["node", "vite/client", "geojson"],
+    "jsx": "react-jsx",
+    "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 
     /* Bundler mode */
@@ -21,5 +23,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "scripts", "src/**/*.test.ts", "src/lib", "src/fixtures"]
+  "include": ["vite.config.ts", "scripts", "src/**/*.test.ts", "src/**/*.test.tsx", "src/lib", "src/fixtures"]
 }

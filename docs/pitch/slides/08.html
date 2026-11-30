@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>AraCity — 8</title>
+<link rel="stylesheet" href="deck.css">
+<script src="deck.js"></script>
+<style>
+  .s8 .kicker { left: 96px; top: 96px; }
+  .s8 h2 { left: 96px; top: 140px; width: 1750px; font-size: 66px; }
+  .s8 .sub { position: absolute; font: 600 30px/1.2 var(--sans); color: var(--ink); }
+  .s8 .bars { position: absolute; left: 96px; top: 330px; width: 820px; }
+  .s8 .bar { display: grid; grid-template-columns: 330px 1fr 90px; align-items: center; gap: 16px; margin-bottom: 14px; font-size: 24px; color: var(--ink-2); }
+  .s8 .bar .track { position: relative; height: 34px; border-radius: 8px; background: #EFE6D3; }
+  .s8 .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: var(--sage); }
+  .s8 .bar.main .fill { background: var(--leaf); }
+  .s8 .bar .v { font-weight: 700; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .s8 .model-note { position: absolute; left: 96px; top: 560px; width: 820px; font-size: 25px; line-height: 1.36; color: var(--ink-2); }
+  .s8 .lim { position: absolute; left: 1040px; top: 330px; width: 790px; }
+  .s8 .lim p { position: relative; padding-left: 36px; margin-bottom: 16px; font-size: 25px; line-height: 1.32; color: var(--ink-2); }
+  .s8 .lim p::before { content: ''; position: absolute; left: 0; top: 12px; width: 16px; height: 16px; border-radius: 50%; background: var(--terra); }
+  .s8 .plan { position: absolute; left: 96px; top: 820px; width: 1728px; height: 140px; }
+  .s8 .plan .line { position: absolute; left: 0; right: 0; top: 30px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--honey) 0 33%, var(--leaf) 33% 100%); }
+  .s8 .plan .pt { position: absolute; top: 0; width: 520px; }
+  .s8 .plan .pt::before { content: ''; display: block; width: 26px; height: 30px; margin: 18px 0 14px; background: var(--honey); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .s8 .plan .pt p { font-size: 24px; line-height: 1.3; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<section class="slide s8">
+  <div class="kicker" data-t>Честно</div>
+  <h2 data-t>Что мы знаем, а что проверим весной</h2>
+
+  <div class="sub" style="left:96px;top:280px" data-t>Модель пригодности: сигнал слабый</div>
+  <div class="bars">
+    <div class="bar main"><span data-t>логистическая регрессия</span><div class="track"><div class="fill" style="width:var(--w)" data-auc="0.631"></div></div><span class="v" data-t>0,631</span></div>
+    <div class="bar"><span data-t>экспертная формула</span><div class="track"><div class="fill" data-auc="0.607"></div></div><span class="v" data-t>0,607</span></div>
+    <div class="bar"><span data-t>«доля зелени» (база)</span><div class="track"><div class="fill" data-auc="0.606"></div></div><span class="v" data-t>0,606</span></div>
+    <div class="bar"><span data-t>градиентный бустинг</span><div class="track"><div class="fill" data-auc="0.588"></div></div><span class="v" data-t>0,588</span></div>
+  </div>
+  <p class="model-note" data-t>ROC AUC, блочная кросс-валидация 2 × 2 км; 0,5 — монетка. Правило записали до прогона: модель идёт на карту, если обходит базу в 4 фолдах из 5. Обошла в 3, поэтому на карте <b>экспертная формула</b>. Оптимизатор модель не использует.</p>
+
+  <div class="sub" style="left:1040px;top:280px" data-t>Ограничения</div>
+  <div class="lim">
+    <p data-t><b>Расстояние по прямой.</b> В обход зданий путь примерно на 20% длиннее.</p>
+    <p data-t><b>Порог 300 м — из статьи о европейских пчёлах.</b> Для Алматы его не мерили, поэтому он на ползунке.</p>
+    <p data-t><b>OSM неполный.</b> Частных садов почти нет, часть школ без участка. Каждую точку нужно проверить на месте.</p>
+    <p data-t><b>Сроки цветения не алматинские.</b> Большинство — по США и Великобритании.</p>
+  </div>
+
+  <div class="sub" style="left:96px;top:776px" data-t>План проверки весной</div>
+  <div class="plan">
+    <div class="line"></div>
+    <div class="pt" style="left:0"><p data-t><b>Март–апрель.</b> Клумбы на выбранных точках и на случайных контрольных того же типа</p></div>
+    <div class="pt" style="left:600px"><p data-t><b>Апрель–октябрь.</b> Раз в месяц одинаковый учёт опылителей, записи — в iNaturalist</p></div>
+    <div class="pt" style="left:1200px"><p data-t><b>Критерий успеха</b> записываем заранее, как с моделью. Новые записи попадут в GBIF и усилят модель</p></div>
+  </div>
+
+  <p class="src" data-t>docs/evals/model.md (прогон 2026-11-30 13:49, 5 фолдов, seed 20261130). Lundquist и др., 2025 (Нью-Йорк); Zurbuchen и др., 2010. Ограничения полностью — README и docs/EXPLAIN.md</p>
+</section>
+<script>
+document.querySelectorAll('.s8 [data-auc]').forEach((el) => {
+  const v = +el.dataset.auc;
+  el.style.width = `${((v - 0.5) / 0.2) * 100}%`;
+});
+</script>
+</body>
+</html>

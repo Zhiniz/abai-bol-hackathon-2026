@@ -4,7 +4,7 @@ import type { Key } from '../i18n';
 const MIN = 100;
 const MAX = 1000;
 
-// Группы опылителей и подписи — только из раздела 12 docs/CASE-BREAKDOWN.md.
+// Подписи — только то, что есть в источниках (docs/sources/context.md): обе статьи — про одиночных пчёл.
 const BANDS: { from: number; to: number; title: Key; note: Key; cite: string }[] = [
   { from: MIN, to: 300, title: 'd.small', note: 'd.small.note', cite: 'Zurbuchen et al., 2010' },
   { from: 300, to: 600, title: 'd.mid', note: 'd.mid.note', cite: 'Gathmann & Tscharntke, 2002' },

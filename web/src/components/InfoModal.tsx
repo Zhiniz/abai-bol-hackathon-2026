@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
-import { fmt, useT } from '../i18n';
+import { fmt, fmtDate, patchesWord, useT } from '../i18n';
+import type { Key } from '../i18n';
+import { LINKS } from '../lib/links';
 import type { Meta, SuitabilityFile } from '../lib/types';
 
 export type InfoKind = 'how' | 'data';
@@ -9,17 +11,16 @@ interface Props {
   meta: Meta;
   isDemo: boolean;
   suitability: SuitabilityFile | null;
+  /** Пятен в расчёте (без нацпарка). */
+  nActive: number;
+  /** Есть ли вес «по качеству». */
+  hasQuality?: boolean;
   onClose: () => void;
 }
 
-const date = (s: string | undefined) => {
-  if (!s) return '—';
-  const d = new Date(s);
-  return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-};
+const ext = { target: '_blank', rel: 'noreferrer' } as const;
 
-// Тексты модалок пока только на русском: это объяснение для жюри и учителей.
-export function InfoModal({ kind, meta, isDemo, suitability, onClose }: Props) {
+export function InfoModal({ kind, meta, isDemo, suitability, nActive, hasQuality, onClose }: Props) {
   const { t } = useT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -32,126 +33,138 @@ export function InfoModal({ kind, meta, isDemo, suitability, onClose }: Props) {
         <button type="button" className="icon-btn modal__close" onClick={onClose} aria-label={t('close')}>
           ×
         </button>
-        {kind === 'how' ? <How suitability={suitability} /> : <Data meta={meta} isDemo={isDemo} suitability={suitability} />}
+        {kind === 'how' ? (
+          <How suitability={suitability} hasQuality={!!hasQuality} />
+        ) : (
+          <Data meta={meta} isDemo={isDemo} suitability={suitability} nActive={nActive} />
+        )}
       </div>
     </div>
   );
 }
 
-function How({ suitability }: { suitability: SuitabilityFile | null }) {
+function Item({ n }: { n: number }) {
+  const { t } = useT();
+  return (
+    <li>
+      <strong>{t(`how.${n}.t` as Key)}</strong> {t(`how.${n}.b` as Key)}
+    </li>
+  );
+}
+
+function How({ suitability, hasQuality }: { suitability: SuitabilityFile | null; hasQuality: boolean }) {
+  const { t } = useT();
   return (
     <div className="prose">
-      <h2 id="modal-title">Как это работает</h2>
+      <h2 id="modal-title">{t('how.title')}</h2>
       <ol className="how">
+        <Item n={1} />
+        <Item n={2} />
         <li>
-          <strong>Зелёные зоны.</strong> Берём из OpenStreetMap парки, сады, скверы, леса, луга, сады-огороды и кладбища. Соприкасающиеся
-          участки сливаем в одно «пятно».
+          <strong>{t('how.3.t')}</strong> {t('how.3.b')} {hasQuality && t('how.3.q')}
         </li>
-        <li>
-          <strong>Перелёт.</strong> Два пятна связаны, если между их краями меньше, чем пролетает пчела, — это ползунок. Пятна, между
-          которыми можно перелететь по цепочке, образуют группу.
-        </li>
-        <li>
-          <strong>Индекс связности (CCP)</strong> — вероятность, что два случайных пятна лежат в одной группе. 1 — вся сеть связана, около 0
-          — всё разорвано. Это метрика из экологии ландшафта (Pascual-Hortal & Saura, 2006). Переключатель «по площади» считает то же для
-          двух случайных квадратных метров зелени. Иле-Алатауский нацпарк в расчёт не входит: он огромный и скрыл бы разрывы внутри города.
-        </li>
-        <li>
-          <strong>Где можно сажать.</strong> Только общественная земля из OpenStreetMap: школьные дворы, детсады, вузы, больницы и газоны.
-          Газон можно «улучшить» — засеять цветущим лугом. Клумба занимает не весь участок, поэтому крупный участок делим на точки
-          посадки по сетке 100 м, и оптимизатор выбирает точки.
-        </li>
-        <li>
-          <strong>Оптимизатор.</strong> Шаг за шагом пробует каждую площадку и каждую цепочку из 2–3 соседних площадок и берёт ту, что
-          сильнее всего поднимает индекс. Цепочка нужна, когда разрыв длиннее, чем закрывает одна клумба; её прирост делим на число мест,
-          чтобы честно сравнить с одной клумбой.
-        </li>
-        <li>
-          <strong>Проверка.</strong> Сравниваем с тем же числом случайных площадок: если оптимизатор не лучше случайного выбора, он не
-          нужен.
-        </li>
+        <Item n={4} />
+        <Item n={5} />
+        <Item n={6} />
+        <Item n={7} />
         {suitability && <SuitabilityItem s={suitability} />}
-        <li>
-          <strong>Растения.</strong> Для места подбираем набор видов, который вместе цветёт с марта по октябрь без провалов — по возможности
-          по два вида в каждом месяце. Для школ и детсадов ядовитые виды не берём. Отдельно показываем, какие инвазивные виды сажать не надо (по «Чёрной книге Алматинской области»). На
-          март–октябрь пришлось 590 из 606 наблюдений пчёл и журчалок в GBIF в нашей рамке (замер 30.11.2026).
-        </li>
+        <Item n={9} />
       </ol>
-      <p className="fineprint">Весь расчёт идёт в браузере, сервер не нужен. Код и данные — в репозитории проекта.</p>
+      <p className="fineprint">
+        {t('how.foot')}{' '}
+        <a href={LINKS.repo} {...ext}>
+          {t('how.repo')}
+        </a>
+        .
+      </p>
     </div>
   );
 }
 
-function Data({ meta, isDemo, suitability }: { meta: Meta; isDemo: boolean; suitability: SuitabilityFile | null }) {
+function Data({ meta, isDemo, suitability, nActive }: { meta: Meta; isDemo: boolean; suitability: SuitabilityFile | null; nActive: number }) {
+  const { t, lang } = useT();
   const c = meta.counts ?? {};
+  const total = c.patches ?? 0;
   return (
     <div className="prose">
-      <h2 id="modal-title">Данные и ограничения</h2>
-      {isDemo && <p className="warn">Сейчас показаны синтетические демо-данные: схема для разработки, не Алматы.</p>}
-      <h3>Откуда данные</h3>
+      <h2 id="modal-title">{t('data.title')}</h2>
+      {isDemo && <p className="warn">{t('data.demo')}</p>}
+      <h3>{t('data.sources')}</h3>
       <ul>
         <li>
-          <strong>OpenStreetMap</strong> — зелёные зоны и площадки. © участники OpenStreetMap, лицензия{' '}
-          <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noreferrer">
+          <a href={LINKS.osm} {...ext}>
+            <strong>OpenStreetMap</strong>
+          </a>{' '}
+          {t('data.osm')}{' '}
+          <a href={LINKS.odbl} {...ext}>
             ODbL
           </a>
-          . Снимок базы: {date(meta.osm_snapshot)}. Файлы собраны: {date(meta.built_at)}.
+          . {t('data.osmDates', { snap: fmtDate(meta.osm_snapshot, lang), built: fmtDate(meta.built_at, lang) })}
         </li>
         <li>
-          В расчёте {fmt(c.patches ?? 0)} пятен и {fmt(c.sites ?? 0)} площадок, рамка {meta.bbox.south}–{meta.bbox.north}° с. ш.,{' '}
-          {meta.bbox.west}–{meta.bbox.east}° в. д.
+          {t('data.counts', {
+            total: patchesWord(total, lang),
+            active: fmt(nActive),
+            sites: fmt(c.sites ?? 0),
+            s: meta.bbox.south,
+            n: meta.bbox.north,
+            w: meta.bbox.west,
+            e: meta.bbox.east,
+          })}
         </li>
         <li>
-          <strong>GBIF.org</strong> — наблюдения пчёл и журчалок для модели пригодности; у каждой записи своя лицензия.
-          {suitability && suitability.model !== 'synthetic' && <> Прогон модели: {date(suitability.run_at)}.</>}
+          <a href={LINKS.gbif} {...ext}>
+            <strong>GBIF.org</strong>
+          </a>{' '}
+          {t('data.gbif')} {suitability && suitability.model !== 'synthetic' && t('data.gbifRun', { date: fmtDate(suitability.run_at, lang) })}
         </li>
+        <li>{t('data.addr')}</li>
+        <li>{t('data.basemap')}</li>
+        <li>{t('data.flight')}</li>
         <li>
-          <strong>Подложка</strong> — OpenFreeMap, OpenMapTiles, © участники OpenStreetMap. Без интернета карта работает без подложки.
-        </li>
-        <li>
-          Дальность перелёта: Gathmann & Tscharntke (2002), Journal of Animal Ecology; Zurbuchen et al. (2010), Biological Conservation.
+          {t('data.code')}{' '}
+          <a href={LINKS.repo} {...ext}>
+            GitHub
+          </a>
+          .
         </li>
       </ul>
-      <h3>Ограничения</h3>
+      <h3>{t('data.limits')}</h3>
       <ul>
-        <li>Расстояние считаем по прямой, без учёта домов и дорог.</li>
-        <li>Рамка — прямоугольник вокруг города, а не его граница: в неё попадают окраины и предгорья.</li>
-        <li>В графе все пятна равноценны; качество зоны (что там цветёт) не учитываем.</li>
-        <li>
-          Сады частного сектора в OpenStreetMap, вероятно, не отмечены как зелёные зоны — реальная сеть может быть связнее. В британском
-          исследовании именно сады при домах оказались главными местами опылителей в городе (Baldock et al., 2019).
-        </li>
-        <li>Каждое предложенное место нужно проверить на месте: можно ли там сажать и кто за него отвечает.</li>
-        <li>Освещённость участка мы не знаем — набор растений выбирается на месте: солнце, полутень или тень.</li>
-        <li>Своя клумба соединяется с площадками по расстоянию до их центра — полигонов площадок в файлах нет.</li>
+        {([1, 2, 3, 4, 5, 6, 7] as const).map((k) => (
+          <li key={k}>{t(`data.l${k}` as Key)}</li>
+        ))}
       </ul>
     </div>
   );
+}
+
+/** Имя базовой модели из файла; известное — переводим. */
+function baseName(raw: string | undefined, t: ReturnType<typeof useT>['t']): string {
+  const name = raw?.replace(/^base:\s*/, '') ?? '';
+  return name === 'доля зелени' ? t('how.8.base') : name;
 }
 
 /** Пригодность: цифры AUC — только из suitability.json, ничего не зашиваем в код. */
 function SuitabilityItem({ s }: { s: SuitabilityFile }) {
+  const { t } = useT();
   if (s.model === 'synthetic') return null;
   const logreg = s.auc_mean?.logreg;
-  const base = s.auc_baseline;
-  const baseName = s.baseline?.replace(/^base:\s*/, '');
   const cv = s.cv;
   return (
     <li>
-      <strong>Пригодность для опылителей.</strong>{' '}
-      {logreg !== undefined ? (
-        <>
-          Модель (логистическая регрессия) на наблюдениях GBIF проверена пространственной кросс-валидацией
-          {cv ? ` (${cv.folds} частей, блоки ${fmt(cv.block_m / 1000)}×${fmt(cv.block_m / 1000)} км)` : ''}: AUC {fmt(logreg, 3)} против {fmt(base, 3)} у простой базы
-          {baseName ? ` «${baseName}»` : ''}. Сигнал слабый, поэтому слой на карте построен{' '}
-          {s.model === 'expert' ? `по экспертной формуле (AUC ${fmt(s.auc_cv, 3)})` : `моделью ${s.model}`}.
-        </>
-      ) : (
-        <>
-          Модель {s.model}: AUC {fmt(s.auc_cv, 3)} против {fmt(base, 3)} у базы.
-        </>
-      )}{' '}
-      Слой — подсказка, в оптимизаторе он не участвует.
+      <strong>{t('how.8.t')}</strong>{' '}
+      {logreg !== undefined && cv && s.model === 'expert'
+        ? t('how.8.logreg', {
+            folds: cv.folds,
+            km: fmt(cv.block_m / 1000),
+            auc: fmt(logreg, 3),
+            base: fmt(s.auc_baseline, 3),
+            baseName: baseName(s.baseline, t),
+            expert: fmt(s.auc_cv, 3),
+          })
+        : t('how.8.other', { model: s.model, auc: fmt(s.auc_cv, 3), base: fmt(s.auc_baseline, 3) })}{' '}
+      {t('how.8.tail')}
     </li>
   );
 }

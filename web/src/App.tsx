@@ -6,6 +6,7 @@ import { buildModel } from './data/model';
 import type { Model } from './data/model';
 import { parseHash } from './state/url';
 import { Workspace } from './Workspace';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 type Load = { stage: string; share: number } | { error: string } | null;
 
@@ -19,7 +20,9 @@ const STAGE_KEY: Record<string, Key> = {
 
 /** Корень: загрузка данных, карта и оболочка интерфейса. */
 export default function App() {
-  const initial = useMemo(() => parseHash(location.hash), []);
+  const [initial, setInitial] = useState(() => parseHash(location.hash));
+  // Новый адрес вручную (вставили ссылку на сцену, #demo) — пересобираем сцену с нуля.
+  const [scene, setScene] = useState(0);
   const [lang, setLang] = useState<Lang>(initial.lang ?? 'ru');
   const i18n = useMemo(() => ({ lang, t: makeT(lang) }), [lang]);
   const [load, setLoad] = useState<Load>({ stage: 'meta', share: 0 });
@@ -28,13 +31,16 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     loadDataset((stage, share) => alive && setLoad({ stage, share }))
-      .then(async (data) => {
+      .then(async ({ data, sites }) => {
         if (!alive) return;
         setLoad({ stage: 'graph', share: 1 });
         // Даём индикатору отрисоваться перед тяжёлым построением графа.
         await new Promise((r) => setTimeout(r, 30));
         setModel(buildModel(data));
         setLoad(null);
+        // Точки посадки догружаются после карты — тогда модель пересобирается с ними.
+        const loaded = await sites;
+        if (alive && loaded) setModel(buildModel({ ...data, sites: loaded, sitesLoading: false }));
       })
       .catch((e: unknown) => alive && setLoad({ error: e instanceof Error ? e.message : String(e) }));
     return () => {
@@ -42,17 +48,29 @@ export default function App() {
     };
   }, []);
 
+  // replaceState (наше сохранение сцены) hashchange не вызывает — сюда попадают только ручные переходы.
+  useEffect(() => {
+    const on = () => {
+      const next = parseHash(location.hash);
+      setInitial(next);
+      if (next.lang) setLang(next.lang);
+      setScene((k) => k + 1);
+    };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+
   useEffect(() => {
     document.documentElement.lang = lang === 'kk' ? 'kk' : 'ru';
-  }, [lang]);
+    document.title = i18n.t('app.title');
+    document.querySelector('meta[name="description"]')?.setAttribute('content', i18n.t('app.description'));
+  }, [lang, i18n]);
 
   return (
     <I18nContext.Provider value={i18n}>
-      {model ? (
-        <Workspace model={model} initial={initial} lang={lang} setLang={setLang} />
-      ) : (
-        <Splash load={load} t={i18n.t} />
-      )}
+      <ErrorBoundary t={i18n.t}>
+        {model ? <Workspace key={scene} model={model} initial={initial} lang={lang} setLang={setLang} /> : <Splash load={load} t={i18n.t} />}
+      </ErrorBoundary>
     </I18nContext.Provider>
   );
 }
@@ -83,4 +101,3 @@ function Splash({ load, t }: { load: Load; t: ReturnType<typeof makeT> }) {
     </div>
   );
 }
-

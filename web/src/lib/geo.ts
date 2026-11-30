@@ -117,6 +117,37 @@ export function pointShapeDistance(px: number, py: number, shape: ProjectedShape
   return Math.sqrt(best);
 }
 
+/** Ближайшая к точке точка границы фигуры (сама точка, если она внутри). */
+export function closestPointOnShape(px: number, py: number, shape: ProjectedShape): XY {
+  let best = Infinity;
+  let bx = px;
+  let by = py;
+  for (const poly of shape.polygons) {
+    if (inPolygon(px, py, poly)) return [px, py];
+    for (const ring of poly) {
+      const n = ring.length / 2;
+      for (let i = 0; i + 1 < n; i++) {
+        const ax = ring[2 * i];
+        const ay = ring[2 * i + 1];
+        const dx = ring[2 * i + 2] - ax;
+        const dy = ring[2 * i + 3] - ay;
+        const len2 = dx * dx + dy * dy;
+        let t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        const qx = ax + t * dx;
+        const qy = ay + t * dy;
+        const d2 = (qx - px) ** 2 + (qy - py) ** 2;
+        if (d2 < best) {
+          best = d2;
+          bx = qx;
+          by = qy;
+        }
+      }
+    }
+  }
+  return [bx, by];
+}
+
 function segmentsCross(
   ax: number, ay: number, bx: number, by: number,
   cx: number, cy: number, dx: number, dy: number,

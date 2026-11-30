@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useT } from '../i18n';
 import type { Key } from '../i18n';
 
 const STEPS = [1, 2, 3] as const;
+/** Что подсветить на каждом шаге: элемент с data-onb (шаг 1 — сама карта). */
+const TARGET: Record<number, string | null> = { 1: null, 2: 'slider', 3: 'opt' };
 
 /** Три коротких шага при первом входе; закрывается и больше не показывается. */
 export function Onboarding({ onClose }: { onClose: () => void }) {
@@ -10,6 +12,22 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState(0);
   const n = STEPS[step];
   const last = step === STEPS.length - 1;
+
+  useEffect(() => {
+    const id = TARGET[n];
+    const el = id ? document.querySelector<HTMLElement>(`[data-onb="${id}"]`) : null;
+    if (!el) return;
+    el.classList.add('onb-target');
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return () => el.classList.remove('onb-target');
+  }, [n]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
     <div className="onb" role="dialog" aria-modal="false" aria-labelledby="onb-title">
       <div className="onb__dots" aria-hidden="true">

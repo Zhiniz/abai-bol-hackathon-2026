@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>AraCity — 9</title>
+<link rel="stylesheet" href="deck.css">
+<script src="deck.js"></script>
+<style>
+  .s9 .kicker { left: 96px; top: 96px; }
+  .s9 h2 { left: 96px; top: 140px; width: 1750px; font-size: 62px; }
+  .s9 table { position: absolute; left: 96px; top: 300px; width: 1060px; border-collapse: collapse; }
+  .s9 th { font: 600 21px/1.2 var(--sans); color: var(--muted); text-align: center; padding: 0 8px 14px; vertical-align: bottom; }
+  .s9 th:first-child { text-align: left; }
+  .s9 td { padding: 12px 8px; border-top: 1px solid var(--line); text-align: center; font-size: 34px; line-height: 1; }
+  .s9 td:first-child { width: 390px; text-align: left; font-size: 26px; line-height: 1.2; color: var(--ink); }
+  .s9 td:first-child span { display: block; white-space: nowrap; font-size: 19px; color: var(--muted); margin-top: 2px; }
+  .s9 .y { color: var(--leaf); font-weight: 700; }
+  .s9 .n { color: #C9BFA8; }
+  .s9 .p { color: var(--honey-deep); font-size: 24px; font-weight: 600; }
+  .s9 tr.us td { background: var(--honey-pale); }
+  .s9 tr.us td:first-child { border-radius: 14px 0 0 14px; font-weight: 700; }
+  .s9 tr.us td:last-child { border-radius: 0 14px 14px 0; }
+  .s9 .note9 { position: absolute; left: 96px; top: 860px; width: 1060px; font-size: 24px; line-height: 1.35; color: var(--ink-2); }
+  .s9 .who { position: absolute; left: 1260px; width: 580px; }
+  .s9 .who h3 { margin: 0 0 6px; font: 600 30px/1.2 var(--sans); color: var(--ink); }
+  .s9 .who p { font-size: 24px; line-height: 1.32; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<section class="slide s9">
+  <div class="kicker" data-t>Отличие и польза</div>
+  <h2 data-t>Метод известен. Новое — применение для Алматы</h2>
+
+  <table>
+    <tr><th data-t>Инструмент</th><th data-t>выбирает точку в городе</th><th data-t>подбирает растения</th><th data-t>только общественная земля</th><th data-t>в браузере, для неспециалиста</th></tr>
+    <tr><td data-t>B-Lines<span>коридоры 3 км по Великобритании</span></td><td class="n">✕</td><td class="n">✕</td><td class="n">✕</td><td class="p" data-t>карта</td></tr>
+    <tr><td data-t>Graphab, Conefor<span>научные программы связности</span></td><td class="y">✓</td><td class="n">✕</td><td class="n">✕</td><td class="n">✕</td></tr>
+    <tr><td data-t>Pollinator Pathmaker<span>план одного сада</span></td><td class="n">✕</td><td class="y">✓</td><td class="n">✕</td><td class="y">✓</td></tr>
+    <tr><td data-t>InVEST Pollination<span>оценка ландшафта</span></td><td class="n">✕</td><td class="n">✕</td><td class="n">✕</td><td class="n">✕</td></tr>
+    <tr class="us"><td data-t>AraCity<span>Алматы, OSM + GBIF</span></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+  </table>
+  <p class="note9" data-t>Индекс — стандартный CCP, жадное добавление участков есть в Graphab. Мы не говорим «впервые»: открытых карт связности для опылителей по Казахстану мы просто не нашли.</p>
+
+  <div class="who" style="top:300px">
+    <h3 data-t>Акимат</h3>
+    <p data-t>Город готовит дендроплан на 2026–2030 годы по районам. Карта подскажет, где посадка свяжет больше зелени.</p>
+  </div>
+  <div class="who" style="top:490px">
+    <h3 data-t>Школы</h3>
+    <p data-t>В Алматы 360 школ. Цветник во дворе — проект, который школа делает сама; карта показывает его эффект.</p>
+  </div>
+  <div class="who" style="top:680px">
+    <h3 data-t>Другие города</h3>
+    <p data-t>OSM и GBIF есть по всему миру: меняется рамка координат, пересборка ~22 с. Справочник растений — свой для каждого региона.</p>
+  </div>
+  <p class="note" style="left:1260px;top:880px;width:580px;font-size:21px;color:var(--muted)" data-t>С акиматом и школами мы ещё не говорили — это гипотеза о пользователях.</p>
+
+  <p class="src" data-t>docs/sources/analogs.md (таблица аналогов с источниками); акимат Алматы, gov.kz, 16.02.2026 и 25.05.2026; docs/evals/optimizer.md (время сборки)</p>
+</section>
+</body>
+</html>
