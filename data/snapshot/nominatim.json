@@ -49,6 +49,48 @@
     "error": null
    }
   },
+  "43.16769,76.87533": {
+   "fetched_at": "2026-11-30T14:37:02+05:00",
+   "response": {
+    "address": {
+     "amenity": "Кооптехникум",
+     "road": "улица Байдаулет",
+     "suburb": "Карагайлы",
+     "city_district": "Наурызбайский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "A17C7P0",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Кооптехникум, улица Байдаулет, Карагайлы, Наурызбайский район, Алматы, A17C7P0, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1150129167,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.17016,76.87785": {
+   "fetched_at": "2026-11-30T14:36:50+05:00",
+   "response": {
+    "address": {
+     "amenity": "Бөбек 2",
+     "road": "улица Новая",
+     "suburb": "Карагайлы",
+     "city_district": "Наурызбайский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "A17C7P0",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Бөбек 2, улица Новая, Карагайлы, Наурызбайский район, Алматы, A17C7P0, Казахстан",
+    "osm_type": "way",
+    "osm_id": 257920730,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
   "43.19024,76.99767": {
    "fetched_at": "2026-11-30T14:06:10+05:00",
    "response": {
@@ -251,6 +293,48 @@
     "error": null
    }
   },
+  "43.19841,76.86495": {
+   "fetched_at": "2026-11-30T14:37:16+05:00",
+   "response": {
+    "address": {
+     "road": "улица Арычная",
+     "suburb": "Таугуль-3",
+     "city_district": "Ауэзовский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050052",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "улица Арычная, Таугуль-3, Ауэзовский район, Алматы, 050052, Казахстан",
+    "osm_type": "way",
+    "osm_id": 213918546,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.20014,76.89136": {
+   "fetched_at": "2026-11-30T14:37:34+05:00",
+   "response": {
+    "address": {
+     "shop": "MEGA Alma-Ata",
+     "house_number": "247А",
+     "road": "улица Розыбакиева",
+     "suburb": "Орбита",
+     "city_district": "Бостандыкский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050060",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "MEGA Alma-Ata, 247А, улица Розыбакиева, Орбита, Бостандыкский район, Алматы, 050060, Казахстан",
+    "osm_type": "way",
+    "osm_id": 207798752,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
   "43.20021,76.90693": {
    "fetched_at": "2026-11-30T14:05:18+05:00",
    "response": {
@@ -326,6 +410,26 @@
      "country_code": "kz"
     },
     "display_name": "улица Саина, Орбита, Бостандыкский район, Алматы, 050042, Казахстан",
+    "osm_type": "way",
+    "osm_id": 241773171,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.20195,76.86856": {
+   "fetched_at": "2026-11-30T14:36:43+05:00",
+   "response": {
+    "address": {
+     "road": "улица Саина",
+     "suburb": "Орбита",
+     "city_district": "Бостандыкский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050052",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "улица Саина, Орбита, Бостандыкский район, Алматы, 050052, Казахстан",
     "osm_type": "way",
     "osm_id": 241773171,
     "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
@@ -435,6 +539,47 @@
     "error": null
    }
   },
+  "43.20444,76.90128": {
+   "fetched_at": "2026-11-30T14:37:11+05:00",
+   "response": {
+    "address": {
+     "road": "улица Левитана",
+     "suburb": "Орбита",
+     "city_district": "Бостандыкский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050060",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "улица Левитана, Орбита, Бостандыкский район, Алматы, 050060, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1582378256,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.20452,76.87614": {
+   "fetched_at": "2026-11-30T14:36:45+05:00",
+   "response": {
+    "address": {
+     "amenity": "Degirmen",
+     "road": "улица Рыскулбекова",
+     "suburb": "Микрорайоны",
+     "city_district": "Бостандыкский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050042",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Degirmen, улица Рыскулбекова, Микрорайоны, Бостандыкский район, Алматы, 050042, Казахстан",
+    "osm_type": "node",
+    "osm_id": 10994102537,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
   "43.20463,76.87027": {
    "fetched_at": "2026-11-30T14:04:27+05:00",
    "response": {
@@ -518,6 +663,26 @@
     "error": null
    }
   },
+  "43.20596,76.87931": {
+   "fetched_at": "2026-11-30T14:36:57+05:00",
+   "response": {
+    "address": {
+     "road": "улица Студенческая",
+     "suburb": "Орбита",
+     "city_district": "Бостандыкский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050042",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "улица Студенческая, Орбита, Бостандыкский район, Алматы, 050042, Казахстан",
+    "osm_type": "way",
+    "osm_id": 378466836,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
   "43.20707,76.92382": {
    "fetched_at": "2026-11-30T14:06:08+05:00",
    "response": {
@@ -533,6 +698,26 @@
     "display_name": "Баганашыл, Бостандыкский район, Алматы, 050040, Казахстан",
     "osm_type": "way",
     "osm_id": 488514205,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.20741,76.85979": {
+   "fetched_at": "2026-11-30T14:37:21+05:00",
+   "response": {
+    "address": {
+     "road": "улица Мустай Карим",
+     "suburb": "Микрорайоны",
+     "city_district": "Ауэзовский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050052",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "улица Мустай Карим, Микрорайоны, Ауэзовский район, Алматы, 050052, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1419637313,
     "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
     "error": null
    }
@@ -623,6 +808,66 @@
     "error": null
    }
   },
+  "43.21283,76.87262": {
+   "fetched_at": "2026-11-30T14:37:08+05:00",
+   "response": {
+    "address": {
+     "road": "улица Факельная",
+     "neighbourhood": "Таугуль",
+     "suburb": "Микрорайоны",
+     "city_district": "Ауэзовский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "A10P8C9",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "улица Факельная, Таугуль, Микрорайоны, Ауэзовский район, Алматы, A10P8C9, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1295601207,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.21294,76.84761": {
+   "fetched_at": "2026-11-30T14:36:48+05:00",
+   "response": {
+    "address": {
+     "amenity": "Школа-гимназия № 202",
+     "road": "улица Натальи Сац",
+     "suburb": "Мамыр-4",
+     "city_district": "Ауэзовский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "A10A4K5",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Школа-гимназия № 202, улица Натальи Сац, Мамыр-4, Ауэзовский район, Алматы, A10A4K5, Казахстан",
+    "osm_type": "way",
+    "osm_id": 229858348,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.21299,76.82245": {
+   "fetched_at": "2026-11-30T14:37:23+05:00",
+   "response": {
+    "address": {
+     "city_district": "Наурызбайский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050006",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Наурызбайский район, Алматы, 050006, Казахстан",
+    "osm_type": "way",
+    "osm_id": 663335491,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
   "43.21380,76.84658": {
    "fetched_at": "2026-11-30T14:04:37+05:00",
    "response": {
@@ -665,6 +910,67 @@
     "error": null
    }
   },
+  "43.21417,76.82643": {
+   "fetched_at": "2026-11-30T14:37:25+05:00",
+   "response": {
+    "address": {
+     "city_district": "Наурызбайский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050006",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Наурызбайский район, Алматы, 050006, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1122710259,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.21468,76.85531": {
+   "fetched_at": "2026-11-30T14:37:13+05:00",
+   "response": {
+    "address": {
+     "house_number": "17/1",
+     "road": "Мамыр 3-й микрорайон",
+     "suburb": "Мамыр-4",
+     "city_district": "Ауэзовский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050027",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "17/1, Мамыр 3-й микрорайон, Мамыр-4, Ауэзовский район, Алматы, 050027, Казахстан",
+    "osm_type": "way",
+    "osm_id": 250304797,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.21474,76.82878": {
+   "fetched_at": "2026-11-30T14:37:26+05:00",
+   "response": {
+    "address": {
+     "house_number": "144А",
+     "road": "улица Каргалинская",
+     "neighbourhood": "Достык",
+     "suburb": "Достык",
+     "city_district": "Ауэзовский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050006",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "144А, улица Каргалинская, Достык, Ауэзовский район, Алматы, 050006, Казахстан",
+    "osm_type": "way",
+    "osm_id": 235422285,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
   "43.21540,76.88328": {
    "fetched_at": "2026-11-30T14:06:07+05:00",
    "response": {
@@ -682,6 +988,26 @@
     "display_name": "улица Охотская, Тау Самал, Микрорайоны, Ауэзовский район, Алматы, A10P8C9, Казахстан",
     "osm_type": "way",
     "osm_id": 1120729689,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.21634,76.83884": {
+   "fetched_at": "2026-11-30T14:37:29+05:00",
+   "response": {
+    "address": {
+     "neighbourhood": "Достык",
+     "suburb": "Достык",
+     "city_district": "Ауэзовский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050063",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Достык, Ауэзовский район, Алматы, 050063, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1209977780,
     "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
     "error": null
    }
@@ -727,6 +1053,88 @@
     "error": null
    }
   },
+  "43.21779,76.88892": {
+   "fetched_at": "2026-11-30T14:36:59+05:00",
+   "response": {
+    "address": {
+     "road": "улица Утепова",
+     "city_district": "Бостандыкский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "A10P8C9",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "улица Утепова, Бостандыкский район, Алматы, A10P8C9, Казахстан",
+    "osm_type": "way",
+    "osm_id": 379751926,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.21983,76.86055": {
+   "fetched_at": "2026-11-30T14:37:06+05:00",
+   "response": {
+    "address": {
+     "amenity": "Ясли-сад №178",
+     "road": "улица Койчуманова",
+     "suburb": "10-шы А шағын аудан",
+     "city_district": "Ауэзовский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050027",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Ясли-сад №178, улица Койчуманова, 10-шы А шағын аудан, Микрорайоны, Ауэзовский район, Алматы, 050027, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1184647467,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.22077,76.86313": {
+   "fetched_at": "2026-11-30T14:36:51+05:00",
+   "response": {
+    "address": {
+     "amenity": "Школа №9",
+     "road": "улица Янтарная",
+     "suburb": "12-й микрорайон",
+     "city_district": "Ауэзовский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050035",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Школа №9, улица Янтарная, 12-й микрорайон, Микрорайоны, Ауэзовский район, Алматы, 050035, Казахстан",
+    "osm_type": "way",
+    "osm_id": 260234231,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.22138,76.86428": {
+   "fetched_at": "2026-11-30T14:36:53+05:00",
+   "response": {
+    "address": {
+     "emergency": "Пункт приёма пострадавшего населения №134",
+     "road": "улица Янтарная",
+     "suburb": "12-й микрорайон",
+     "city_district": "Ауэзовский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050035",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Пункт приёма пострадавшего населения №134, улица Янтарная, 12-й микрорайон, Микрорайоны, Ауэзовский район, Алматы, 050035, Казахстан",
+    "osm_type": "node",
+    "osm_id": 10698939587,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
   "43.22230,76.86014": {
    "fetched_at": "2026-11-30T14:05:12+05:00",
    "response": {
@@ -744,6 +1152,49 @@
     "display_name": "Школа-гимназия №113, улица Янтарная, Микрорайон №7, Микрорайоны, Ауэзовский район, Алматы, 050027, Казахстан",
     "osm_type": "way",
     "osm_id": 1184647464,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.22245,76.85940": {
+   "fetched_at": "2026-11-30T14:37:05+05:00",
+   "response": {
+    "address": {
+     "amenity": "Школа-гимназия №113",
+     "road": "улица Янтарная",
+     "suburb": "Микрорайон №7",
+     "city_district": "Ауэзовский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050027",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Школа-гимназия №113, улица Янтарная, Микрорайон №7, Микрорайоны, Ауэзовский район, Алматы, 050027, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1184647464,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.23007,76.80238": {
+   "fetched_at": "2026-11-30T14:36:54+05:00",
+   "response": {
+    "address": {
+     "house_number": "2/1",
+     "road": "улица Сагатова",
+     "quarter": "Калкаман",
+     "suburb": "Шугыла",
+     "city_district": "Наурызбайский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "A10H6G1",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "2/1, улица Сагатова, Калкаман, Шугыла, Наурызбайский район, Алматы, A10H6G1, Казахстан",
+    "osm_type": "node",
+    "osm_id": 12155235607,
     "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
     "error": null
    }
@@ -937,6 +1388,28 @@
     "error": null
    }
   },
+  "43.24812,76.86989": {
+   "fetched_at": "2026-11-30T14:37:17+05:00",
+   "response": {
+    "address": {
+     "house_number": "284",
+     "road": "улица Толе би",
+     "quarter": "Панорама",
+     "suburb": "Тастак",
+     "city_district": "Алмалинский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050005",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "284, улица Толе би, Панорама, Тастак, Алмалинский район, Алматы, 050005, Казахстан",
+    "osm_type": "way",
+    "osm_id": 229916945,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
   "43.25022,76.80793": {
    "fetched_at": "2026-11-30T14:05:53+05:00",
    "response": {
@@ -1014,6 +1487,29 @@
     "display_name": "Акбулак, Алатауский район, Алматы, 050038, Казахстан",
     "osm_type": "way",
     "osm_id": 1123078185,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.25106,76.87032": {
+   "fetched_at": "2026-11-30T14:37:00+05:00",
+   "response": {
+    "address": {
+     "emergency": "Пункт приёма пострадавшего населения №86",
+     "road": "улица Даргомыжского",
+     "neighbourhood": "Тастак 2",
+     "quarter": "Панорама",
+     "suburb": "Тастак",
+     "city_district": "Алмалинский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "A10E9Y6",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Пункт приёма пострадавшего населения №86, улица Даргомыжского, Тастак 2, Панорама, Тастак, Алмалинский район, Алматы, A10E9Y6, Казахстан",
+    "osm_type": "node",
+    "osm_id": 10692352440,
     "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
     "error": null
    }
@@ -1298,6 +1794,69 @@
     "error": null
    }
   },
+  "43.27118,76.95964": {
+   "fetched_at": "2026-11-30T14:37:10+05:00",
+   "response": {
+    "address": {
+     "road": "улица Жангельдина",
+     "neighbourhood": "Казачья",
+     "city_district": "Медеуский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "A25M6P0",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "улица Жангельдина, Казачья, Медеуский район, Алматы, A25M6P0, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1558806966,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.27335,76.96265": {
+   "fetched_at": "2026-11-30T14:36:46+05:00",
+   "response": {
+    "address": {
+     "emergency": "Пункт приёма пострадавшего населения №264",
+     "house_number": "71",
+     "road": "улица Куратова",
+     "city_district": "Жетысуский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "A25M6P0",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Пункт приёма пострадавшего населения №264, 71, улица Куратова, Жетысуский район, Алматы, A25M6P0, Казахстан",
+    "osm_type": "node",
+    "osm_id": 10699213096,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.28373,76.81817": {
+   "fetched_at": "2026-11-30T14:37:14+05:00",
+   "response": {
+    "address": {
+     "house_number": "1/43",
+     "road": "улица Мамбетова",
+     "suburb": "Коккайнар",
+     "city_district": "Алатауский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "subdistrict": "Айгерим-2",
+     "postcode": "050047",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "1/43, улица Мамбетова, Коккайнар, Алатауский район, Алматы, Айгерим-2, 050047, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1277391025,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
   "43.28456,76.94768": {
    "fetched_at": "2026-11-30T14:06:05+05:00",
    "response": {
@@ -1333,6 +1892,25 @@
     "display_name": "улица Аксайская, Алатауский район, Алматы, 050033, Казахстан",
     "osm_type": "way",
     "osm_id": 539229957,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.28617,76.94808": {
+   "fetched_at": "2026-11-30T14:37:18+05:00",
+   "response": {
+    "address": {
+     "road": "улица Баянаульская",
+     "city_district": "Жетысуский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050016",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "улица Баянаульская, Жетысуский район, Алматы, 050016, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1582033558,
     "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
     "error": null
    }
@@ -1417,6 +1995,83 @@
     "error": null
    }
   },
+  "43.29302,76.93450": {
+   "fetched_at": "2026-11-30T14:37:31+05:00",
+   "response": {
+    "address": {
+     "house_number": "35",
+     "road": "проспект Рыскулова",
+     "city_district": "Жетысуский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050066",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "35, проспект Рыскулова, Жетысуский район, Алматы, 050066, Казахстан",
+    "osm_type": "way",
+    "osm_id": 249676637,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.29357,76.93549": {
+   "fetched_at": "2026-11-30T14:37:32+05:00",
+   "response": {
+    "address": {
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050066",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Алматы, 050066, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1207658953,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.30275,76.81322": {
+   "fetched_at": "2026-11-30T14:37:28+05:00",
+   "response": {
+    "address": {
+     "road": "улица Бауыржана Момышулы",
+     "city_district": "Алатауский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050047",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "улица Бауыржана Момышулы, Алатауский район, Алматы, 050047, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1083604406,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.30455,76.89937": {
+   "fetched_at": "2026-11-30T14:36:56+05:00",
+   "response": {
+    "address": {
+     "amenity": "Общеобразовательная школа №87",
+     "road": "Кокмайса микрорайон",
+     "neighbourhood": "Көкмайса",
+     "city_district": "Жетысуский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050024",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Общеобразовательная школа №87, Кокмайса микрорайон, Көкмайса, Жетысуский район, Алматы, 050024, Казахстан",
+    "osm_type": "way",
+    "osm_id": 343672028,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
   "43.30531,76.83672": {
    "fetched_at": "2026-11-30T14:06:12+05:00",
    "response": {
@@ -1475,6 +2130,46 @@
     "display_name": "улица Ак-Кайнар, Саялы, Коккайнар, Алатауский район, Алматы, 050065, Казахстан",
     "osm_type": "way",
     "osm_id": 1192523566,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.32240,76.95002": {
+   "fetched_at": "2026-11-30T14:37:03+05:00",
+   "response": {
+    "address": {
+     "house_number": "44А",
+     "road": "улица Станкевича",
+     "city_district": "Турксибский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050011",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "44А, улица Станкевича, Турксибский район, Алматы, 050011, Казахстан",
+    "osm_type": "node",
+    "osm_id": 8667083140,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "error": null
+   }
+  },
+  "43.32778,76.90925": {
+   "fetched_at": "2026-11-30T14:37:20+05:00",
+   "response": {
+    "address": {
+     "road": "Северное кольцо",
+     "suburb": "Ожет",
+     "city_district": "Алатауский район",
+     "city": "Алматы",
+     "ISO3166-2-lvl4": "KZ-75",
+     "postcode": "050014",
+     "country": "Казахстан",
+     "country_code": "kz"
+    },
+    "display_name": "Северное кольцо, Ожет, Алатауский район, Алматы, 050014, Казахстан",
+    "osm_type": "way",
+    "osm_id": 1388721852,
     "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
     "error": null
    }
