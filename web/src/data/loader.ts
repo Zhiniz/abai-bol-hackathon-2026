@@ -75,29 +75,32 @@ async function loadFixture(): Promise<Dataset> {
 /** ?fixture в адресе — принудительно показать фикстуру (для разработки и тестов). */
 const forceFixture = () => new URLSearchParams(location.search).has('fixture');
 
-export async function loadDataset(progress: Progress): Promise<Dataset> {
+const NO_SITES: FeatureCollection<SiteFeature> = { type: 'FeatureCollection', features: [] };
+
+/**
+ * Карта нужна сразу: пятна и связи. Точки посадки (самый большой файл после пятен) нужны только
+ * оптимизатору и своей клумбе у площадки — их отдаём отдельным обещанием, карта показывается раньше.
+ */
+export async function loadDataset(progress: Progress): Promise<{ data: Dataset; sites: Promise<FeatureCollection<SiteFeature>> | null }> {
   progress('meta', 0);
   let meta: Meta | null = null;
   if (!forceFixture()) meta = await optional<Meta>(`${BASE}meta.json`);
-  if (!meta) return loadFixture();
+  if (!meta) return { data: await loadFixture(), sites: null };
 
-  // Большие файлы грузим параллельно; прогресс — средний по трём.
-  const shares = { patches: 0, sites: 0, edges: 0 };
+  const sites = fetchJson<FeatureCollection<SiteFeature>>(`${BASE}sites.geojson`).catch(() => NO_SITES);
+  // Прогресс — средний по двум файлам, без которых карту не показать.
+  const shares = { patches: 0, edges: 0 };
   const report = (k: keyof typeof shares) => (s: number) => {
     shares[k] = s;
-    const stage = shares.patches < 1 ? 'patches' : shares.edges < 1 ? 'edges' : 'sites';
-    progress(stage, (shares.patches + shares.sites + shares.edges) / 3);
+    progress(shares.patches < 1 ? 'patches' : 'edges', (shares.patches + shares.edges) / 2);
   };
-  const [patches, sites, edges, results, plants] = await Promise.all([
+  const [patches, edges, results, plants] = await Promise.all([
     fetchJson<FeatureCollection<PatchFeature>>(`${BASE}patches.geojson`, report('patches')),
-    fetchJson<FeatureCollection<SiteFeature>>(`${BASE}sites.geojson`, report('sites')).catch(
-      () => ({ type: 'FeatureCollection', features: [] }) as FeatureCollection<SiteFeature>,
-    ),
     fetchJson<EdgesFile>(`${BASE}edges.json`, report('edges')),
     optional<ResultsFile>(`${BASE}results.json`),
     optional<PlantsFile>(`${BASE}plants.json`),
   ]);
-  return { meta, patches, sites, edges, results, plants, isDemo: false };
+  return { data: { meta, patches, sites: NO_SITES, edges, results, plants, isDemo: false, sitesLoading: true }, sites };
 }
 
 /** Тепловая карта пригодности — тяжёлый слой, грузим только когда его включили. */

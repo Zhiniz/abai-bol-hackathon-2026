@@ -67,7 +67,8 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
   const [optOn, setOptOn] = useState(!!initial.opt);
   const [revealed, setRevealed] = useState(initial.opt ? Infinity : 0);
   const [running, setRunning] = useState(false);
-  const [user, setUser] = useState<Placement[]>(() => initial.user.filter((p) => p.kind !== 'site' || p.site < model.net.nSites));
+  const [user, setUser] = useState<Placement[]>(initial.user);
+  const sitesLoading = !!model.data.sitesLoading;
   const [selected, setSelected] = useState<string | null>(initial.sel ?? null);
   const [whatIf, setWhatIf] = useState(false);
   const [layers, setLayers] = useState<LayerState>(() => ({
@@ -299,7 +300,8 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
     latest.current = { placements, state, steps, hot: view.hot, ledger, d };
   });
   useEffect(() => {
-    if (!initial.demo || !api) return;
+    // Демо стартует, когда карта готова и точки посадки загружены (иначе оптимизатору не из чего выбирать).
+    if (!initial.demo || !api || sitesLoading) return;
     return runDemo({
       model,
       api,
@@ -323,7 +325,7 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
       t,
       lang,
     });
-  }, [initial.demo, api]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [initial.demo, api, sitesLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const optSites = steps ? steps.slice(0, revealed).reduce((a, s) => a + s.sites.length, 0) : 0;
   const shownSteps = steps ? steps.slice(0, revealed) : [];
@@ -392,7 +394,14 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
       {!online && <div className="offline-note">{t('basemap.offline')}</div>}
 
       <aside className={`panel ${sheet ? 'is-open' : ''}`} aria-label={t('panel.aria')}>
-        <button type="button" className="panel__handle" onClick={() => setSheet(!sheet)} aria-label={t(sheet ? 'panel.collapse' : 'panel.expand')} aria-expanded={sheet}>
+        <button
+          type="button"
+          className="panel__handle"
+          onClick={() => {
+            // Свернули шторку — в выглядывающей части снова счётчик, а не середина панели.
+            if (sheet) panelRef.current?.scrollTo({ top: 0 });
+            setSheet(!sheet);
+          }} aria-label={t(sheet ? 'panel.collapse' : 'panel.expand')} aria-expanded={sheet}>
           <i />
         </button>
         <div className="panel__scroll" ref={panelRef}>
@@ -416,15 +425,17 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
                 </button>
               ))}
             </div>
-            <button type="button" className="btn btn--honey btn--big" onClick={findBest} disabled={running}>
-              {running ? t('opt.running') : t('opt.button', { n })}
+            <button type="button" className="btn btn--honey btn--big" onClick={findBest} disabled={running || sitesLoading}>
+              {sitesLoading ? t('load.sites') : running ? t('opt.running') : t('opt.button', { n })}
             </button>
-            {optOn && steps && !running && revealed > 0 && (
+            {optOn && steps && !running && !sitesLoading && revealed > 0 && (
               <p className="opt__result">
                 {steps.length === 0
                   ? t('opt.none')
                   : t('opt.result', { k: optSites, a: fmt(optBase, 3), b: fmt(optAfter, 3), g: plusFmt(optAfter - optBase) })}
-                {steps.length > 0 && chains > 0 && <span className="muted"> {t('opt.chains', { s: shownSteps.length, c: chains })}</span>}
+                {steps.length > 0 && chains > 0 && (
+                  <span className="muted"> {t('opt.chains', { s: shownSteps.length, c: chains, ex: ledger.moves.find((m) => m.keys.length > 1)?.labels.join(', ') ?? '' })}</span>
+                )}
                 {steps.length > 0 && optSites < n && <span className="muted"> {t('opt.fewer', { k: optSites, n })}</span>}
               </p>
             )}

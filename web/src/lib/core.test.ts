@@ -181,6 +181,15 @@ function naiveGreedy(net: Network, st: PatchState, n: number): number[][] {
   }
 }
 
+describe('точки посадки ещё грузятся', () => {
+  it('сеть без точек строится по тем же рёбрам, оптимизатору просто не из чего выбирать', () => {
+    const net = buildNetwork(patches.features.map((f) => f.properties), 0, edges, { excludeNp: true });
+    const st = patchComponents(net, 300);
+    expect(st.index).toBeCloseTo(patchComponents(fixtureNet(), 300).index, 12);
+    expect(greedy(net, st, 10)).toEqual([]);
+  });
+});
+
 describe('evaluatePlacements', () => {
   it('своя клумба без связей не меняет индекс, мост между группами — повышает', () => {
     const net = fixtureNet();

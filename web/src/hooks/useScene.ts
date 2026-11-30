@@ -62,8 +62,10 @@ export function useScene(
     const opt: Placement[] = [];
     for (const s of (steps ?? []).slice(0, revealed)) for (const site of s.sites) opt.push({ kind: 'site', site, by: 'opt', step: s.step });
     const taken = new Set(opt.map(placementKey));
-    return [...opt, ...user.filter((u) => !taken.has(placementKey(u)))];
-  }, [steps, revealed, user]);
+    // Клумбы у площадок из ссылки ждут, пока загрузятся точки посадки.
+    const nSites = model.net.nSites;
+    return [...opt, ...user.filter((u) => !taken.has(placementKey(u)) && (u.kind !== 'site' || u.site < nSites))];
+  }, [steps, revealed, user, model]);
 
   const scene = useMemo(() => evaluateScene(model, state, placements), [model, state, placements]);
   const ledger = useMemo(() => buildLedger(model, state, placements), [model, state, placements]);

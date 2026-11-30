@@ -224,4 +224,6 @@ export interface Dataset {
   plants: PlantsFile | null;
   /** true, если реальных файлов нет и показана синтетическая фикстура. */
   isDemo: boolean;
+  /** Точки посадки ещё грузятся (карта уже показана, оптимизатор ждёт). */
+  sitesLoading?: boolean;
 }

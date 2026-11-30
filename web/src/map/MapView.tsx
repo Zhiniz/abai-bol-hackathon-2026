@@ -19,6 +19,8 @@ export interface MapApi {
   flyTo: (ll: LonLat, zoom?: number) => void;
   /** Вид на город (центр, где большинство пятен). */
   fitAll: () => void;
+  /** Показать все точки (например, выбранные места) с отступом под панель. */
+  fitPoints: (pts: LonLat[]) => void;
   /** Сдвинуть карту, если точка спрятана под карточкой. */
   reveal: (ll: LonLat, mobile: boolean) => void;
   getView: () => MapViewState;
@@ -114,9 +116,11 @@ export function MapView(props: Props) {
     handlers.current = props;
   });
   const { model } = props;
+  const modelRef = useRef(model);
 
-  // Инициализация карты — один раз.
+  // Инициализация карты — один раз (модель берём из ref: при догрузке точек посадки карта не пересоздаётся).
   useEffect(() => {
+    const model = modelRef.current;
     let cancelled = false;
     let map: MlMap | null = null;
     const h = () => handlers.current;
@@ -160,13 +164,27 @@ export function MapView(props: Props) {
         setReady(true);
         h().onReady({
           flyTo: (ll, zoom = 15) => m.flyTo({ center: ll, zoom, padding: h().padding, speed: 1.1 }),
-          fitAll: () => fit(m, model, h().padding, true),
+          fitAll: () => fit(m, modelRef.current, h().padding, true),
+          fitPoints: (pts) => {
+            if (!pts.length) return;
+            const lons = pts.map((p) => p[0]);
+            const lats = pts.map((p) => p[1]);
+            m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+            const pad = h().padding;
+            m.fitBounds(
+              [
+                [Math.min(...lons), Math.min(...lats)],
+                [Math.max(...lons), Math.max(...lats)],
+              ],
+              { padding: { ...pad, top: pad.top + 40, bottom: pad.bottom + 60, left: pad.left + 30, right: pad.right + 30 }, maxZoom: 14, duration: 1200 },
+            );
+          },
           reveal: (ll, isMobile) => {
             const p = m.project(ll);
             const { clientWidth: w, clientHeight: hh } = m.getContainer();
-            const hidden = isMobile ? p.y > hh * 0.3 || p.y < 80 : p.x > w - 480 || p.x < 410 || p.y < 60 || p.y > hh - 60;
+            const hidden = isMobile ? p.y > hh * 0.27 || p.y < 130 : p.x > w - 480 || p.x < 410 || p.y < 60 || p.y > hh - 60;
             if (hidden)
-              m.easeTo({ center: ll, padding: isMobile ? { top: 70, bottom: hh * 0.7, left: 0, right: 0 } : { left: 410, right: 460, top: 0, bottom: 0 }, duration: 600 });
+              m.easeTo({ center: ll, padding: isMobile ? { top: 130, bottom: hh * 0.72, left: 0, right: 0 } : { left: 410, right: 460, top: 0, bottom: 0 }, duration: 600 });
           },
           getView: () => ({ zoom: m.getZoom(), center: [m.getCenter().lng, m.getCenter().lat] }),
         });
@@ -189,7 +207,14 @@ export function MapView(props: Props) {
       map?.remove();
       mapRef.current = null;
     };
-  }, [model]);
+  }, []);
+
+  useEffect(() => {
+    modelRef.current = model;
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    (map.getSource('sites') as GeoJSONSource).setData(model.data.sites as unknown as Geo);
+  }, [ready, model]);
 
   // Раскраска пятен по группе — через feature-state, без перезаливки геометрии.
   useEffect(() => {
@@ -457,10 +482,10 @@ function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, ['+', 6, ['*', 9, ['get', 'share']]], 14, ['+', 8, ['*', 12, ['get', 'share']]]],
       'circle-color': COLORS.hot,
-      'circle-opacity': 0.28,
+      'circle-opacity': 0.3,
       'circle-stroke-color': COLORS.hot,
-      'circle-stroke-width': 1.6,
-      'circle-stroke-opacity': 0.85,
+      'circle-stroke-width': 2.2,
+      'circle-stroke-opacity': 0.9,
     },
   });
   // Коридоры для пчёл: от клумбы до ближайшего края группы. У выбранного места — толще и с подписью.

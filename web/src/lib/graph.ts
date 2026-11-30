@@ -134,11 +134,13 @@ export function buildNetwork(
   const sp = sortEdges(edges.sp);
   const ss = sortEdges(edges.ss);
   const siteToPatches: [number, number][][] = Array.from({ length: nSites }, () => []);
+  // Рёбра к точкам, которых ещё нет (файл точек грузится позже), пропускаем.
   for (let i = 0; i < sp.a.length; i++) {
-    if (active[sp.b[i]]) siteToPatches[sp.a[i]].push([sp.b[i], sp.dist[i]]);
+    if (sp.a[i] < nSites && active[sp.b[i]]) siteToPatches[sp.a[i]].push([sp.b[i], sp.dist[i]]);
   }
   const siteToSites: [number, number][][] = Array.from({ length: nSites }, () => []);
   for (let i = 0; i < ss.a.length; i++) {
+    if (ss.a[i] >= nSites || ss.b[i] >= nSites) continue;
     siteToSites[ss.a[i]].push([ss.b[i], ss.dist[i]]);
     siteToSites[ss.b[i]].push([ss.a[i], ss.dist[i]]);
   }

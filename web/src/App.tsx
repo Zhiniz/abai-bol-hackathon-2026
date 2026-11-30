@@ -31,13 +31,16 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     loadDataset((stage, share) => alive && setLoad({ stage, share }))
-      .then(async (data) => {
+      .then(async ({ data, sites }) => {
         if (!alive) return;
         setLoad({ stage: 'graph', share: 1 });
         // Даём индикатору отрисоваться перед тяжёлым построением графа.
         await new Promise((r) => setTimeout(r, 30));
         setModel(buildModel(data));
         setLoad(null);
+        // Точки посадки догружаются после карты — тогда модель пересобирается с ними.
+        const loaded = await sites;
+        if (alive && loaded) setModel(buildModel({ ...data, sites: loaded, sitesLoading: false }));
       })
       .catch((e: unknown) => alive && setLoad({ error: e instanceof Error ? e.message : String(e) }));
     return () => {

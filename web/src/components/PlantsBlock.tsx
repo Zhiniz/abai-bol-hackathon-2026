@@ -54,10 +54,13 @@ export function PlantsBlock({ plants, kind, isDemo }: Props) {
     else summary = { text: t(choice.need > 1 ? 'card.coverageNeed' : 'card.coverageOne', { need: choice.need }), warn: false };
   }
 
+  // Причина «почему нет»: своя у вида (why_not), иначе — по источнику. Общую для всех причину пишем один раз.
   const why = (a: AvoidPlant) => {
     if (lang === 'ru' && a.why_not) return a.why_not;
     return a.sources.includes(BLACK_BOOK) ? t('card.avoid.blackBook') : t('card.avoid.invasive');
   };
+  const reasons = new Set(avoid.map(why));
+  const common = reasons.size === 1 ? [...reasons][0] : null;
 
   return (
     <>
@@ -86,14 +89,21 @@ export function PlantsBlock({ plants, kind, isDemo }: Props) {
       {avoid.length > 0 && (
         <section className="card__avoid">
           <h3 className="section-title">{t('card.avoid')}</h3>
+          {common && (
+            <p className="card__line">
+              {t('card.avoid.whyAll')}: {common}.
+            </p>
+          )}
           <ul className="avoid">
             {avoid.map((a) => (
               <li key={a.latin}>
                 <strong>{(lang === 'kk' && a.kk) || a.ru}</strong> <i>{a.latin}</i>
-                <span className="muted">
-                  {' '}
-                  — {t('card.avoid.why')}: {why(a)}
-                </span>
+                {!common && (
+                  <span className="muted">
+                    {' '}
+                    — {t('card.avoid.why')}: {why(a)}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

@@ -5,7 +5,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { fmt, patchesWord } from './i18n';
 import type { Lang, T } from './i18n';
 import type { Model, Placement } from './data/model';
-import { placementKey } from './data/model';
+import { evaluateScene, hotSites, placementKey } from './data/model';
 import { round3 } from './data/ledger';
 import type { Ledger } from './data/ledger';
 import { siteTitle } from './data/describe';
@@ -46,14 +46,13 @@ interface DemoCtx {
 const STEP_MS = 650;
 const plus = (v: number) => `${v < 0 ? '−' : '+'}${fmt(Math.abs(v), 3)}`;
 
-/** Место для своей клумбы: из «горячих» — школа или детсад с наибольшим приростом, иначе самое горячее. */
-function pickHot(model: Model, hot: [number, number][]): number | null {
+/** Место для своей клумбы: точка, которую алгоритм не выбрал, — школа или детсад с наибольшим приростом, иначе самая «горячая». */
+function pickHot(model: Model, state: PatchState, skip: Set<number>): { site: number; school: boolean } | null {
+  const ev = evaluateScene(model, state, []).evaluation;
+  const hot = hotSites(model, state, [], ev, 5000, false).filter(([s]) => !skip.has(s));
   if (!hot.length) return null;
-  const top = hot.slice(0, 10);
-  const school = top.find(([s]) => ['school', 'kindergarten'].includes(model.data.sites.features[s].properties.kind));
-  // Школу берём, если её прирост не меньше половины лучшего — иначе эффект на видео будет незаметен.
-  if (school && school[1] >= top[0][1] / 2) return school[0];
-  return top[0][0];
+  const school = hot.find(([s]) => ['school', 'kindergarten'].includes(model.data.sites.features[s].properties.kind));
+  return school ? { site: school[0], school: true } : { site: hot[0][0], school: false };
 }
 
 export function runDemo(ctx: DemoCtx): () => void {
@@ -92,11 +91,14 @@ export function runDemo(ctx: DemoCtx): () => void {
     if (!alive) return;
     // 4. Карточка первого места: почему здесь и что посадить.
     const first = after.ledger.moves[0];
+    const optSites = new Set(after.placements.flatMap((p) => (p.kind === 'site' ? [p.site] : [])));
     if (first) {
       const key = first.keys[0];
       const site = Number(key.slice(1));
-      ctx.setSelected(key);
       ctx.api.flyTo(model.siteLonLat[site], 14.6);
+      await wait(1600);
+      if (!alive) return;
+      ctx.setSelected(key);
       const title = siteTitle(t, model.data.sites.features[site].properties);
       say(t('demo.c5', { label: first.labels[0], title, n: patchesWord(first.effect.joined, ctx.lang) }));
       await wait(9000);
@@ -109,10 +111,11 @@ export function runDemo(ctx: DemoCtx): () => void {
     //    поэтому показываем, что даст одна клумба школы сама по себе: убираем выбор и ставим её в «горячее» место.
     ctx.reset();
     ctx.setWhatIf(true);
-    say(t('demo.c6'));
+    const pick = pickHot(model, ctx.getState().state, optSites);
+    say(t(pick?.school ? 'demo.c6' : 'demo.c6any'));
     await wait(4500);
     if (!alive) return;
-    const target = pickHot(model, ctx.getState().hot);
+    const target = pick?.site ?? null;
     if (target !== null) {
       ctx.api.flyTo(model.siteLonLat[target], 14.2);
       await wait(2000);
@@ -148,6 +151,7 @@ export function runDemo(ctx: DemoCtx): () => void {
     await wait(steps500.length * STEP_MS + 1000);
     if (!alive) return;
     const fin = ctx.getState();
+    ctx.api.fitPoints(fin.placements.map((p) => (p.kind === 'site' ? model.siteLonLat[p.site] : [p.lon, p.lat])));
     // Случайная база — из расчёта пайплайна (медиана 10 случайных мест), если он есть для этого порога.
     const rnd = scenariosFor(model)?.[String(fin.d)]?.random['10']?.median;
     const vars = { a: fmt(round3(fin.ledger.base), 3), b: fmt(round3(fin.ledger.final), 3), g: plus(fin.ledger.delta) };

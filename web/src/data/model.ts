@@ -187,7 +187,7 @@ export function corridors(m: Model, st: PatchState, p: Placement): Corridor[] {
  * одни и те же группы (соседние точки одного двора), дают одно место — лучшую из них, чтобы подсветка
  * показывала разные возможности, а не 30 точек одного участка.
  */
-export function hotSites(m: Model, st: PatchState, placements: Placement[], ev: Evaluation, limit = 30): [number, number][] {
+export function hotSites(m: Model, st: PatchState, placements: Placement[], ev: Evaluation, limit = 30, dedupe = true): [number, number][] {
   const taken = new Set(placements.filter((p) => p.kind === 'site').map((p) => (p as { site: number }).site));
   // Группы посадок рядом с площадкой: соседние площадки по ss и свои клумбы по прямой.
   const placedSite = new Map<number, number>();
@@ -235,7 +235,7 @@ export function hotSites(m: Model, st: PatchState, placements: Placement[], ev: 
   const seen = new Set<string>();
   const res: [number, number][] = [];
   for (const i of order) {
-    if (seen.has(sets[i])) continue;
+    if (dedupe && seen.has(sets[i])) continue;
     seen.add(sets[i]);
     res.push(out[i]);
     if (res.length >= limit) break;

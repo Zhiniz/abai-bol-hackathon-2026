@@ -1541,6 +1541,13 @@ input[type='range']::-moz-range-thumb {
     font-size: 13px;
     padding: 3px 10px;
   }
+  .minicounter {
+    right: auto;
+    padding: 4px;
+  }
+  .minicounter__hint {
+    display: none;
+  }
   .minicounter__value strong {
     font-size: 16px;
   }
