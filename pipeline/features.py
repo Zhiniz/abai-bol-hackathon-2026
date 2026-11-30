@@ -119,22 +119,30 @@ def nearest_distance(grid: Grid, polygons: Sequence[Polygon]) -> np.ndarray:
     return out
 
 
+def neighbour_offsets(cell_m: float = CELL_M, radius_m: float = NEIGHBOUR_RADIUS_M) -> list[tuple[int, int]]:
+    """Сдвиги (строка, столбец) до клеток, чьи центры не дальше radius_m. Для 250 м и 500 м — 13 клеток."""
+    reach = int(radius_m // cell_m)
+    return [
+        (dr, dc)
+        for dr in range(-reach, reach + 1)
+        for dc in range(-reach, reach + 1)
+        if math.hypot(dr, dc) * cell_m <= radius_m
+    ]
+
+
 def neighbour_sum(grid: Grid, values: np.ndarray, radius_m: float = NEIGHBOUR_RADIUS_M) -> np.ndarray:
     """Сумма значения по клеткам, чьи центры не дальше radius_m (включая саму клетку)."""
     nrows, ncols = int(grid.row.max()) + 1, int(grid.col.max()) + 1
     image = np.zeros((nrows, ncols))
     image[grid.row, grid.col] = values
-    reach = int(radius_m // grid.cell_m)
     total = np.zeros_like(image)
-    for dr in range(-reach, reach + 1):
-        for dc in range(-reach, reach + 1):
-            if math.hypot(dr, dc) * grid.cell_m > radius_m:
-                continue
-            shifted = np.zeros_like(image)
-            rs, rd = (slice(dr, None), slice(None, -dr or None)) if dr >= 0 else (slice(None, dr), slice(-dr, None))
-            cs, cd = (slice(dc, None), slice(None, -dc or None)) if dc >= 0 else (slice(None, dc), slice(-dc, None))
-            shifted[rd, cd] = image[rs, cs]
-            total += shifted
+    for dr, dc in neighbour_offsets(grid.cell_m, radius_m):
+        # total[r, c] += image[r + dr, c + dc]; за краем карты — нули
+        shifted = np.zeros_like(image)
+        rs, rd = (slice(dr, None), slice(None, -dr or None)) if dr >= 0 else (slice(None, dr), slice(-dr, None))
+        cs, cd = (slice(dc, None), slice(None, -dc or None)) if dc >= 0 else (slice(None, dc), slice(-dc, None))
+        shifted[rd, cd] = image[rs, cs]
+        total += shifted
     return total[grid.row, grid.col]
 
 
