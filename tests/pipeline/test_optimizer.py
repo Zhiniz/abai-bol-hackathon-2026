@@ -148,6 +148,20 @@ def test_area_weight_prefers_joining_large_patches():
     assert result["sort"][0]["sites"] == [1]  # сортировка по весу компоненты, а не по числу пятен
 
 
+def test_budget_run_spends_the_last_point_unlike_a_prefix_of_the_long_run():
+    network = two_options(group_size=3)  # прогон на 20: сначала цепочка (1, 2), потом точка 0
+    long_run = O.greedy(network, 300)
+    before = O.before_stats(network, 300)[0]
+    assert O.index_after(long_run, 1, before) == before  # первый ход — цепочка, в 1 точку не влезает
+    steps, index, ec = O.budget_run(network, 300, 1)
+    assert [s.sites for s in steps] == [(0,)] and index > before  # с бюджетом 1 берём одиночную точку
+    budget = O.budget_json(network, 300, budgets=(1, 3))
+    assert budget["1"]["sites"] == [0] and budget["1"]["n_sites"] == 1
+    assert budget["3"]["sites"] == [1, 2, 0] and budget["3"]["index"] == long_run[-1].index
+    empty = O.budget_json(O.Network([1, 1], [1], [], [(0, 0, 900)], [], np_id=None), 300, budgets=(5,))
+    assert empty["5"]["sites"] == [] and empty["5"]["index"] == 0.5
+
+
 def test_quality_weight_is_area_times_suit():
     # пятна 1 и 2 одной площади; у пятна 1 пригодность выше — его и присоединяем первым
     network = O.Network(patch_area=[1000, 400, 400], site_area=[100, 100], pp=[],

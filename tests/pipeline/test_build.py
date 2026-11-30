@@ -119,6 +119,8 @@ def test_results_show_the_gap_closed_by_the_sites(built):
     assert s300["greedy"][0]["chain"] is True and s300["greedy"][0]["sites"] == [0, 1]
     assert s300["greedy"][-1]["index"] == 1.0  # школа и газон вместе связывают группы
     assert s300["random_runs"] == 100 and s300["seed"] == 20261130
+    assert set(s300["budget"]) == {"5", "10", "20"}
+    assert s300["budget"]["10"]["sites"] == [0, 1] and s300["budget"]["10"]["index"] == 1.0
 
 
 def test_suitability_hook_fills_suit_from_the_nearest_cell(tmp_path):

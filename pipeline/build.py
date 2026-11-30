@@ -88,6 +88,10 @@ class Built:
             skip=tuple(np_part_ids(self.patches)) if all_np_parts else None,
             patch_suit=self.patch_suits, site_suit=self.point_suits, blocked=self.blocked())
 
+    def has_quality(self) -> bool:
+        """Можно ли считать вес quality: у каждого пятна есть suit."""
+        return bool(self.patch_suits) and all(s is not None for s in self.patch_suits)
+
 
 def np_id(patches: Sequence[Patch]) -> int | None:
     return next((p.id for p in patches if p.np), None)

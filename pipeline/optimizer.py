@@ -30,6 +30,7 @@ from pipeline.graph import Edge, UnionFind, patch_weights
 
 MAX_CHAIN = 3
 N_MAX = 20
+BUDGETS = (5, 10, 20)  # бюджеты в точках, для которых results.json хранит итог отдельного прогона
 
 
 @dataclass(frozen=True)
@@ -237,8 +238,39 @@ def greedy(net: Network, d: float, n: int = N_MAX, weight: str = "count", exclud
     return steps
 
 
+def budget_run(net: Network, d: float, budget: int, weight: str = "count", exclude_np: bool = True,
+               max_chain: int = MAX_CHAIN) -> tuple[list[StepResult], float, float]:
+    """Отдельный жадный прогон с бюджетом ровно budget точек (как в браузере).
+
+    Это не то же, что первые шаги прогона на 20: последний ход выбирается среди ходов, которые
+    укладываются в остаток бюджета (например, одиночная точка вместо цепочки из двух).
+    Возвращает шаги, итоговый индекс и EC (га); без шагов — индекс и EC до посадок.
+    """
+    steps = greedy(net, d, budget, weight, exclude_np, max_chain)
+    if steps:
+        return steps, steps[-1].index, steps[-1].ec_ha
+    state = Placement(net, d, weight, exclude_np)
+    return steps, state.index(), state.ec_ha()
+
+
+def budget_json(net: Network, d: float, weight: str = "count", budgets: Sequence[int] = BUDGETS) -> dict:
+    """{"N": {"index", "n_sites", "sites", "suit", "ec_ha"}} — итог отдельного прогона с бюджетом N точек."""
+    out = {}
+    for budget in budgets:
+        steps, index, ec = budget_run(net, d, budget, weight)
+        sites = [s for step in steps for s in step.sites]
+        suits = net.site_suit
+        out[str(budget)] = {"index": index, "n_sites": len(sites), "sites": sites,
+                            "suit": [None if suits is None else suits[s] for s in sites], "ec_ha": round(ec, 2)}
+    return out
+
+
 def index_after(steps: Sequence[StepResult], n_sites: int, before: float) -> float:
-    """Индекс после шагов, которые вместе тратят не больше n_sites площадок."""
+    """Индекс после шагов, которые вместе тратят не больше n_sites площадок.
+
+    Для жадного с цепочками это НЕ индекс при бюджете n_sites (см. budget_run): здесь последний
+    ход-цепочка, не влезающий в бюджет, просто отбрасывается. Годится для сортировки и одиночных.
+    """
     done = [step.index for step in steps if step.n_sites <= n_sites]
     return done[-1] if done else before
 
@@ -334,6 +366,7 @@ def scenario(net: Network, d: float, n: int = N_MAX, runs: int = 100, seed: int 
         "components": components,
         "ec_ha_before": round(ec_before(net, d), 2),
         "greedy": [step_json(step, net) for step in steps],
+        "budget": budget_json(net, d, weight, [b for b in BUDGETS if b <= n]),
         "random": {str(k): v for k, v in random_summary.items()},
         "random_runs": runs,
         "random_pool": len(touching_sites(net, d)),
