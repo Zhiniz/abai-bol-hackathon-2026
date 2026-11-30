@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fmt, useT } from './i18n';
 import type { Lang } from './i18n';
 import { loadSuitability } from './data/loader';
-import { placementEffect, placementKey, placementLonLat } from './data/model';
+import { corridors, placementKey, placementLonLat } from './data/model';
 import type { Model, Placement } from './data/model';
+import { previewEffect, round3 } from './data/ledger';
 import { buildHash } from './state/url';
-import type { UrlState } from './state/url';
+import type { LayerKey, MapView as MapViewState, UrlState } from './state/url';
 import { MapView } from './map/MapView';
 import type { MapApi } from './map/MapView';
 import { useScene } from './hooks/useScene';
@@ -51,10 +52,14 @@ interface Props {
   setLang: (l: Lang) => void;
 }
 
+const plusFmt = (v: number) => `${v < 0 ? '−' : '+'}${fmt(Math.abs(v), 3)}`;
+
 export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
   const { t } = useT();
-  // Вес пятна: по числу (по умолчанию) или по площади. Геометрия общая, меняется только граф.
-  const [weighting, setWeighting] = useState<Weighting>(initial.w ?? 'count');
+  const results = baseModel.data.results;
+  // Веса индекса: по числу и по площади всегда; «по качеству» — когда пайплайн посчитал для него сценарии.
+  const weightings = useMemo<Weighting[]>(() => (results?.scenarios_quality ? ['count', 'area', 'quality'] : ['count', 'area']), [results]);
+  const [weighting, setWeighting] = useState<Weighting>(initial.w && weightings.includes(initial.w) ? initial.w : 'count');
   const model = useMemo(() => baseModel.withWeighting(weighting), [baseModel, weighting]);
   const { meta, isDemo } = model.data;
   const [d, setD] = useState(initial.d ?? meta.default_d_m ?? 300);
@@ -62,23 +67,31 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
   const [optOn, setOptOn] = useState(!!initial.opt);
   const [revealed, setRevealed] = useState(initial.opt ? Infinity : 0);
   const [running, setRunning] = useState(false);
-  const [user, setUser] = useState<Placement[]>(() => initial.user.filter((p) => p.kind !== 'site' || p.site < model.net.nSites));
-  const [selected, setSelected] = useState<string | null>(null);
+  const [user, setUser] = useState<Placement[]>(initial.user);
+  const sitesLoading = !!model.data.sitesLoading;
+  const [selected, setSelected] = useState<string | null>(initial.sel ?? null);
   const [whatIf, setWhatIf] = useState(false);
-  const [layers, setLayers] = useState<LayerState>({ edges: false, suit: false, sites: false });
+  const [layers, setLayers] = useState<LayerState>(() => ({
+    edges: !!initial.layers?.includes('edges'),
+    suit: !!initial.layers?.includes('suit'),
+    sites: !!initial.layers?.includes('sites'),
+  }));
   const [suit, setSuit] = useState<SuitabilityFile | null>(null);
   const [suitAvail, setSuitAvail] = useState<boolean | null>(isDemo ? true : null);
   const [online, setOnline] = useState(true);
-  const [onb, setOnb] = useState(() => !initial.demo && !storage.get(ONB_KEY));
+  const [onb, setOnb] = useState(() => !initial.demo && !initial.opt && !storage.get(ONB_KEY));
   const [info, setInfo] = useState<InfoKind | null>(null);
   const [sheet, setSheet] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [caption, setCaption] = useState<string | null>(null);
+  const [mapView, setMapView] = useState<MapViewState | null>(initial.view ?? null);
   const [mobile, setMobile] = useState(() => matchMedia('(max-width: 760px)').matches);
   const [api, setApi] = useState<MapApi | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  const panelRef = useRef<HTMLDivElement>(null);
 
-  const view = useScene(model, d, n, optOn, revealed, user, layers.edges);
-  const { state, steps, placements, scene } = view;
+  const view = useScene(model, d, n, optOn, revealed, user, layers.edges, selected, whatIf);
+  const { state, steps, placements, scene, ledger } = view;
   const ev = scene.evaluation;
 
   useEffect(() => {
@@ -99,15 +112,24 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
   useEffect(() => {
     // Файл нужен и для слоя, и для цифр AUC в «Как это работает».
     if (!(layers.suit || info) || suit || suitAvail === false) return;
-    loadSuitability(isDemo).then((s) => (s ? setSuit(s) : setSuitAvail(false)));
+    let alive = true;
+    loadSuitability(isDemo).then((s) => {
+      if (!alive) return;
+      if (s) setSuit(s);
+      else setSuitAvail(false);
+    });
+    return () => {
+      alive = false;
+    };
   }, [layers.suit, info, suit, suitAvail, isDemo]);
 
-  // Состояние сцены — в адрес, чтобы можно было отправить ссылку.
+  // Состояние сцены — в адрес, чтобы можно было отправить ссылку (replaceState не вызывает hashchange).
+  const layerKeys = useMemo(() => (Object.keys(layers) as LayerKey[]).filter((k) => layers[k]), [layers]);
   useEffect(() => {
     if (initial.demo) return;
-    const hash = buildHash({ d, n, opt: optOn, user, lang, w: weighting });
+    const hash = buildHash({ d, n, opt: optOn, user, lang, w: weighting, sel: selected, layers: layerKeys, view: mapView });
     if (hash !== location.hash) history.replaceState(null, '', hash);
-  }, [d, n, optOn, user, lang, weighting, initial.demo]);
+  }, [d, n, optOn, user, lang, weighting, selected, layerKeys, mapView, initial.demo]);
 
   const flash = useCallback((msg: string) => {
     setToast(msg);
@@ -118,11 +140,13 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
   // Анимация: места появляются по одному шагу.
   useEffect(() => {
     if (!running || !steps) return;
-    if (revealed >= steps.length) {
-      setRunning(false);
-      return;
-    }
-    const id = window.setTimeout(() => setRevealed((r) => r + 1), revealed === 0 ? 250 : STEP_MS);
+    const id = window.setTimeout(
+      () => {
+        if (revealed >= steps.length) setRunning(false);
+        else setRevealed((r) => r + 1);
+      },
+      revealed >= steps.length ? 0 : revealed === 0 ? 250 : STEP_MS,
+    );
     return () => window.clearTimeout(id);
   }, [running, revealed, steps]);
 
@@ -131,7 +155,10 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
     setOptOn(true);
     setRevealed(0);
     setRunning(true);
-    if (mobile) setSheet(false);
+    if (mobile) {
+      setSheet(false);
+      panelRef.current?.scrollTo({ top: 0 });
+    }
   }, [mobile]);
 
   const reset = useCallback(() => {
@@ -142,19 +169,41 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
     setSelected(null);
   }, []);
 
-  // Ползунок или N при показанном выборе: пересчитываем без анимации.
+  // Ползунок, N или вес при показанном выборе: пересчитываем без анимации.
   const changeD = useCallback((v: number) => {
     setD(v);
     setRunning(false);
     setRevealed(Infinity);
   }, []);
-  const changeN = useCallback((v: 5 | 10 | 20) => {
-    setN(v);
-    if (optOn) {
-      setRunning(false);
-      setRevealed(Infinity);
+  const changeN = useCallback(
+    (v: 5 | 10 | 20) => {
+      setN(v);
+      if (optOn) {
+        setRunning(false);
+        setRevealed(Infinity);
+      }
+    },
+    [optOn],
+  );
+  const changeWeighting = useCallback((w: Weighting) => {
+    setWeighting(w);
+    setRunning(false);
+    setRevealed(Infinity);
+    // Выбор пересчитан под новый вес — открытая карточка места оптимизатора могла устареть.
+    setSelected((s) => (s && s.startsWith('s') ? null : s));
+  }, []);
+
+  const toggleWhatIf = useCallback(() => {
+    if (!whatIf) {
+      flash(t('whatif.hint'));
+      // На телефоне шторка сворачивается, чтобы карта была видна для клика.
+      if (mobile) {
+        setSheet(false);
+        panelRef.current?.scrollTo({ top: 0 });
+      }
     }
-  }, [optOn]);
+    setWhatIf(!whatIf);
+  }, [whatIf, flash, t, mobile]);
 
   const toggleUserSite = useCallback((site: number) => {
     const key = `s${site}`;
@@ -196,69 +245,99 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
     [whatIf, placements, selected],
   );
 
-  // Для выбора оптимизатора «почему здесь» — как на его шаге: какие группы он слил тогда и какой дал прирост.
-  const stepEffect = (k: number | undefined) => {
-    const s = k ? steps?.[k - 1] : undefined;
-    if (!s) return null;
-    return { gain: s.gain, sizes: s.groupSizes, joined: s.joined, touchesMain: s.groupSizes[0] >= state.compSize[state.largest] };
-  };
-
   const card = useMemo<CardInfo | null>(() => {
     if (!selected) return null;
-    let list = placements;
-    let k = placements.findIndex((p) => placementKey(p) === selected);
-    let placed = k >= 0;
-    if (!placed) {
+    const k = placements.findIndex((p) => placementKey(p) === selected);
+    let p: Placement;
+    let effect;
+    let label: string | undefined;
+    let chain: string[] | undefined;
+    let ecHa: number | undefined;
+    if (k >= 0) {
+      p = placements[k];
+      const move = ledger.moves[ledger.moveOf.get(selected) ?? -1];
+      if (!move) return null;
+      effect = move.effect;
+      label = ledger.labelOf.get(selected) || undefined;
+      chain = move.keys.length > 1 ? move.labels : undefined;
+      // EC в гектарах — из сценария пайплайна, если там тот же шаг с теми же точками.
+      const sc = view.scenario?.greedy.find((g) => g.step === move.step);
+      if (move.by === 'opt' && sc?.ec_ha !== undefined && p.kind === 'site' && sc.sites.includes(p.site)) ecHa = sc.ec_ha;
+    } else {
       if (!selected.startsWith('s')) return null;
       const site = Number(selected.slice(1));
       if (!(site >= 0 && site < model.net.nSites)) return null;
-      list = [...placements, { kind: 'site', site, by: 'user' }];
-      k = list.length - 1;
-      placed = false;
+      p = { kind: 'site', site, by: 'user' };
+      effect = previewEffect(model, state, placements, p);
     }
-    const p = list[k];
     return {
       key: selected,
       site: p.kind === 'site' ? model.data.sites.features[p.site].properties : null,
       lonLat: placementLonLat(model, p),
-      placed,
-      removable: placed && p.by === 'user',
-      step: view.stepOf.get(selected),
-      chainSize: view.chainOf.get(selected),
-      effect: stepEffect(view.stepOf.get(selected)) ?? placementEffect(model, state, list, k),
+      placed: k >= 0,
+      removable: k >= 0 && p.by === 'user',
+      label,
+      chain,
+      effect,
+      corridors: corridors(model, state, p).map((c) => c.dist),
+      ecHa,
       d,
     };
-  }, [selected, placements, model, state, d, view.stepOf, view.chainOf, steps]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selected, placements, model, state, d, ledger, view.scenario]);
 
   // Открыли карточку — если место под ней, сдвигаем карту.
+  const cardKey = card?.key;
+  const cardLonLat = card?.lonLat;
   useEffect(() => {
-    if (card && api) api.reveal(card.lonLat, mobile);
-  }, [card?.key, api]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (cardKey && cardLonLat && api) api.reveal(cardLonLat, mobile);
+  }, [cardKey, api]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Бейдж прироста у своих клумб — тот же прирост, что в карточке и CSV.
+  const badgeOf = useMemo(() => {
+    const out = new Map<string, string>();
+    for (const m of ledger.moves) if (m.by === 'user') out.set(m.keys[0], plusFmt(m.effect.gain));
+    return out;
+  }, [ledger]);
 
   // Режим #demo: автоматический проигрыш сценария для записи видео.
+  const latest = useRef({ placements, state, steps, hot: view.hot, ledger, d });
   useEffect(() => {
-    if (!initial.demo || !api) return;
+    latest.current = { placements, state, steps, hot: view.hot, ledger, d };
+  });
+  useEffect(() => {
+    // Демо стартует, когда карта готова и точки посадки загружены (иначе оптимизатору не из чего выбирать).
+    if (!initial.demo || !api || sitesLoading) return;
     return runDemo({
       model,
       api,
+      mobile,
       setLayers,
       findBest,
+      reset,
       setSelected,
       setWhatIf,
       setUser,
       setSheet,
+      setD: changeD,
+      setCaption,
+      scrollPanel: (to) => {
+        const el = panelRef.current;
+        if (!el) return;
+        const target = to === 'top' ? 0 : ((el.querySelector('.chart') as HTMLElement | null)?.offsetTop ?? 0) - 12;
+        el.scrollTo({ top: target, behavior: 'smooth' });
+      },
       getState: () => latest.current,
       t,
+      lang,
     });
-  }, [initial.demo, api]); // eslint-disable-line react-hooks/exhaustive-deps
-  const latest = useRef({ placements, state, steps });
-  useEffect(() => {
-    latest.current = { placements, state, steps };
-  });
+  }, [initial.demo, api, sitesLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const optSites = steps ? steps.slice(0, revealed).reduce((a, s) => a + s.sites.length, 0) : 0;
-  const lastShown = steps && revealed > 0 ? steps[Math.min(revealed, steps.length) - 1] : null;
+  const shownSteps = steps ? steps.slice(0, revealed) : [];
+  const chains = shownSteps.filter((s) => s.sites.length > 1).length;
   const padding = mobile ? { left: 24, right: 24, top: 80, bottom: 250 } : { left: 420, right: card ? 440 : 60, top: 60, bottom: 60 };
+  const optBase = round3(state.index);
+  const optAfter = shownSteps.length ? round3(shownSteps[shownSteps.length - 1].index) : optBase;
 
   const share = () => {
     navigator.clipboard?.writeText(location.href).then(
@@ -268,25 +347,31 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
   };
 
   return (
-    <div className={`app ${isDemo ? 'is-demo' : ''} ${whatIf ? 'is-whatif' : ''}`}>
+    <div className={`app ${isDemo ? 'is-demo' : ''} ${whatIf ? 'is-whatif' : ''} ${initial.demo ? 'is-demo-run' : ''} ${card ? 'has-card' : ''}`}>
       <MapView
         model={baseModel}
         patchClass={view.patchClass}
         edgesGeo={view.edgesGeo}
         linksGeo={view.linksGeo}
+        hotGeo={view.hotGeo}
         placements={placements}
-        stepOf={view.stepOf}
+        labelOf={ledger.labelOf}
+        badgeOf={badgeOf}
         selectedKey={selected}
         showSites={layers.sites || whatIf}
         suitability={suit}
         showSuit={layers.suit}
         whatIf={whatIf}
+        lang={lang}
+        t={t}
+        initialView={initial.view}
         padding={padding}
         onMapClick={onMapClick}
         onSiteClick={onSiteClick}
         onPlacementClick={onPlacementClick}
         onReady={setApi}
         onBasemap={setOnline}
+        onViewChange={setMapView}
       />
 
       <header className="brand">
@@ -297,9 +382,9 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
           <h1>AraCity</h1>
           <p>{t('app.tagline')}</p>
         </div>
-        <div className="lang" role="group" aria-label="Язык">
+        <div className="lang" role="group" aria-label={t('lang.aria')}>
           {(['ru', 'kk'] as const).map((l) => (
-            <button key={l} type="button" className={lang === l ? 'is-on' : ''} onClick={() => setLang(l)}>
+            <button key={l} type="button" aria-pressed={lang === l} className={lang === l ? 'is-on' : ''} onClick={() => setLang(l)}>
               {l === 'ru' ? 'РУ' : 'ҚАЗ'}
             </button>
           ))}
@@ -313,59 +398,89 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
       )}
       {!online && <div className="offline-note">{t('basemap.offline')}</div>}
 
-      <aside className={`panel ${sheet ? 'is-open' : ''}`} aria-label="Панель управления">
-        <button type="button" className="panel__handle" onClick={() => setSheet(!sheet)} aria-label="Развернуть панель" aria-expanded={sheet}>
+      <aside className={`panel ${sheet ? 'is-open' : ''}`} aria-label={t('panel.aria')}>
+        <button
+          type="button"
+          className="panel__handle"
+          onClick={() => {
+            // Свернули шторку — в выглядывающей части снова счётчик, а не середина панели.
+            if (sheet) panelRef.current?.scrollTo({ top: 0 });
+            setSheet(!sheet);
+          }} aria-label={t(sheet ? 'panel.collapse' : 'panel.expand')} aria-expanded={sheet}>
           <i />
         </button>
-        <div className="panel__scroll">
-          <IndexCounter index={ev.index} base={state.index} groups={ev.nComp} isolated={ev.isolated} patches={model.net.nActive}
+        <div className="panel__scroll" ref={panelRef}>
+          <IndexCounter
+            index={ev.index}
+            base={state.index}
+            delta={ledger.delta}
+            groups={ev.nComp}
+            isolated={ev.isolated}
+            patches={model.net.nActive}
             weighting={weighting}
-            onWeighting={(w) => {
-              setWeighting(w);
-              setRunning(false);
-              setRevealed(Infinity);
-            }}
+            weightings={weightings}
+            onWeighting={changeWeighting}
           />
 
-          <section className="opt">
-            <div className="seg seg--n" role="radiogroup" aria-label="N">
+          <section className="opt" data-onb="opt">
+            <div className="seg seg--n" role="radiogroup" aria-label={t('opt.nAria')}>
               {([5, 10, 20] as const).map((k) => (
                 <button key={k} type="button" role="radio" aria-checked={n === k} className={n === k ? 'is-on' : ''} onClick={() => changeN(k)}>
                   {k}
                 </button>
               ))}
             </div>
-            <button type="button" className="btn btn--honey btn--big" onClick={findBest} disabled={running}>
-              {running ? t('opt.running') : t('opt.button', { n })}
+            <button type="button" className="btn btn--honey btn--big" onClick={findBest} disabled={running || sitesLoading}>
+              {sitesLoading ? t('load.sites') : running ? t('opt.running') : t('opt.button', { n })}
             </button>
-            {optOn && steps && !running && (
+            {optOn && steps && !running && !sitesLoading && revealed > 0 && (
               <p className="opt__result">
                 {steps.length === 0
                   ? t('opt.none')
-                  : t('opt.result', { k: optSites, a: fmt(state.index, 3), b: fmt(lastShown?.index ?? state.index, 3) })}
+                  : t('opt.result', { k: optSites, a: fmt(optBase, 3), b: fmt(optAfter, 3), g: plusFmt(optAfter - optBase) })}
+                {steps.length > 0 && chains > 0 && (
+                  <span className="muted"> {t('opt.chains', { s: shownSteps.length, c: chains, ex: ledger.moves.find((m) => m.keys.length > 1)?.labels.join(', ') ?? '' })}</span>
+                )}
+                {steps.length > 0 && optSites < n && <span className="muted"> {t('opt.fewer', { k: optSites, n })}</span>}
               </p>
             )}
           </section>
 
           {view.chart && <CompareChart data={view.chart} />}
 
-          <ThresholdSlider d={d} thresholds={meta.thresholds_m ?? [100, 200, 300, 500, 1000]} onChange={changeD} />
+          <div data-onb="slider">
+            <ThresholdSlider d={d} thresholds={meta.thresholds_m ?? [100, 200, 300, 500, 1000]} onChange={changeD} />
+          </div>
 
           <section className="whatif">
-            <button type="button" role="switch" aria-checked={whatIf} className={`toggle ${whatIf ? 'is-on' : ''}`} onClick={() => {
-              setWhatIf(!whatIf);
-              if (!whatIf) flash(t('whatif.hint'));
-            }}>
+            <button type="button" role="switch" aria-checked={whatIf} className={`toggle ${whatIf ? 'is-on' : ''}`} onClick={toggleWhatIf}>
               <span className="toggle__knob" aria-hidden="true" />
               <span>{t('whatif.toggle')}</span>
             </button>
             <p className="fineprint">{t('whatif.hint')}</p>
+            {whatIf && (
+              <p className="layer-note">
+                <i className="sw sw--hot" /> {view.hot.length ? t('whatif.hot', { k: view.hot.length }) : t('whatif.noHot')}
+              </p>
+            )}
           </section>
 
-          <Layers layers={layers} suitAvailable={suitAvail} onToggle={(k) => setLayers((l) => ({ ...l, [k]: !l[k] }))} />
+          <Layers
+            layers={layers}
+            suitAvailable={suitAvail}
+            hasPlacements={placements.length > 0}
+            onToggle={(k) => setLayers((l) => ({ ...l, [k]: !l[k] }))}
+            onHow={() => setInfo('how')}
+          />
 
           <div className="actions">
-            <button type="button" className="btn btn--ghost" onClick={() => exportCsv(model, placements, view.stepOf, state)} disabled={!placements.length}>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => exportCsv(model, placements, ledger, state)}
+              disabled={!placements.length}
+              title={placements.length ? undefined : t('csv.disabled')}
+            >
               {t('csv.button')}
             </button>
             <button type="button" className="btn btn--ghost" onClick={share}>
@@ -377,6 +492,7 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
               </button>
             )}
           </div>
+          {!placements.length && <p className="fineprint">{t('csv.disabled')}</p>}
           <nav className="links">
             <button type="button" className="link" onClick={() => setInfo('how')}>
               {t('how.button')}
@@ -404,8 +520,25 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
         />
       )}
 
-      {whatIf && <div className="whatif-banner">{t('whatif.on')}</div>}
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {(whatIf || initial.demo) && (
+        <div className={`minicounter ${whatIf ? 'is-whatif' : ''}`} aria-live="polite">
+          {whatIf && <span className="minicounter__hint">{t('whatif.on')}</span>}
+          <span className="minicounter__value">
+            {t('index.short')} <strong>{fmt(ev.index, 3)}</strong>
+            {ledger.delta >= 0.001 && <em className="gain"> {plusFmt(ledger.delta)}</em>}
+          </span>
+        </div>
+      )}
+      {caption && (
+        <div className="caption" role="status" key={caption}>
+          {caption}
+        </div>
+      )}
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
       {onb && (
         <Onboarding
           onClose={() => {
@@ -414,7 +547,7 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
           }}
         />
       )}
-      {info && <InfoModal kind={info} meta={meta} isDemo={isDemo} suitability={suit} onClose={() => setInfo(null)} />}
+      {info && <InfoModal kind={info} meta={meta} isDemo={isDemo} suitability={suit} nActive={model.net.nActive} hasQuality={weightings.includes('quality')} onClose={() => setInfo(null)} />}
     </div>
   );
 }

@@ -7,7 +7,8 @@
 
 import type { EdgeTriple } from './types';
 
-export type Weighting = 'count' | 'area';
+/** Вес пятна: 1 (по числу), площадь, или площадь × пригодность (по качеству, docs/DATA-CONTRACT.md). */
+export type Weighting = 'count' | 'area' | 'quality';
 
 export class UnionFind {
   readonly parent: Int32Array;
@@ -73,6 +74,14 @@ export interface PatchInfo {
   area_m2: number;
   np: boolean;
   np_part?: boolean;
+  suit?: number | null;
+}
+
+/** Вес пятна в индексе. Без оценки пригодности вес «по качеству» — 0: такое пятно не тянет индекс. */
+export function patchWeight(p: PatchInfo, w: Weighting): number {
+  if (w === 'count') return 1;
+  if (w === 'area') return p.area_m2;
+  return p.area_m2 * (p.suit ?? 0);
 }
 
 export interface Network {
@@ -119,17 +128,19 @@ export function buildNetwork(
   patches.forEach((p, i) => {
     if (excludeNp && (p.np || (opts.excludeNpParts && p.np_part))) return;
     active[i] = 1;
-    weight[i] = weighting === 'count' ? 1 : p.area_m2;
+    weight[i] = patchWeight(p, weighting);
     totalWeight += weight[i];
   });
   const sp = sortEdges(edges.sp);
   const ss = sortEdges(edges.ss);
   const siteToPatches: [number, number][][] = Array.from({ length: nSites }, () => []);
+  // Рёбра к точкам, которых ещё нет (файл точек грузится позже), пропускаем.
   for (let i = 0; i < sp.a.length; i++) {
-    if (active[sp.b[i]]) siteToPatches[sp.a[i]].push([sp.b[i], sp.dist[i]]);
+    if (sp.a[i] < nSites && active[sp.b[i]]) siteToPatches[sp.a[i]].push([sp.b[i], sp.dist[i]]);
   }
   const siteToSites: [number, number][][] = Array.from({ length: nSites }, () => []);
   for (let i = 0; i < ss.a.length; i++) {
+    if (ss.a[i] >= nSites || ss.b[i] >= nSites) continue;
     siteToSites[ss.a[i]].push([ss.b[i], ss.dist[i]]);
     siteToSites[ss.b[i]].push([ss.a[i], ss.dist[i]]);
   }

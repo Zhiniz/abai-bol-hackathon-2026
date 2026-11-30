@@ -65,6 +65,20 @@ export interface SiteProps {
   address_src?: string | null;
   area_m2: number;
   osm: string;
+  /** Пригодность места для опылителей 0..1 (ранг клетки модели), если пайплайн её добавил. */
+  suit?: number | null;
+  /** Устойчивость выбора к порогу 250–350 м, если пайплайн её добавил: true / доля порогов, при которых точка выбрана. */
+  stability?: boolean | number | null;
+  /** Проверка точки на спутниковом снимке, если была. */
+  check?: SiteCheck | null;
+}
+
+export interface SiteCheck {
+  verdict: 'ok' | 'bad' | 'unclear' | string;
+  note?: string;
+  /** Откуда снимок или когда проверено — если пайплайн указал. */
+  source?: string;
+  date?: string;
 }
 
 export interface SiteFeature {
@@ -99,6 +113,8 @@ export interface GreedyStepJson {
   index: number;
   joined: number;
   chain: boolean;
+  /** Эквивалентная связная площадь после шага, га (если пайплайн её посчитал). */
+  ec_ha?: number;
 }
 
 export interface RandomStat {
@@ -120,7 +136,7 @@ export interface ScenarioJson {
 }
 
 export interface ResultsFile {
-  weight: 'count' | 'area';
+  weight: 'count' | 'area' | 'quality';
   exclude_np: boolean;
   n_max?: number;
   /** Если true — из метрики исключены все части нацпарка (np_part), а не только главное пятно. */
@@ -128,6 +144,8 @@ export interface ResultsFile {
   scenarios: Record<string, ScenarioJson>;
   /** Те же сценарии с весом пятна по площади. */
   scenarios_area?: Record<string, ScenarioJson>;
+  /** Те же сценарии с весом «площадь × пригодность» (если пайплайн их посчитал). */
+  scenarios_quality?: Record<string, ScenarioJson>;
 }
 
 export interface SuitabilityFile {
@@ -168,7 +186,7 @@ export interface PlantsFile {
   months: number[];
   species: PlantSpecies[];
   sets: Partial<Record<LightCondition, string[]>>;
-  sources: Record<string, { title: string; url: string; accessed: string }>;
+  sources: Record<string, { title: string; url: string; accessed: string; publisher?: string; what?: string }>;
   /** Наборы по профилю площадки (school, lawn, default) и свету; по 2 вида в месяц. */
   site_sets?: Record<string, Partial<Record<LightCondition, SiteSet>>>;
   site_profiles?: Record<string, string>;
@@ -191,6 +209,9 @@ export interface AvoidPlant {
   ru: string;
   kk?: string;
   why_tempting?: string;
+  /** Почему нельзя (если пайплайн указал). */
+  why_not?: string;
+  status?: string;
   sources: string[];
 }
 
@@ -203,4 +224,6 @@ export interface Dataset {
   plants: PlantsFile | null;
   /** true, если реальных файлов нет и показана синтетическая фикстура. */
   isDemo: boolean;
+  /** Точки посадки ещё грузятся (карта уже показана, оптимизатор ждёт). */
+  sitesLoading?: boolean;
 }
