@@ -182,6 +182,8 @@ export function MapView(props: Props) {
             );
           },
           reveal: (ll, isMobile) => {
+            // Карта уже летит к месту (flyTo из панели или демо) — не перебиваем полёт.
+            if (m.isMoving()) return;
             const p = m.project(ll);
             const { clientWidth: w, clientHeight: hh } = m.getContainer();
             const hidden = isMobile ? p.y > hh * 0.27 || p.y < 130 : p.x > w - 480 || p.x < 410 || p.y < 90 || p.y > hh - 110;
