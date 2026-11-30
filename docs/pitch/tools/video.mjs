@@ -88,10 +88,10 @@ const SCENES = {
     await page.evaluate(() => document.querySelector('.panel__scroll')?.scrollTo({ top: 70, behavior: 'smooth' }));
     while (rec.now() < dur) await sleep(200);
   },
-  // Карточка места 3: гимназия № 38 в цепочке с газоном, затем календарь цветения.
+  // Карточка места 3а: цепочка КазБСҚА + школа ЭЛКО, затем календарь цветения.
   async card(page, rec, dur) {
     await sleep(1000);
-    await page.evaluate(() => document.querySelector('button.bed[aria-label="Место 3"]')?.click());
+    await page.evaluate(() => document.querySelector('button.bed[aria-label="Место 3а"]')?.click());
     await sleep(Math.max(0, (dur * 0.42 - rec.now()) * 1000));
     await page.evaluate(() => {
       const c = document.querySelector('.card');
@@ -136,8 +136,8 @@ for (const seg of plan.filter((s) => s.kind === 'screen')) {
   let extra = {};
   let pg;
   if (seg.scene === 'whatif') {
-    // Узнаём, где на экране площадка 1781: ставим её через адрес, запоминаем, убираем.
-    pg = await warmPage('#d=300&n=10&p=s1781');
+    // Узнаём, где на экране точка 1337 (школа-гимназия № 113): ставим её через адрес, запоминаем, убираем.
+    pg = await warmPage('#d=300&n=10&p=s1337');
     const b = await pg.page.locator('.bed--user').first().boundingBox();
     extra.target = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
     await pg.ctx.close();
