@@ -27,6 +27,7 @@ class Patch:
     kind: str
     name: str | None
     np: bool  # это нацпарк (крупнейшее пятно)
+    np_part: bool = False  # часть нацпарка: крупнейшее пятно или пятно с тем же именем
 
 
 @dataclass(frozen=True)
@@ -85,7 +86,14 @@ def build_patches(elements: Sequence[Mapping], bbox: base.Bbox = BBOX) -> list[P
     polygons = base.collect_patches(elements, (base.HABITAT_TAGS,), bbox)
     polygons = sorted(polygons, key=lambda polygon: (-polygon.area, polygon.bounds))
     labels = label_patches(polygons, habitat_sources(elements, bbox))
+    park_name = labels[0][1] if labels else None
     return [
-        Patch(id=index, geom=polygon, area_m2=int(round(polygon.area)), kind=kind, name=name, np=index == 0)
+        Patch(id=index, geom=polygon, area_m2=int(round(polygon.area)), kind=kind, name=name, np=index == 0,
+              np_part=index == 0 or (park_name is not None and name == park_name))
         for index, (polygon, (kind, name)) in enumerate(zip(polygons, labels))
     ]
+
+
+def np_part_ids(patches: Sequence[Patch]) -> list[int]:
+    """Все части нацпарка. Рамка и мультиполигон OSM режут его на несколько пятен с одним именем."""
+    return [patch.id for patch in patches if patch.np_part]
