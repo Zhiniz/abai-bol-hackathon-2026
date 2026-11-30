@@ -101,11 +101,49 @@ def greedy_prefix(steps: list[dict], n: int) -> list[dict]:
     return out
 
 
-def select_points(sites, results) -> list[dict]:
-    plan = [(MAIN_D, MAIN_N)] + [(d, OTHER_N) for d in OTHER_D]
+def network(sites, patches, edges, meta, drop: set[int] = frozenset()) -> Network:
+    """Сеть оптимизатора из файлов карты; точки из drop исключены (убраны все их рёбра sp и ss).
+
+    Прореживание рёбер (DATA-CONTRACT) делается по каждой точке отдельно, поэтому удаление
+    точки целиком остальные рёбра не портит.
+    """
+    return Network(patch_area=[f["properties"]["area_m2"] for f in patches],
+                   site_area=[f["properties"]["part_m2"] for f in sites],
+                   pp=[tuple(e) for e in edges["pp"]],
+                   sp=[tuple(e) for e in edges["sp"] if e[0] not in drop],
+                   ss=[tuple(e) for e in edges["ss"] if e[0] not in drop and e[1] not in drop],
+                   np_id=meta["np_patch_id"])
+
+
+def checked_verdicts(sites) -> dict[int, str]:
+    """Вердикты из data/field_check.json по текущим id точек (сопоставление по координатам)."""
+    if not JSON_PATH.exists():
+        return {}
+    by_key = {key(f["geometry"]["coordinates"][1], f["geometry"]["coordinates"][0]): f["properties"]["id"]
+              for f in sites}
+    points = json.loads(JSON_PATH.read_text())["points"]
+    return {by_key[k]: rec["verdict"] for k, rec in points.items() if k in by_key and rec["verdict"] != "todo"}
+
+
+def clean_steps(sites, patches, edges, meta, d: int = MAIN_D) -> list[dict]:
+    """Жадный выбор при d без точек, уже признанных bad: кого он берёт взамен (раунд 2 проверки)."""
+    from pipeline.optimizer import greedy
+
+    bad = {s for s, v in checked_verdicts(sites).items() if v == "bad"}
+    if not bad:
+        return []
+    return [{"step": st.step, "sites": list(st.sites), "n_sites": st.n_sites}
+            for st in greedy(network(sites, patches, edges, meta, bad), d)]
+
+
+def select_points(sites, results, extra: list[dict] = ()) -> list[dict]:
+    """Точки для проверки; extra — шаги жадного без bad-точек при MAIN_D (метка d300-clean)."""
+    plan = [(f"d{MAIN_D}", results["scenarios"][str(MAIN_D)]["greedy"], MAIN_N)]
+    plan += [(f"d{d}", results["scenarios"][str(d)]["greedy"], OTHER_N) for d in OTHER_D]
+    plan += [(f"d{MAIN_D}-clean", list(extra), MAIN_N)]
     chosen: dict[int, dict] = {}
-    for d, n in plan:
-        for step in greedy_prefix(results["scenarios"][str(d)]["greedy"], n):
+    for tag, steps, n in plan:
+        for step in greedy_prefix(steps, n):
             for sid in step["sites"]:
                 p = sites[sid]
                 assert p["properties"]["id"] == sid
@@ -115,16 +153,13 @@ def select_points(sites, results) -> list[dict]:
                     "kind": p["properties"]["kind"], "name": p["properties"]["name"],
                     "address": p["properties"]["address"], "osm": p["properties"]["osm"],
                     "part_m2": p["properties"]["part_m2"], "used_in": []})
-                item["used_in"].append(f"d{d}#{step['step']}")
+                item["used_in"].append(f"{tag}#{step['step']}")
     return list(chosen.values())
 
 
 def find_gaps(sites, patches, results, edges, meta, d: int = MAIN_D, n: int = N_GAPS) -> list[dict]:
     """Повторяет жадные шаги при d и для первых n шагов находит разрыв, который шаг закрывает."""
-    net = Network(patch_area=[f["properties"]["area_m2"] for f in patches],
-                  site_area=[f["properties"]["part_m2"] for f in sites],
-                  pp=[tuple(e) for e in edges["pp"]], sp=[tuple(e) for e in edges["sp"]],
-                  ss=[tuple(e) for e in edges["ss"]], np_id=meta["np_patch_id"])
+    net = network(sites, patches, edges, meta)
     state = Placement(net, d)
     proj = [shapely.transform(shape(f["geometry"]), lambda a: (a - (LON0, LAT0)) * (KX, KY)) for f in patches]
     tree = shapely.STRtree(proj)
@@ -350,15 +385,41 @@ def update_json(points: list[dict], gaps: list[dict]) -> None:
     JSON_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
 
 
+def recompute(sites, patches, results, edges, meta) -> None:
+    """Жадный выбор без точек с verdict "bad" из data/field_check.json: индекс при N=10 и N=20.
+
+    Новые точки, которые жадный возьмёт вместо исключённых, могут быть ещё не проверены —
+    скрипт печатает, сколько их и сколько среди выбранных unclear.
+    """
+    from pipeline.optimizer import greedy, index_after
+
+    verdict = checked_verdicts(sites)
+    bad = {s for s, v in verdict.items() if v == "bad"}
+    full, clean = network(sites, patches, edges, meta), network(sites, patches, edges, meta, bad)
+    print(f"исключаем bad-точек: {len(bad)}")
+    for d in (200, 300, 500):
+        before = results["scenarios"][str(d)]["before"]
+        a, b = greedy(full, d), greedy(clean, d)
+        picked = [s for st in b for s in st.sites]
+        unchecked = [s for s in picked if s not in verdict]
+        unclear = [s for s in picked if verdict.get(s) == "unclear"]
+        print(f"d={d}: до {before:.3f}; N=10 {index_after(a, 10, before):.3f} -> {index_after(b, 10, before):.3f}; "
+              f"N=20 {index_after(a, 20, before):.3f} -> {index_after(b, 20, before):.3f}; "
+              f"из {len(picked)} выбранных не проверено {len(unchecked)} {unchecked}, unclear {unclear}")
+        print("   шаги без bad:", [(st.sites, st.n_sites, round(st.index, 3)) for st in b])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--list", action="store_true", help="только напечатать точки и разрывы")
+    ap.add_argument("--recompute", action="store_true",
+                    help="пересчитать жадный выбор без bad-точек и напечатать индекс (сети не нужно)")
     ap.add_argument("--zoom-dir", type=Path, help="ещё и крупные планы z19 точек в эту папку (не для репозитория)")
     ap.add_argument("--update-json", action="store_true", help="добавить новые ключи в data/field_check.json")
     args = ap.parse_args()
 
     sites, patches, results, edges, meta = load()
-    points = select_points(sites, results)
+    points = select_points(sites, results, clean_steps(sites, patches, edges, meta))
     gaps = find_gaps(sites, patches, results, edges, meta)
     for p in points:
         print(f"site {p['id']:5d} {key(p['lat'], p['lon'])} {p['kind']:12s} {p['used_in']} "
@@ -367,6 +428,9 @@ def main() -> None:
         print(f"gap step {g['step']:2d} {key(g['lat'], g['lon'])} {g['gap_m']} m patches {g['patches']} "
               f"sites {g['sites']} groups {g['groups']}")
     print(f"{len(points)} точек, {len(gaps)} разрывов")
+    if args.recompute:
+        recompute(sites, patches, results, edges, meta)
+        return
     if args.list:
         return
     for p in points:
