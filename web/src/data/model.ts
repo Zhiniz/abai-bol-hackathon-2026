@@ -1,6 +1,6 @@
 // Модель приложения поверх ядра: сеть, индекс фигур для своих клумб, оценка набора посадок.
 
-import { GridIndex, distanceXY, project, projectGeometry, shapeCentroid } from '../lib/geo';
+import { GridIndex, closestPointOnShape, distanceXY, project, projectGeometry, shapeCentroid, unproject } from '../lib/geo';
 import type { Origin, XY } from '../lib/geo';
 import { buildNetwork, evaluatePlacements, siteLinks } from '../lib/graph';
 import type { Evaluation, Network, PatchState, Weighting } from '../lib/graph';
@@ -73,7 +73,11 @@ function customNeighbors(m: Model, p: Extract<Placement, { kind: 'custom' }>): [
   let v = m.customCache.get(key);
   if (!v) {
     const [x, y] = project(p.lon, p.lat, m.origin);
-    v = m.grid().within(x, y, m.maxEdge).filter(([id]) => m.net.active[id]);
+    // Расстояния в файлах — целые метры; своя клумба сравнивается с d так же.
+    v = m.grid()
+      .within(x, y, m.maxEdge)
+      .filter(([id]) => m.net.active[id])
+      .map(([id, dist]): [number, number] => [id, Math.round(dist)]);
     m.customCache.set(key, v);
   }
   return v;
@@ -101,13 +105,13 @@ export function placementLinks(m: Model, st: PatchState, p: Placement): number[]
 }
 
 /** Расстояние между двумя посадками. Площадка–площадка — по рёбрам ss (между полигонами),
- *  со своей клумбой — по прямой до центра площадки (полигонов площадок в файлах нет). */
+ *  со своей клумбой — по прямой до точки посадки, округлённо до метра, как в файлах. */
 function placementDistance(m: Model, a: Placement, b: Placement): number {
   if (a.kind === 'site' && b.kind === 'site') {
     for (const [t, dist] of m.net.siteToSites[a.site]) if (t === b.site) return dist;
     return Infinity;
   }
-  return distanceXY(placementXY(m, a), placementXY(m, b));
+  return Math.round(distanceXY(placementXY(m, a), placementXY(m, b)));
 }
 
 export interface Scene {
@@ -148,4 +152,93 @@ export function placementEffect(m: Model, st: PatchState, placements: Placement[
     touchesMain: roots.has(mainRoot),
     joined: sizes.length >= 2 ? sizes.reduce((a, b) => a + b, 0) - sizes[0] : 0,
   };
+}
+
+/** Коридор: от посадки до ближайшего края каждой группы, до которой она достаёт при пороге d. */
+export interface Corridor {
+  from: LonLat;
+  to: LonLat;
+  dist: number;
+  /** Номер компоненты пятен. */
+  comp: number;
+  patch: number;
+}
+
+export function corridors(m: Model, st: PatchState, p: Placement): Corridor[] {
+  const from = placementLonLat(m, p);
+  const [x, y] = placementXY(m, p);
+  const shapes = m.grid().shapes;
+  const seen = new Set<number>();
+  const out: Corridor[] = [];
+  // Список отсортирован по расстоянию: первое пятно компоненты — ближайшее.
+  for (const [patch, dist] of placementPatches(m, p, st.d)) {
+    const c = st.label[patch];
+    if (c < 0 || seen.has(c)) continue;
+    seen.add(c);
+    const [qx, qy] = closestPointOnShape(x, y, shapes[patch]);
+    out.push({ from, to: unproject(qx, qy, m.origin), dist, comp: c, patch });
+  }
+  return out;
+}
+
+/**
+ * «Горячие» площадки: прирост индекса, если поставить клумбу ещё и здесь (за один проход по всем точкам).
+ * Возвращает [площадка, прирост] по убыванию прироста, только с приростом > 0. Точки, которые соединяют
+ * одни и те же группы (соседние точки одного двора), дают одно место — лучшую из них, чтобы подсветка
+ * показывала разные возможности, а не 30 точек одного участка.
+ */
+export function hotSites(m: Model, st: PatchState, placements: Placement[], ev: Evaluation, limit = 30): [number, number][] {
+  const taken = new Set(placements.filter((p) => p.kind === 'site').map((p) => (p as { site: number }).site));
+  // Группы посадок рядом с площадкой: соседние площадки по ss и свои клумбы по прямой.
+  const placedSite = new Map<number, number>();
+  placements.forEach((p, k) => {
+    if (p.kind === 'site') placedSite.set(p.site, k);
+  });
+  const customs = placements
+    .map((p, k) => [p, k] as const)
+    .filter(([p]) => p.kind === 'custom')
+    .map(([p, k]) => ({ xy: placementXY(m, p), k }));
+  const T = m.net.totalWeight;
+  const out: [number, number][] = [];
+  const sets: string[] = [];
+  const roots = new Set<number>();
+  for (let s = 0; s < m.net.nSites; s++) {
+    if (taken.has(s)) continue;
+    roots.clear();
+    for (const [patch, dist] of m.net.siteToPatches[s]) {
+      if (dist > st.d) break;
+      roots.add(ev.groupOf[st.label[patch]]);
+    }
+    if (!roots.size) continue;
+    for (const [t, dist] of m.net.siteToSites[s]) {
+      const k = placedSite.get(t);
+      if (k !== undefined && dist <= st.d && ev.placementGroup[k] >= 0) roots.add(ev.placementGroup[k]);
+    }
+    for (const c of customs) {
+      if (ev.placementGroup[c.k] >= 0 && Math.round(distanceXY(c.xy, m.siteXY[s])) <= st.d) roots.add(ev.placementGroup[c.k]);
+    }
+    if (roots.size < 2) continue;
+    let sum = 0;
+    let sq = 0;
+    for (const r of roots) {
+      const w = ev.groupWeight.get(r) ?? 0;
+      sum += w;
+      sq += w * w;
+    }
+    const gain = T > 0 ? (sum * sum - sq) / (T * T) : 0;
+    if (gain > 1e-9) {
+      out.push([s, gain]);
+      sets.push([...roots].sort((a, b) => a - b).join(','));
+    }
+  }
+  const order = out.map((_, i) => i).sort((a, b) => out[b][1] - out[a][1] || out[a][0] - out[b][0]);
+  const seen = new Set<string>();
+  const res: [number, number][] = [];
+  for (const i of order) {
+    if (seen.has(sets[i])) continue;
+    seen.add(sets[i]);
+    res.push(out[i]);
+    if (res.length >= limit) break;
+  }
+  return res;
 }

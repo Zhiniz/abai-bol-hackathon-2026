@@ -194,15 +194,20 @@ describe('evaluatePlacements', () => {
   });
 });
 
-// Сверка с Python на реальных данных, если пайплайн уже положил файлы.
+// Сверка с Python на реальных данных. Файлы пайплайна лежат в репозитории — если их нет, тест падает (не пропускается).
 const DATA = new URL('../../public/data/', import.meta.url);
-const hasReal = ['results.json', 'edges.json', 'patches.geojson', 'sites.geojson'].every((f) => existsSync(new URL(f, DATA)));
-describe.skipIf(!hasReal)('optimizer: сверка с results.json (Python)', () => {
+const REAL = ['results.json', 'edges.json', 'patches.geojson', 'sites.geojson'];
+describe('optimizer: сверка с results.json (Python)', () => {
+  it('файлы пайплайна на месте', () => {
+    for (const f of REAL) expect(existsSync(new URL(f, DATA)), f).toBe(true);
+  });
+  const hasReal = REAL.every((f) => existsSync(new URL(f, DATA)));
   const read = <T,>(f: string) => JSON.parse(readFileSync(new URL(f, DATA), 'utf8')) as T;
   const results: ResultsFile = hasReal ? read<ResultsFile>('results.json') : { weight: 'count', exclude_np: true, scenarios: {} };
   const variants = [
     ['count', results.scenarios],
     ['area', results.scenarios_area],
+    ['quality', results.scenarios_quality],
   ] as const;
   it.each(variants.filter(([, s]) => !!s))('вес %s: тот же выбор точек и те же индексы по шагам', (weighting, scenarios) => {
     const rp = read<FeatureCollection<PatchFeature>>('patches.geojson');
@@ -214,6 +219,7 @@ describe.skipIf(!hasReal)('optimizer: сверка с results.json (Python)', ()
       excludeNpParts: !!results.exclude_np_parts,
       siteArea: rs.features.map((f) => f.properties.part_m2 ?? f.properties.area_m2),
     });
+    expect(Object.keys(scenarios!).length).toBeGreaterThan(0);
     for (const [d, sc] of Object.entries(scenarios!)) {
       const st = patchComponents(net, Number(d));
       expect(st.index, `before, d=${d}`).toBeCloseTo(sc.before, 5);
@@ -228,5 +234,5 @@ describe.skipIf(!hasReal)('optimizer: сверка с results.json (Python)', ()
         if (g.groups) expect(s.groupSizes).toEqual(g.groups);
       });
     }
-  }, 60_000);
+  }, 120_000);
 });
