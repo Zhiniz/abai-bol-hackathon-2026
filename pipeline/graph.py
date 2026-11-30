@@ -140,27 +140,38 @@ def spanning_forest(count: int, edges: Iterable[Edge], skip: Iterable[int] = ())
     return kept
 
 
-def sparse_pp(count: int, pp: Iterable[Edge], np_id: int | None) -> list[Edge]:
-    """Рёбра пятно–пятно для экспорта: остовный лес с нацпарком ∪ остовный лес без него.
+def _skip_set(np_id: int | None, np_parts: Iterable[int]) -> frozenset[int]:
+    """Все части нацпарка: главное пятно и пятна с тем же именем."""
+    return frozenset({*([] if np_id is None else [np_id]), *np_parts})
 
-    Компоненты при любом d ≤ max совпадают с полным графом — и с нацпарком, и без него.
+
+def sparse_pp(count: int, pp: Iterable[Edge], np_id: int | None, np_parts: Iterable[int] = ()) -> list[Edge]:
+    """Рёбра пятно–пятно для экспорта: объединение трёх остовных лесов —
+    со всеми пятнами, без главного пятна нацпарка np_id и без всех его частей np_parts.
+
+    Компоненты при любом d ≤ max совпадают с полным графом во всех трёх вариантах.
     """
     pp = list(pp)
     forest = set(spanning_forest(count, pp))
     if np_id is not None:
         forest |= set(spanning_forest(count, pp, skip=[np_id]))
+    skip = _skip_set(np_id, np_parts)
+    if len(skip) > 1:
+        forest |= set(spanning_forest(count, pp, skip=skip))
     return sorted(forest)
 
 
-def sparse_sp(count: int, pp: Iterable[Edge], sp: Iterable[Edge], np_id: int | None) -> list[Edge]:
+def sparse_sp(count: int, pp: Iterable[Edge], sp: Iterable[Edge], np_id: int | None,
+              np_parts: Iterable[int] = ()) -> list[Edge]:
     """Рёбра площадка–пятно без лишних: те же компоненты при любом d ≤ max и любом наборе площадок.
 
     Идём по рёбрам от коротких к длинным, сливая пятна рёбрами pp. Ребро (s, i) длины δ лишнее,
     если пятно i при пороге δ уже в одной компоненте с более близким соседом s:
-    при любом d ≥ δ площадка s и так достаёт до этой компоненты. Рёбра к нацпарку храним все,
-    а слияние считаем без нацпарка — так верно и с ним, и без него.
+    при любом d ≥ δ площадка s и так достаёт до этой компоненты. Рёбра к частям нацпарка храним все,
+    а слияние считаем без них — так верно, какие бы из этих частей ни исключили.
     """
-    events = [(dist, 0, i, j) for i, j, dist in pp if np_id not in (i, j)]
+    skip = _skip_set(np_id, np_parts)
+    events = [(dist, 0, i, j) for i, j, dist in pp if i not in skip and j not in skip]
     events += [(dist, 1, s, i) for s, i, dist in sp]
     events.sort()  # при равной длине сначала рёбра pp: порог включительный
     uf = UnionFind([1.0] * count)
@@ -171,23 +182,26 @@ def sparse_sp(count: int, pp: Iterable[Edge], sp: Iterable[Edge], np_id: int | N
             uf.union(a, b)
             continue
         site, patch = a, b
-        if patch != np_id:
+        if patch not in skip:
             near = kept_of.setdefault(site, [])
-            if uf.find(patch) in {uf.find(other) for other in near if other != np_id}:
+            if uf.find(patch) in {uf.find(other) for other in near}:
                 continue
             near.append(patch)
         kept.append((site, patch, dist))
     return sorted(kept)
 
 
-def sparse_ss(count: int, pp: Iterable[Edge], sp: Iterable[Edge], ss: Iterable[Edge], np_id: int | None) -> list[Edge]:
+def sparse_ss(count: int, pp: Iterable[Edge], sp: Iterable[Edge], ss: Iterable[Edge],
+              np_id: int | None, np_parts: Iterable[int] = ()) -> list[Edge]:
     """Рёбра площадка–площадка без лишних.
 
     Ребро (s, t) длины δ лишнее, если при пороге δ обе площадки уже достают до одной и той же
-    компоненты пятен (без нацпарка): при любом d ≥ δ, если выбраны обе, они и так в одной группе.
+    компоненты пятен (без частей нацпарка): при любом d ≥ δ, если выбраны обе, они и так в одной группе.
+    sp можно передать уже прореженным (sparse_sp) — ответ тот же, а считается быстрее.
     """
-    events = [(dist, 0, i, j) for i, j, dist in pp if np_id not in (i, j)]
-    events += [(dist, 1, s, i) for s, i, dist in sp if i != np_id]
+    skip = _skip_set(np_id, np_parts)
+    events = [(dist, 0, i, j) for i, j, dist in pp if i not in skip and j not in skip]
+    events += [(dist, 1, s, i) for s, i, dist in sp if i not in skip]
     events += [(dist, 2, s, t) for s, t, dist in ss]
     events.sort()  # при равной длине: сначала pp, потом sp, потом ss
     uf = UnionFind([1.0] * count)

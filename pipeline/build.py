@@ -23,8 +23,8 @@ from shapely.geometry.base import BaseGeometry
 
 from pipeline import graph, optimizer, osm
 from pipeline.config import BBOX, DEFAULT_D_M, MAX_EDGE_M, RANDOM_RUNS, RAW_DIR, SEED, THRESHOLDS_M, WEB_DATA_DIR, base
-from pipeline.patches import Patch, build_patches
-from pipeline.sites import Site, build_sites
+from pipeline.patches import Patch, build_patches, np_part_ids
+from pipeline.sites import PlantPoint, Site, build_sites, planting_points
 
 SIMPLIFY_M = 2.0
 COORD_DIGITS = 5
@@ -36,19 +36,25 @@ SUITABILITY_FILE = "suitability.json"
 
 @dataclass
 class Built:
-    """Всё, что посчитали: пятна, площадки, полные и разреженные рёбра, снимки OSM."""
+    """Всё, что посчитали: пятна, площадки, их точки посадки, полные и разреженные рёбра, снимки OSM.
+
+    Рёбра sp и ss — от точек посадки (points), а не от полигонов площадок.
+    """
     patches: list[Patch]
     sites: list[Site]
+    points: list[PlantPoint]
     full: dict  # {"pp": [...], "sp": [...], "ss": [...]} — все пары до MAX_EDGE_M
     sparse: dict  # то же, без лишних рёбер — это уходит в edges.json и в оптимизатор
     green_snapshot: str
     sites_snapshot: str
 
-    def network(self, kind: str = "sparse") -> optimizer.Network:
+    def network(self, kind: str = "sparse", all_np_parts: bool = False) -> optimizer.Network:
+        """Сеть для оптимизатора. all_np_parts=True — исключить все части нацпарка, а не только главную."""
         edges = self.sparse if kind == "sparse" else self.full
         return optimizer.Network(
-            patch_area=[p.area_m2 for p in self.patches], site_area=[s.area_m2 for s in self.sites],
-            pp=edges["pp"], sp=edges["sp"], ss=edges["ss"], np_id=np_id(self.patches))
+            patch_area=[p.area_m2 for p in self.patches], site_area=[pt.part_m2 for pt in self.points],
+            pp=edges["pp"], sp=edges["sp"], ss=edges["ss"], np_id=np_id(self.patches),
+            skip=tuple(np_part_ids(self.patches)) if all_np_parts else None)
 
 
 def np_id(patches: Sequence[Patch]) -> int | None:
@@ -61,14 +67,15 @@ def build_network(cache_dir: Path = RAW_DIR, refresh: bool = False, max_m: float
     site_payload = osm.load_sites(cache_dir, refresh)
     patches = build_patches(green["elements"])
     sites = build_sites(site_payload["elements"], green["elements"], patches)
-    pg, sg = [p.geom for p in patches], [s.geom for s in sites]
+    points = planting_points(sites, patches, max_m)
+    pg, sg = [p.geom for p in patches], [pt.geom for pt in points]
     full = {"pp": graph.edges_within(pg, max_m), "sp": graph.edges_between(sg, pg, max_m),
             "ss": graph.edges_within(sg, max_m)}
-    park = np_id(patches)
-    sparse = {"pp": graph.sparse_pp(len(patches), full["pp"], park),
-              "sp": graph.sparse_sp(len(patches), full["pp"], full["sp"], park),
-              "ss": graph.sparse_ss(len(patches), full["pp"], full["sp"], full["ss"], park)}
-    return Built(patches, sites, full, sparse, osm.snapshot_time(green), osm.snapshot_time(site_payload))
+    park, parts = np_id(patches), np_part_ids(patches)
+    sparse_sp = graph.sparse_sp(len(patches), full["pp"], full["sp"], park, parts)
+    sparse = {"pp": graph.sparse_pp(len(patches), full["pp"], park, parts), "sp": sparse_sp,
+              "ss": graph.sparse_ss(len(patches), full["pp"], sparse_sp, full["ss"], park, parts)}
+    return Built(patches, sites, points, full, sparse, osm.snapshot_time(green), osm.snapshot_time(site_payload))
 
 
 def to_lonlat(geom: BaseGeometry, bbox: base.Bbox = BBOX, digits: int = COORD_DIGITS) -> BaseGeometry:
@@ -110,17 +117,21 @@ def patch_suit(patches: Sequence[Patch], suitability: tuple[STRtree, list[float]
 def patches_geojson(patches: Sequence[Patch], suits: Sequence[float | None]) -> dict:
     return {"type": "FeatureCollection", "features": [
         {"type": "Feature", "geometry": export_geom(p.geom),
-         "properties": {"id": p.id, "area_m2": p.area_m2, "kind": p.kind, "name": p.name, "np": p.np, "suit": suit}}
+         "properties": {"id": p.id, "area_m2": p.area_m2, "kind": p.kind, "name": p.name, "np": p.np,
+                        "np_part": p.np_part, "suit": suit}}
         for p, suit in zip(patches, suits)]}
 
 
-def sites_geojson(sites: Sequence[Site]) -> dict:
-    """Площадка — точка внутри полигона (representative_point), чтобы метка не упала на соседний двор."""
-    return {"type": "FeatureCollection", "features": [
-        {"type": "Feature", "geometry": mapping(to_lonlat(s.geom.representative_point())),
-         "properties": {"id": s.id, "kind": s.kind, "name": s.name, "address": s.address,
-                        "area_m2": s.area_m2, "osm": s.osm}}
-        for s in sites]}
+def sites_geojson(points: Sequence[PlantPoint], sites: Sequence[Site]) -> dict:
+    """Точки посадки. Тип, имя, адрес, площадь участка и ссылка OSM — от исходной площадки."""
+    features = []
+    for pt in points:
+        s = sites[pt.site]
+        features.append({"type": "Feature", "geometry": mapping(to_lonlat(pt.geom)),
+                         "properties": {"id": pt.id, "site": pt.site, "part": pt.part, "kind": s.kind,
+                                        "name": s.name, "address": s.address, "area_m2": s.area_m2,
+                                        "part_m2": pt.part_m2, "osm": s.osm}})
+    return {"type": "FeatureCollection", "features": features}
 
 
 def edges_json(sparse: Mapping[str, list], max_m: float = MAX_EDGE_M) -> dict:
@@ -140,7 +151,9 @@ def _round_floats(value, digits: int = 6):
 def results_json(net: optimizer.Network, scenarios_m: Sequence[int] = SCENARIOS_M, n: int = N_MAX,
                  runs: int = RANDOM_RUNS, seed: int = SEED) -> dict:
     scenarios = {str(d): optimizer.scenario(net, d, n, runs, seed) for d in scenarios_m}
-    return _round_floats({"weight": "count", "exclude_np": True, "n_max": n, "scenarios": scenarios})
+    by_area = {str(d): optimizer.scenario(net, d, n, runs, seed, weight="area") for d in scenarios_m}
+    return _round_floats({"weight": "count", "exclude_np": True, "n_max": n, "scenarios": scenarios,
+                          "scenarios_area": by_area})
 
 
 def meta_json(built: Built, seconds: float, built_at: datetime) -> dict:
@@ -156,8 +169,9 @@ def meta_json(built: Built, seconds: float, built_at: datetime) -> dict:
         "max_edge_m": MAX_EDGE_M,
         "scenarios_m": list(SCENARIOS_M),
         "np_patch_id": np_id(built.patches),
+        "np_part_ids": np_part_ids(built.patches),
         "simplify_m": SIMPLIFY_M,
-        "counts": {"patches": len(built.patches), "sites": len(built.sites),
+        "counts": {"patches": len(built.patches), "sites": len(built.points), "site_polygons": len(built.sites),
                    **{f"{key}_edges": len(built.sparse[key]) for key in ("pp", "sp", "ss")},
                    **{f"{key}_pairs_full": len(built.full[key]) for key in ("pp", "sp", "ss")}},
     }
@@ -178,7 +192,7 @@ def build(cache_dir: Path = RAW_DIR, out_dir: Path = WEB_DATA_DIR, refresh: bool
     results = results_json(built.network())
     sizes = {
         "patches.geojson": write_json(out_dir / "patches.geojson", patches_geojson(built.patches, suits)),
-        "sites.geojson": write_json(out_dir / "sites.geojson", sites_geojson(built.sites)),
+        "sites.geojson": write_json(out_dir / "sites.geojson", sites_geojson(built.points, built.sites)),
         "edges.json": write_json(out_dir / "edges.json", edges_json(built.sparse)),
         "results.json": write_json(out_dir / "results.json", results),
     }

@@ -106,3 +106,31 @@ def test_sparse_site_edges_give_the_same_groups_for_any_choice(seed):
                     b.add([s])
                 assert a.index() == pytest.approx(b.index())
                 assert a.components() == b.components()
+
+
+@pytest.mark.parametrize("seed", [7, 8])
+def test_thinning_stays_exact_when_all_park_parts_are_excluded(seed):
+    """Нацпарк из нескольких частей: прореживание верно и без главной части, и без всех."""
+    from dataclasses import replace
+
+    from pipeline.optimizer import Network, Placement
+
+    patches, pp, sp, ss = random_world(seed)
+    parts = [0, 1, 2]
+    areas, site_area = [int(p.area) for p in patches], [400] * 30
+    full = Network(areas, site_area, pp, sp, ss, np_id=0)
+    thin_sp = G.sparse_sp(len(patches), pp, sp, 0, parts)
+    thin = Network(areas, site_area, G.sparse_pp(len(patches), pp, 0, parts), thin_sp,
+                   G.sparse_ss(len(patches), pp, thin_sp, ss, 0, parts), np_id=0)
+    rng = random.Random(seed)
+    for skip in (None, tuple(parts)):
+        a_net, b_net = replace(full, skip=skip), replace(thin, skip=skip)
+        for d in (100, 300, 500):
+            for exclude_np in (True, False):
+                chosen = rng.sample(range(30), 8)
+                a, b = Placement(a_net, d, exclude_np=exclude_np), Placement(b_net, d, exclude_np=exclude_np)
+                for s in chosen:
+                    a.add([s])
+                    b.add([s])
+                assert a.index() == pytest.approx(b.index())
+                assert a.components() == b.components()
