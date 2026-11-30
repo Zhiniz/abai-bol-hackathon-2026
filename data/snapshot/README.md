@@ -39,6 +39,14 @@ python -m pipeline.build --cache-dir data/snapshot
 
 В снимок попало только то, что лежит ближе 30 м к какой-нибудь площадке, без тоннелей и без `building=no`: 10 087 контуров зданий и 11 330 линий. Среди линий 6559 `service`, 1662 `residential`, 1018 `secondary`, 917 `tertiary`, 586 `primary`, 18 `rail` и др. Трамвайных путей рядом с площадками нет. Координаты — 6 знаков. Лицензия — ODbL 1.0, © участники OpenStreetMap.
 
+## Адреса точек посадки: `nominatim.json`
+
+Это кеш обратного геокодирования Nominatim (`https://nominatim.openstreetmap.org/reverse`, `format=jsonv2`, `accept-language=ru`, `zoom=18`). Его пишет `python -m pipeline.geocode --cache-dir data/snapshot`.
+
+Запрашивали только точки, которые попали в жадный выбор или сортировку хоть в одном сценарии `results.json`: 75 точек, из них у 73 нет адреса в OSM. Запросов было 73, по одному не чаще раза в 1,1 с, User-Agent `aracity-hackathon-pipeline/0.1`. Время запросов — 2026-11-30 14:04–14:06 UTC+5. Адрес нашёлся у 72 точек, номер дома — у 20.
+
+Ключ записи — координаты точки с 5 знаками (`"широта,долгота"`). Из ответа храним только `address`, `display_name`, `osm_type`, `osm_id` и `licence`. Сборка карты читает адреса только из этого файла и в сеть не ходит. Данные — © участники OpenStreetMap, ODbL 1.0.
+
 # Снимок данных GBIF
 
 Выгрузка через GBIF occurrence search API (`https://api.gbif.org/v1/occurrence/search`, страницы по 300 записей) кодом `pipeline/gbif.py`. Фильтры: рамка 43.15–43.35° с. ш., 76.75–77.10° в. д., `hasCoordinate=true`, `hasGeospatialIssue=false`. После выгрузки отброшены записи с погрешностью координат больше 1000 м и дубликаты «та же точка + та же дата». Записи хранятся строками в порядке поля `fields`: `key, taxon, lat, lon, date, basisOfRecord, coordinateUncertaintyInMeters, license, datasetKey`. `key` — номер записи GBIF: запись открывается по адресу `https://www.gbif.org/occurrence/<key>`.
