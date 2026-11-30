@@ -17,6 +17,7 @@ from typing import Iterable, Mapping, Sequence
 
 from shapely import STRtree, box, unary_union
 from shapely.geometry.base import BaseGeometry
+from shapely.ops import polylabel
 
 from pipeline.config import BBOX, base
 from pipeline.osm import SITE_TAGS
@@ -108,12 +109,15 @@ def build_sites(site_elements: Sequence[Mapping], green_elements: Sequence[Mappi
 
 
 # ---------- Точки посадки ----------
-# Клумба — это пятно ~10×10 м, а не весь участок. Поэтому кандидат оптимизатора — точка внутри площадки:
+# Клумба — это пятно ~5×5 м, а не весь участок. Поэтому кандидат оптимизатора — точка внутри площадки:
 # у маленькой площадки одна, у крупной — по одной на каждую клетку сетки 100 м, которую площадка задевает.
+# Точку ставим только на свободное место: не ближе 3 м к зданию и вне полосы дороги (pipeline/obstacles.py).
 
 SINGLE_POINT_M2 = 5000.0  # площадка меньше 0,5 га — одна точка
 GRID_M = 100.0  # шаг сетки для крупных площадок; сетка общая для всего города (от центра рамки)
-MIN_PART_M2 = 100.0  # кусок клетки меньше 10×10 м — клумба не поместится
+MIN_PART_M2 = 100.0  # кусок клетки меньше 10×10 м не рассматриваем
+MIN_FREE_M2 = 25.0  # свободного места меньше 5×5 м — клумба не поместится, точку выбрасываем
+POLE_TOLERANCE_M = 0.5
 
 
 @dataclass(frozen=True)
@@ -122,31 +126,67 @@ class PlantPoint:
     site: int  # номер исходной площадки
     part: int  # номер точки внутри площадки: 0, 1, …
     geom: BaseGeometry  # точка в метрах; от неё считаются расстояния
-    part_m2: int  # площадь куска площадки, который представляет точка
+    part_m2: int  # площадь свободного места в куске, где стоит точка
 
 
-def site_parts(geom: BaseGeometry, single_m2: float = SINGLE_POINT_M2, grid_m: float = GRID_M,
-               min_part_m2: float = MIN_PART_M2) -> list[tuple[BaseGeometry, float]]:
-    """Точки площадки: (точка внутри полигона, площадь её куска). Клетки идут снизу вверх, слева направо."""
+def free_spot(piece: BaseGeometry, blocked: STRtree | None = None,
+              min_free_m2: float = MIN_FREE_M2) -> tuple[BaseGeometry, float] | None:
+    """Точка для клумбы в куске площадки и площадь свободного места вокруг неё; None — места нет.
+
+    Свободное место = кусок минус полосы зданий и дорог. Берём самый большой свободный кусок и в нём
+    «полюс недоступности» (polylabel) — точку, дальше всего от всех краёв: от стен, дорог и границы участка.
+    """
+    free = piece
+    if blocked is not None:
+        hits = blocked.query(piece, predicate="intersects")
+        if len(hits):
+            free = piece.difference(unary_union(blocked.geometries.take(hits)))
+    parts = [part for part in _polygons(free) if part.area >= min_free_m2]
+    if not parts:
+        return None
+    largest = max(parts, key=lambda part: (part.area, part.bounds))
+    return polylabel(largest, tolerance=POLE_TOLERANCE_M), largest.area
+
+
+def _polygons(geom: BaseGeometry) -> list[BaseGeometry]:
+    if geom.is_empty:
+        return []
+    if geom.geom_type == "Polygon":
+        return [geom]
+    return [part for child in getattr(geom, "geoms", ()) for part in _polygons(child)]
+
+
+def site_pieces(geom: BaseGeometry, single_m2: float = SINGLE_POINT_M2, grid_m: float = GRID_M,
+                min_part_m2: float = MIN_PART_M2) -> list[BaseGeometry]:
+    """Куски площадки: вся площадка, если она меньше single_m2, иначе её пересечения с клетками сетки.
+
+    Клетки перебираем столбцами слева направо, в столбце — снизу вверх.
+    """
     if geom.area < single_m2:
-        return [(geom.representative_point(), geom.area)]
+        return [geom]
     west, south, east, north = geom.bounds
-    parts = []
+    pieces = []
     for i in range(math.floor(west / grid_m), math.ceil(east / grid_m)):
         for j in range(math.floor(south / grid_m), math.ceil(north / grid_m)):
-            cell = box(i * grid_m, j * grid_m, (i + 1) * grid_m, (j + 1) * grid_m)
-            piece = cell.intersection(geom)
+            piece = box(i * grid_m, j * grid_m, (i + 1) * grid_m, (j + 1) * grid_m).intersection(geom)
             if not piece.is_empty and piece.area >= min_part_m2:
-                parts.append((piece.representative_point(), piece.area))
-    return parts or [(geom.representative_point(), geom.area)]
+                pieces.append(piece)
+    return pieces or [geom]
 
 
-def planting_points(sites: Sequence[Site], patches: Sequence[Patch], max_m: float) -> list[PlantPoint]:
+def site_parts(geom: BaseGeometry, blocked: STRtree | None = None, **kwargs) -> list[tuple[BaseGeometry, float]]:
+    """Точки площадки: (точка на свободном месте, площадь этого места). Куски без места пропускаем."""
+    spots = (free_spot(piece, blocked) for piece in site_pieces(geom, **kwargs))
+    return [spot for spot in spots if spot is not None]
+
+
+def planting_points(sites: Sequence[Site], patches: Sequence[Patch], max_m: float,
+                    blocked: STRtree | None = None) -> list[PlantPoint]:
     """Точки всех площадок, кроме тех, от которых ни одно пятно не ближе max_m (они ничего не свяжут)."""
     tree = STRtree([patch.geom for patch in patches]) if patches else None
     points: list[PlantPoint] = []
     for site in sites:
-        for part, (point, area) in enumerate(site_parts(site.geom)):
+        for part, (point, area) in enumerate(site_parts(site.geom, blocked)):
             if tree is not None and not len(tree.query(point, predicate="dwithin", distance=max_m)):
                 continue
             points.append(PlantPoint(id=len(points), site=site.id, part=part, geom=point,
