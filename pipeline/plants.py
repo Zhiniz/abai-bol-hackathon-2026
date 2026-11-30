@@ -1027,7 +1027,8 @@ def evaluate(species: Sequence[Species], months: Sequence[int] = MONTHS, runs: i
                 raise AssertionError("жадный и точный покрыли разное число месяцев")
             if brute_force_size(pool, months, max_size=6) != len(ex.ids):
                 brute_ok = False
-            g_sizes.append(len(gr.ids)); e_sizes.append(len(ex.ids))
+            g_sizes.append(len(gr.ids))
+            e_sizes.append(len(ex.ids))
             worse += len(gr.ids) > len(ex.ids)
             same += len(gr.ids) == len(ex.ids)
         lines.append(f"| {label} | {len(sun)} | {same} из {runs} | {worse} из {runs} | "
