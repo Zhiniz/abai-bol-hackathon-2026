@@ -17,6 +17,7 @@ jobs:
           cache-dependency-path: scripts/requirements.lock
       # Точные версии (uv pip compile scripts/requirements.txt -o scripts/requirements.lock)
       - run: pip install -r scripts/requirements.lock
+      - run: pip install ruff && ruff check pipeline scripts tests
       - run: python -m pytest tests -q
       # Сборка на закоммиченных снимках должна дать ровно те же файлы, что в репозитории.
       - name: build is reproducible
