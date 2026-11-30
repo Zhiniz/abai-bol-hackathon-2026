@@ -9,6 +9,22 @@
   9,
   10
  ],
+ "phenology": {
+  "rule": "месяц цветения для Алматы: ≥ 2 наблюдений цветения iNaturalist (research grade) в рамке «almaty», или фото из Алматинской обл. (Плантариум), или месяц по справочнику между двумя подтверждёнными; остальные месяцы не подтверждены и в покрытие не входят",
+  "inat_region": "almaty",
+  "inat_min_obs": 2,
+  "source": "S13",
+  "species_total": 49,
+  "species_confirmed": 21,
+  "species_inat": 19,
+  "months_by_status": {
+   "inat": 38,
+   "local": 8,
+   "between": 5,
+   "unconfirmed": 104
+  },
+  "months_from_sources": 145
+ },
  "species": [
   {
    "id": "croala",
@@ -18,7 +34,8 @@
    "type": "луковичное",
    "bloom": [
     2,
-    3
+    3,
+    4
    ],
    "sun": "солнце",
    "water": "низкий",
@@ -34,8 +51,25 @@
     "S03",
     "S08",
     "S04",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    2,
+    3
+   ],
+   "bloom_unconfirmed": [],
+   "bloom_status": {
+    "2": "inat",
+    "3": "inat",
+    "4": "inat"
+   },
+   "inat_flowering": {
+    "2": 8,
+    "3": 31,
+    "4": 2,
+    "5": 1
+   },
    "light": [
     "солнце"
    ],
@@ -45,6 +79,7 @@
    "height_cm": null,
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода); в Красной книге РК (2006): сажать только посадочный материал из питомника, в природе не выкапывать; находок в GBIF в рамке Алматы: 102",
    "sources_by_field": {
     "ru": [
@@ -65,6 +100,9 @@
     "pollinators": [
      "S03"
     ],
+    "bloom_local": [
+     "PLF-croala"
+    ],
     "ile_alatau": [
      "S08",
      "PLT-croala"
@@ -73,6 +111,9 @@
      "S04",
      "PLT-croala",
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -82,9 +123,7 @@
    "kk": "",
    "latin": "Crocus tommasinianus",
    "type": "луковичное",
-   "bloom": [
-    3
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": false,
@@ -102,6 +141,16 @@
     "S03",
     "S04"
    ],
+   "bloom_sources": [
+    3
+   ],
+   "bloom_unconfirmed": [
+    3
+   ],
+   "bloom_status": {
+    "3": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень"
@@ -115,6 +164,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода)",
    "sources_by_field": {
     "ru": [
@@ -150,11 +200,7 @@
    "kk": "",
    "latin": "Tussilago farfara",
    "type": "многолетник",
-   "bloom": [
-    2,
-    3,
-    4
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": true,
@@ -171,9 +217,28 @@
     "S01",
     "S03",
     "S08",
+    "S11",
     "S05",
     "S02"
    ],
+   "bloom_sources": [
+    2,
+    3,
+    4
+   ],
+   "bloom_unconfirmed": [
+    2,
+    3,
+    4
+   ],
+   "bloom_status": {
+    "2": "unconfirmed",
+    "3": "unconfirmed",
+    "4": "unconfirmed"
+   },
+   "inat_flowering": {
+    "4": 1
+   },
    "light": [
     "солнце",
     "полутень"
@@ -185,8 +250,9 @@
     20,
     20
    ],
-   "toxic": false,
-   "toxic_note": "",
+   "toxic": true,
+   "toxic_note": "пирролизидиновые алкалоиды (сенкиркин), ядовиты для печени",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 56",
    "sources_by_field": {
     "ru": [
@@ -215,6 +281,9 @@
      "S08",
      "PLT-tusfar"
     ],
+    "toxic": [
+     "S11"
+    ],
     "notes": [
      "S05",
      "S02"
@@ -227,10 +296,7 @@
    "kk": "",
    "latin": "Salix caprea",
    "type": "дерево",
-   "bloom": [
-    3,
-    4
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "высокий",
    "native": true,
@@ -250,6 +316,19 @@
     "S04",
     "S05"
    ],
+   "bloom_sources": [
+    3,
+    4
+   ],
+   "bloom_unconfirmed": [
+    3,
+    4
+   ],
+   "bloom_status": {
+    "3": "unconfirmed",
+    "4": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень"
@@ -263,6 +342,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
    "sources_by_field": {
     "ru": [
@@ -302,7 +382,6 @@
    "latin": "Prunus armeniaca",
    "type": "дерево",
    "bloom": [
-    3,
     4
    ],
    "sun": "солнце",
@@ -320,9 +399,26 @@
     "PFAF-pruarm",
     "S01",
     "S03",
+    "S12",
     "S04",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    3,
+    4
+   ],
+   "bloom_unconfirmed": [
+    3
+   ],
+   "bloom_status": {
+    "3": "unconfirmed",
+    "4": "inat"
+   },
+   "inat_flowering": {
+    "4": 5,
+    "5": 1
+   },
    "light": [
     "солнце",
     "полутень"
@@ -336,6 +432,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "UC ANR: семена (ядра косточек) Prunus spp., класс 1 (сильная токсичность)",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода); в Красной книге РК (2006): сажать только посадочный материал из питомника, в природе не выкапывать; находок в GBIF в рамке Алматы: 128",
    "sources_by_field": {
     "ru": [
@@ -363,10 +460,16 @@
     "ile_alatau": [
      "PLT-pruarm"
     ],
+    "caution": [
+     "S12"
+    ],
     "notes": [
      "S04",
      "PLT-pruarm",
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -376,9 +479,7 @@
    "kk": "",
    "latin": "Muscari armeniacum",
    "type": "луковичное",
-   "bloom": [
-    4
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": false,
@@ -397,6 +498,18 @@
     "S04",
     "S02"
    ],
+   "bloom_sources": [
+    4
+   ],
+   "bloom_unconfirmed": [
+    4
+   ],
+   "bloom_status": {
+    "4": "unconfirmed"
+   },
+   "inat_flowering": {
+    "3": 1
+   },
    "light": [
     "солнце",
     "полутень"
@@ -410,6 +523,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 4",
    "sources_by_field": {
     "ru": [
@@ -446,11 +560,7 @@
    "kk": "",
    "latin": "Glechoma hederacea",
    "type": "многолетник",
-   "bloom": [
-    3,
-    4,
-    5
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": true,
@@ -469,6 +579,22 @@
     "S08",
     "S02"
    ],
+   "bloom_sources": [
+    3,
+    4,
+    5
+   ],
+   "bloom_unconfirmed": [
+    3,
+    4,
+    5
+   ],
+   "bloom_status": {
+    "3": "unconfirmed",
+    "4": "unconfirmed",
+    "5": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень",
@@ -483,6 +609,7 @@
    ],
    "toxic": true,
    "toxic_note": "Плантариум: ядовитое",
+   "caution": "",
    "notes": "находок в GBIF в рамке Алматы: 1",
    "sources_by_field": {
     "ru": [
@@ -526,14 +653,7 @@
    "latin": "Lamium album",
    "type": "многолетник",
    "bloom": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
+    5
    ],
    "sun": "солнце",
    "water": "средний",
@@ -552,8 +672,41 @@
     "S03",
     "S08",
     "S05",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "bloom_unconfirmed": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "bloom_status": {
+    "5": "inat",
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed",
+    "10": "unconfirmed",
+    "11": "unconfirmed",
+    "12": "unconfirmed"
+   },
+   "inat_flowering": {
+    "5": 2
+   },
    "light": [
     "солнце",
     "полутень"
@@ -567,6 +720,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 27",
    "sources_by_field": {
     "ru": [
@@ -598,6 +752,9 @@
     "notes": [
      "S05",
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -608,8 +765,7 @@
    "latin": "Prunus padus",
    "type": "дерево",
    "bloom": [
-    4,
-    5
+    4
    ],
    "sun": "солнце",
    "water": "средний",
@@ -628,10 +784,26 @@
     "S01",
     "S03",
     "S08",
+    "S12",
     "S04",
     "S05",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    4,
+    5
+   ],
+   "bloom_unconfirmed": [
+    5
+   ],
+   "bloom_status": {
+    "4": "inat",
+    "5": "unconfirmed"
+   },
+   "inat_flowering": {
+    "4": 3
+   },
    "light": [
     "солнце",
     "полутень"
@@ -645,6 +817,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "UC ANR: семена Prunus spp., класс 1 (сильная токсичность)",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 23",
    "sources_by_field": {
     "ru": [
@@ -674,10 +847,16 @@
      "S08",
      "PLT-prupad"
     ],
+    "caution": [
+     "S12"
+    ],
     "notes": [
      "S04",
      "S05",
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -703,9 +882,22 @@
     "S01",
     "S03",
     "S08",
+    "S12",
     "S04",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    5
+   ],
+   "bloom_unconfirmed": [],
+   "bloom_status": {
+    "5": "inat"
+   },
+   "inat_flowering": {
+    "4": 1,
+    "5": 4
+   },
    "light": [
     "солнце",
     "полутень"
@@ -719,6 +911,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "UC ANR: семена Malus spp., класс 1 (сильная токсичность)",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода); в Красной книге РК (2006): сажать только посадочный материал из питомника, в природе не выкапывать; находок в GBIF в рамке Алматы: 74",
    "sources_by_field": {
     "ru": [
@@ -741,6 +934,9 @@
     "pollinators": [
      "S03"
     ],
+    "bloom_local": [
+     "PLF-malsie"
+    ],
     "height_cm": [
      "PFAF-malsie"
     ],
@@ -748,10 +944,16 @@
      "S08",
      "PLT-malsie"
     ],
+    "caution": [
+     "S12"
+    ],
     "notes": [
      "S04",
      "PLT-malsie",
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -761,10 +963,7 @@
    "kk": "",
    "latin": "Allium schoenoprasum",
    "type": "луковичное",
-   "bloom": [
-    4,
-    5
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": true,
@@ -781,8 +980,22 @@
     "PFAF-allsch",
     "S01",
     "S03",
+    "S12",
     "S04"
    ],
+   "bloom_sources": [
+    4,
+    5
+   ],
+   "bloom_unconfirmed": [
+    4,
+    5
+   ],
+   "bloom_status": {
+    "4": "unconfirmed",
+    "5": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень"
@@ -796,6 +1009,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "UC ANR: Allium spp., класс 2 (слабая токсичность при поедании)",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода)",
    "sources_by_field": {
     "ru": [
@@ -821,6 +1035,9 @@
     "height_cm": [
      "MBG-allsch"
     ],
+    "caution": [
+     "S12"
+    ],
     "notes": [
      "S04"
     ]
@@ -832,9 +1049,7 @@
    "kk": "",
    "latin": "Lonicera tatarica",
    "type": "кустарник",
-   "bloom": [
-    5
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": true,
@@ -853,6 +1068,16 @@
     "S08",
     "S02"
    ],
+   "bloom_sources": [
+    5
+   ],
+   "bloom_unconfirmed": [
+    5
+   ],
+   "bloom_status": {
+    "5": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень"
@@ -866,6 +1091,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "находок в GBIF в рамке Алматы: 73",
    "sources_by_field": {
     "ru": [
@@ -906,13 +1132,7 @@
    "kk": "",
    "latin": "Salvia nemorosa",
    "type": "многолетник",
-   "bloom": [
-    5,
-    6,
-    7,
-    8,
-    9
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": true,
@@ -931,6 +1151,28 @@
     "S02",
     "S09"
    ],
+   "bloom_sources": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_status": {
+    "5": "unconfirmed",
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце"
    ],
@@ -943,6 +1185,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода); находок в GBIF в рамке Алматы: 4; род используется в озеленении Алматы (акимат, 2025)",
    "sources_by_field": {
     "ru": [
@@ -982,7 +1225,9 @@
    "type": "многолетник",
    "bloom": [
     5,
-    6
+    6,
+    8,
+    9
    ],
    "sun": "солнце",
    "water": "средний",
@@ -1002,8 +1247,27 @@
     "S03",
     "S08",
     "S05",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    5,
+    6
+   ],
+   "bloom_unconfirmed": [],
+   "bloom_status": {
+    "5": "inat",
+    "6": "inat",
+    "8": "inat",
+    "9": "inat"
+   },
+   "inat_flowering": {
+    "4": 1,
+    "5": 5,
+    "6": 2,
+    "8": 2,
+    "9": 2
+   },
    "light": [
     "солнце",
     "полутень"
@@ -1017,6 +1281,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 187; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
    "sources_by_field": {
     "ru": [
@@ -1050,6 +1315,9 @@
      "S05",
      "S02",
      "MBG-trirep"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -1064,7 +1332,8 @@
     6,
     7,
     8,
-    9
+    9,
+    10
    ],
    "sun": "солнце",
    "water": "средний",
@@ -1083,8 +1352,32 @@
     "S03",
     "S08",
     "S05",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [],
+   "bloom_status": {
+    "5": "inat",
+    "6": "inat",
+    "7": "between",
+    "8": "inat",
+    "9": "inat",
+    "10": "inat"
+   },
+   "inat_flowering": {
+    "5": 6,
+    "6": 3,
+    "8": 4,
+    "9": 6,
+    "10": 3
+   },
    "light": [
     "солнце"
    ],
@@ -1097,6 +1390,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 266",
    "sources_by_field": {
     "ru": [
@@ -1128,6 +1422,9 @@
     "notes": [
      "S05",
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -1137,12 +1434,7 @@
    "kk": "",
    "latin": "Lotus corniculatus",
    "type": "многолетник",
-   "bloom": [
-    6,
-    7,
-    8,
-    9
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "низкий",
    "native": true,
@@ -1161,6 +1453,25 @@
     "S05",
     "S02"
    ],
+   "bloom_sources": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_status": {
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце"
    ],
@@ -1173,6 +1484,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 22",
    "sources_by_field": {
     "ru": [
@@ -1214,7 +1526,8 @@
     6,
     7,
     8,
-    9
+    9,
+    10
    ],
    "sun": "солнце",
    "water": "низкий",
@@ -1237,8 +1550,32 @@
     "S06",
     "S04",
     "S05",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [],
+   "bloom_status": {
+    "5": "inat",
+    "6": "inat",
+    "7": "between",
+    "8": "inat",
+    "9": "inat",
+    "10": "inat"
+   },
+   "inat_flowering": {
+    "5": 5,
+    "6": 3,
+    "8": 5,
+    "9": 2,
+    "10": 2
+   },
    "light": [
     "солнце"
    ],
@@ -1251,6 +1588,7 @@
    ],
    "toxic": true,
    "toxic_note": "RHS: род в списке потенциально вредных, кат. C; Плантариум: ядовитое",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 279; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
    "sources_by_field": {
     "ru": [
@@ -1274,6 +1612,9 @@
     "pollinators": [
      "S03"
     ],
+    "bloom_local": [
+     "PLF-echvul"
+    ],
     "height_cm": [
      "MBG-echvul"
     ],
@@ -1290,6 +1631,9 @@
      "S05",
      "S02",
      "MBG-echvul"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -1299,10 +1643,7 @@
    "kk": "",
    "latin": "Aster alpinus",
    "type": "многолетник",
-   "bloom": [
-    5,
-    6
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": true,
@@ -1318,8 +1659,22 @@
     "MBG-astalp",
     "S01",
     "S03",
+    "S12",
     "S02"
    ],
+   "bloom_sources": [
+    5,
+    6
+   ],
+   "bloom_unconfirmed": [
+    5,
+    6
+   ],
+   "bloom_status": {
+    "5": "unconfirmed",
+    "6": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце"
    ],
@@ -1332,6 +1687,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "UC ANR: Aster spp., класс 4 (дерматит)",
    "notes": "находок в GBIF в рамке Алматы: 2",
    "sources_by_field": {
     "ru": [
@@ -1359,6 +1715,9 @@
     "ile_alatau": [
      "PLT-astalp"
     ],
+    "caution": [
+     "S12"
+    ],
     "notes": [
      "S02"
     ]
@@ -1370,10 +1729,7 @@
    "kk": "",
    "latin": "Linum perenne",
    "type": "многолетник",
-   "bloom": [
-    5,
-    6
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": true,
@@ -1391,6 +1747,19 @@
     "S01",
     "S03"
    ],
+   "bloom_sources": [
+    5,
+    6
+   ],
+   "bloom_unconfirmed": [
+    5,
+    6
+   ],
+   "bloom_status": {
+    "5": "unconfirmed",
+    "6": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень"
@@ -1404,6 +1773,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "",
    "sources_by_field": {
     "ru": [
@@ -1441,9 +1811,8 @@
    "latin": "Campanula glomerata",
    "type": "многолетник",
    "bloom": [
-    5,
-    6,
-    7
+    7,
+    9
    ],
    "sun": "солнце",
    "water": "средний",
@@ -1465,8 +1834,27 @@
     "S08",
     "S04",
     "S05",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    5,
+    6,
+    7
+   ],
+   "bloom_unconfirmed": [
+    5,
+    6
+   ],
+   "bloom_status": {
+    "5": "unconfirmed",
+    "6": "unconfirmed",
+    "7": "local",
+    "9": "inat"
+   },
+   "inat_flowering": {
+    "9": 2
+   },
    "light": [
     "солнце",
     "полутень"
@@ -1480,6 +1868,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 16",
    "sources_by_field": {
     "ru": [
@@ -1503,6 +1892,9 @@
     "pollinators": [
      "S03"
     ],
+    "bloom_local": [
+     "PLF-camglo"
+    ],
     "height_cm": [
      "MBG-camglo"
     ],
@@ -1514,6 +1906,10 @@
      "S04",
      "S05",
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13",
+     "PLF-camglo"
     ]
    }
   },
@@ -1524,8 +1920,6 @@
    "latin": "Geranium pratense",
    "type": "многолетник",
    "bloom": [
-    6,
-    7,
     8
    ],
    "sun": "солнце",
@@ -1550,6 +1944,23 @@
     "S05",
     "S02"
    ],
+   "bloom_sources": [
+    6,
+    7,
+    8
+   ],
+   "bloom_unconfirmed": [
+    6,
+    7
+   ],
+   "bloom_status": {
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "local"
+   },
+   "inat_flowering": {
+    "10": 1
+   },
    "light": [
     "солнце",
     "полутень"
@@ -1563,6 +1974,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 10",
    "sources_by_field": {
     "ru": [
@@ -1586,6 +1998,9 @@
     "pollinators": [
      "S03"
     ],
+    "bloom_local": [
+     "PLF-gerpra"
+    ],
     "height_cm": [
      "MBG-gerpra"
     ],
@@ -1597,6 +2012,9 @@
      "S04",
      "S05",
      "S02"
+    ],
+    "bloom_almaty": [
+     "PLF-gerpra"
     ]
    }
   },
@@ -1606,10 +2024,7 @@
    "kk": "",
    "latin": "Symphytum officinale",
    "type": "многолетник",
-   "bloom": [
-    5,
-    6
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": true,
@@ -1631,6 +2046,19 @@
     "S05",
     "S02"
    ],
+   "bloom_sources": [
+    5,
+    6
+   ],
+   "bloom_unconfirmed": [
+    5,
+    6
+   ],
+   "bloom_status": {
+    "5": "unconfirmed",
+    "6": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень"
@@ -1644,6 +2072,7 @@
    ],
    "toxic": true,
    "toxic_note": "RHS: род в списке потенциально вредных, кат. C; Плантариум: ядовитое",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 1",
    "sources_by_field": {
     "ru": [
@@ -1690,8 +2119,8 @@
    "latin": "Eremurus robustus",
    "type": "многолетник",
    "bloom": [
-    6,
-    7
+    5,
+    6
    ],
    "sun": "солнце",
    "water": "средний",
@@ -1708,8 +2137,25 @@
     "S01",
     "S03",
     "S08",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    6,
+    7
+   ],
+   "bloom_unconfirmed": [
+    7
+   ],
+   "bloom_status": {
+    "5": "inat",
+    "6": "inat",
+    "7": "unconfirmed"
+   },
+   "inat_flowering": {
+    "5": 2,
+    "6": 3
+   },
    "light": [
     "солнце"
    ],
@@ -1722,6 +2168,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "находок в GBIF в рамке Алматы: 42",
    "sources_by_field": {
     "ru": [
@@ -1745,6 +2192,9 @@
     "pollinators": [
      "S03"
     ],
+    "bloom_local": [
+     "PLF-ererob"
+    ],
     "height_cm": [
      "MBG-ererob"
     ],
@@ -1754,6 +2204,9 @@
     ],
     "notes": [
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -1763,12 +2216,7 @@
    "kk": "",
    "latin": "Achillea millefolium",
    "type": "многолетник",
-   "bloom": [
-    6,
-    7,
-    8,
-    9
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "низкий",
    "native": true,
@@ -1786,10 +2234,32 @@
     "S01",
     "S03",
     "S08",
+    "S12",
     "S04",
     "S05",
     "S02"
    ],
+   "bloom_sources": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_status": {
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {
+    "11": 1
+   },
    "light": [
     "солнце",
     "полутень"
@@ -1803,6 +2273,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "UC ANR: класс 2 (слабая токсичность при поедании) и 4 (дерматит)",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 57",
    "sources_by_field": {
     "ru": [
@@ -1832,6 +2303,9 @@
      "S08",
      "PLT-achmil"
     ],
+    "caution": [
+     "S12"
+    ],
     "notes": [
      "S04",
      "S05",
@@ -1845,11 +2319,7 @@
    "kk": "",
    "latin": "Hypericum perforatum",
    "type": "многолетник",
-   "bloom": [
-    6,
-    7,
-    8
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": true,
@@ -1870,6 +2340,24 @@
     "S05",
     "S02"
    ],
+   "bloom_sources": [
+    6,
+    7,
+    8
+   ],
+   "bloom_unconfirmed": [
+    6,
+    7,
+    8
+   ],
+   "bloom_status": {
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "unconfirmed"
+   },
+   "inat_flowering": {
+    "6": 1
+   },
    "light": [
     "солнце",
     "полутень"
@@ -1883,6 +2371,7 @@
    ],
    "toxic": true,
    "toxic_note": "Плантариум: ядовитое",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 109; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
    "sources_by_field": {
     "ru": [
@@ -1929,10 +2418,8 @@
    "latin": "Origanum vulgare",
    "type": "многолетник",
    "bloom": [
-    7,
     8,
-    9,
-    10
+    9
    ],
    "sun": "солнце",
    "water": "низкий",
@@ -1954,8 +2441,29 @@
     "S08",
     "S04",
     "S05",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "bloom_unconfirmed": [
+    7,
+    10
+   ],
+   "bloom_status": {
+    "7": "unconfirmed",
+    "8": "inat",
+    "9": "local",
+    "10": "unconfirmed"
+   },
+   "inat_flowering": {
+    "7": 1,
+    "8": 3
+   },
    "light": [
     "солнце",
     "полутень"
@@ -1969,6 +2477,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 140",
    "sources_by_field": {
     "ru": [
@@ -1992,6 +2501,9 @@
     "pollinators": [
      "S03"
     ],
+    "bloom_local": [
+     "PLF-orivul"
+    ],
     "height_cm": [
      "MBG-orivul"
     ],
@@ -2003,6 +2515,10 @@
      "S04",
      "S05",
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13",
+     "PLF-orivul"
     ]
    }
   },
@@ -2013,9 +2529,7 @@
    "latin": "Inula helenium",
    "type": "многолетник",
    "bloom": [
-    7,
-    8,
-    9
+    8
    ],
    "sun": "солнце",
    "water": "средний",
@@ -2035,8 +2549,28 @@
     "S03",
     "S08",
     "S04",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    7,
+    9
+   ],
+   "bloom_status": {
+    "7": "unconfirmed",
+    "8": "inat",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {
+    "6": 1,
+    "8": 3,
+    "9": 1
+   },
    "light": [
     "солнце",
     "полутень"
@@ -2050,6 +2584,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода); находок в GBIF в рамке Алматы: 112; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
    "sources_by_field": {
     "ru": [
@@ -2083,6 +2618,9 @@
      "S04",
      "S02",
      "MBG-inuhel"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -2092,11 +2630,7 @@
    "kk": "",
    "latin": "Echinops ritro",
    "type": "многолетник",
-   "bloom": [
-    7,
-    8,
-    9
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "низкий",
    "native": true,
@@ -2115,6 +2649,22 @@
     "S03",
     "S04"
    ],
+   "bloom_sources": [
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    7,
+    8,
+    9
+   ],
+   "bloom_status": {
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце"
    ],
@@ -2127,6 +2677,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода)",
    "sources_by_field": {
     "ru": [
@@ -2163,12 +2714,7 @@
    "kk": "",
    "latin": "Eryngium planum",
    "type": "многолетник",
-   "bloom": [
-    6,
-    7,
-    8,
-    9
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "низкий",
    "native": true,
@@ -2188,6 +2734,25 @@
     "S04",
     "S02"
    ],
+   "bloom_sources": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_status": {
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце"
    ],
@@ -2200,6 +2765,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода); находок в GBIF в рамке Алматы: 3",
    "sources_by_field": {
     "ru": [
@@ -2237,11 +2803,7 @@
    "kk": "",
    "latin": "Veronica spicata",
    "type": "многолетник",
-   "bloom": [
-    6,
-    7,
-    8
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": true,
@@ -2260,6 +2822,22 @@
     "S04",
     "S02"
    ],
+   "bloom_sources": [
+    6,
+    7,
+    8
+   ],
+   "bloom_unconfirmed": [
+    6,
+    7,
+    8
+   ],
+   "bloom_status": {
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень"
@@ -2273,6 +2851,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 1",
    "sources_by_field": {
     "ru": [
@@ -2310,9 +2889,7 @@
    "latin": "Centaurea scabiosa",
    "type": "многолетник",
    "bloom": [
-    7,
-    8,
-    9
+    8
    ],
    "sun": "солнце",
    "water": "низкий",
@@ -2331,8 +2908,26 @@
     "S03",
     "S04",
     "S05",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    7,
+    9
+   ],
+   "bloom_status": {
+    "7": "unconfirmed",
+    "8": "inat",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {
+    "8": 2
+   },
    "light": [
     "солнце"
    ],
@@ -2345,6 +2940,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 2",
    "sources_by_field": {
     "ru": [
@@ -2376,6 +2972,9 @@
      "S04",
      "S05",
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -2385,11 +2984,7 @@
    "kk": "",
    "latin": "Knautia arvensis",
    "type": "многолетник",
-   "bloom": [
-    7,
-    8,
-    9
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "низкий",
    "native": true,
@@ -2408,6 +3003,22 @@
     "S04",
     "S05"
    ],
+   "bloom_sources": [
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    7,
+    8,
+    9
+   ],
+   "bloom_status": {
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень"
@@ -2421,6 +3032,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators",
    "sources_by_field": {
     "ru": [
@@ -2458,6 +3070,8 @@
    "latin": "Melilotus officinalis",
    "type": "двулетник",
    "bloom": [
+    5,
+    6,
     7,
     8,
     9
@@ -2478,8 +3092,29 @@
     "S01",
     "S03",
     "S08",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [],
+   "bloom_status": {
+    "5": "inat",
+    "6": "inat",
+    "7": "between",
+    "8": "between",
+    "9": "inat"
+   },
+   "inat_flowering": {
+    "5": 2,
+    "6": 8,
+    "7": 1,
+    "9": 2,
+    "11": 1
+   },
    "light": [
     "солнце",
     "полутень"
@@ -2493,6 +3128,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "находок в GBIF в рамке Алматы: 68",
    "sources_by_field": {
     "ru": [
@@ -2523,6 +3159,9 @@
     ],
     "notes": [
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -2558,8 +3197,33 @@
     "S03",
     "S08",
     "S05",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "bloom_unconfirmed": [],
+   "bloom_status": {
+    "5": "inat",
+    "6": "inat",
+    "7": "between",
+    "8": "inat",
+    "9": "inat",
+    "10": "inat"
+   },
+   "inat_flowering": {
+    "5": 2,
+    "6": 3,
+    "8": 2,
+    "9": 6,
+    "10": 2
+   },
    "light": [
     "солнце"
    ],
@@ -2572,6 +3236,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 132; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
    "sources_by_field": {
     "ru": [
@@ -2605,6 +3270,9 @@
      "S05",
      "S02",
      "MBG-cicint"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -2615,10 +3283,7 @@
    "latin": "Galium verum",
    "type": "многолетник",
    "bloom": [
-    6,
-    7,
-    8,
-    9
+    6
    ],
    "sun": "солнце",
    "water": "низкий",
@@ -2638,8 +3303,29 @@
     "S01",
     "S03",
     "S05",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    7,
+    8,
+    9
+   ],
+   "bloom_status": {
+    "6": "inat",
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {
+    "6": 2
+   },
    "light": [
     "солнце",
     "полутень"
@@ -2653,6 +3339,7 @@
    ],
    "toxic": true,
    "toxic_note": "Плантариум: ядовитое",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 11; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
    "sources_by_field": {
     "ru": [
@@ -2676,6 +3363,9 @@
     "pollinators": [
      "S03"
     ],
+    "bloom_local": [
+     "PLF-galver"
+    ],
     "height_cm": [
      "MBG-galver"
     ],
@@ -2689,6 +3379,9 @@
      "S05",
      "S02",
      "MBG-galver"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -2699,11 +3392,7 @@
    "latin": "Lythrum salicaria",
    "type": "многолетник",
    "bloom": [
-    5,
-    6,
-    7,
-    8,
-    9
+    6
    ],
    "sun": "солнце",
    "water": "высокий",
@@ -2723,8 +3412,32 @@
     "S03",
     "S04",
     "S05",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    5,
+    7,
+    8,
+    9
+   ],
+   "bloom_status": {
+    "5": "unconfirmed",
+    "6": "inat",
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {
+    "6": 2
+   },
    "light": [
     "солнце",
     "полутень"
@@ -2738,6 +3451,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 3; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
    "sources_by_field": {
     "ru": [
@@ -2768,6 +3482,9 @@
      "S05",
      "S02",
      "MBG-lytsal"
+    ],
+    "bloom_almaty": [
+     "S13"
     ]
    }
   },
@@ -2796,6 +3513,20 @@
     "S08",
     "S02"
    ],
+   "bloom_sources": [
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [],
+   "bloom_status": {
+    "7": "local",
+    "8": "local",
+    "9": "local"
+   },
+   "inat_flowering": {
+    "9": 1
+   },
    "light": [
     "солнце"
    ],
@@ -2805,6 +3536,7 @@
    "height_cm": null,
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "находок в GBIF в рамке Алматы: 11",
    "sources_by_field": {
     "ru": [
@@ -2825,12 +3557,18 @@
     "pollinators": [
      "S03"
     ],
+    "bloom_local": [
+     "PLF-zizcli"
+    ],
     "ile_alatau": [
      "S08",
      "PLT-zizcli"
     ],
     "notes": [
      "S02"
+    ],
+    "bloom_almaty": [
+     "PLF-zizcli"
     ]
    }
   },
@@ -2841,7 +3579,6 @@
    "latin": "Allium caeruleum",
    "type": "луковичное",
    "bloom": [
-    5,
     6,
     7
    ],
@@ -2857,9 +3594,27 @@
     "PLF-allcae",
     "S01",
     "S08",
+    "S12",
     "S04",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    5,
+    6,
+    7
+   ],
+   "bloom_unconfirmed": [
+    5
+   ],
+   "bloom_status": {
+    "5": "unconfirmed",
+    "6": "inat",
+    "7": "local"
+   },
+   "inat_flowering": {
+    "6": 3
+   },
    "light": [
     "солнце"
    ],
@@ -2872,6 +3627,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "UC ANR: Allium spp., класс 2 (слабая токсичность при поедании)",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода); находок в GBIF в рамке Алматы: 74",
    "sources_by_field": {
     "ru": [
@@ -2894,6 +3650,9 @@
     "pollinators": [
      "MBG-allcae"
     ],
+    "bloom_local": [
+     "PLF-allcae"
+    ],
     "height_cm": [
      "MBG-allcae"
     ],
@@ -2901,9 +3660,16 @@
      "S08",
      "PLT-allcae"
     ],
+    "caution": [
+     "S12"
+    ],
     "notes": [
      "S04",
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13",
+     "PLF-allcae"
     ]
    }
   },
@@ -2913,11 +3679,7 @@
    "kk": "",
    "latin": "Hylotelephium telephium",
    "type": "многолетник",
-   "bloom": [
-    8,
-    9,
-    10
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "низкий",
    "native": true,
@@ -2936,6 +3698,22 @@
     "S04",
     "S05"
    ],
+   "bloom_sources": [
+    8,
+    9,
+    10
+   ],
+   "bloom_unconfirmed": [
+    8,
+    9,
+    10
+   ],
+   "bloom_status": {
+    "8": "unconfirmed",
+    "9": "unconfirmed",
+    "10": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце"
    ],
@@ -2948,6 +3726,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators",
    "sources_by_field": {
     "ru": [
@@ -2984,6 +3763,7 @@
    "latin": "Hylotelephium ewersii",
    "type": "многолетник",
    "bloom": [
+    8,
     9
    ],
    "sun": "солнце",
@@ -2998,8 +3778,20 @@
     "S01",
     "S03",
     "S08",
-    "S02"
+    "S02",
+    "S13"
    ],
+   "bloom_sources": [
+    9
+   ],
+   "bloom_unconfirmed": [],
+   "bloom_status": {
+    "8": "inat",
+    "9": "local"
+   },
+   "inat_flowering": {
+    "8": 2
+   },
    "light": [
     "солнце"
    ],
@@ -3009,6 +3801,7 @@
    "height_cm": null,
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "находок в GBIF в рамке Алматы: 9",
    "sources_by_field": {
     "ru": [
@@ -3029,12 +3822,19 @@
     "pollinators": [
      "S03"
     ],
+    "bloom_local": [
+     "PLF-hylewe"
+    ],
     "ile_alatau": [
      "S08",
      "PLT-hylewe"
     ],
     "notes": [
      "S02"
+    ],
+    "bloom_almaty": [
+     "S13",
+     "PLF-hylewe"
     ]
    }
   },
@@ -3044,11 +3844,7 @@
    "kk": "",
    "latin": "Lavandula angustifolia",
    "type": "многолетник",
-   "bloom": [
-    6,
-    7,
-    8
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "низкий",
    "native": false,
@@ -3068,6 +3864,22 @@
     "S04",
     "S09"
    ],
+   "bloom_sources": [
+    6,
+    7,
+    8
+   ],
+   "bloom_unconfirmed": [
+    6,
+    7,
+    8
+   ],
+   "bloom_status": {
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце"
    ],
@@ -3080,6 +3892,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода); используется в озеленении Алматы (акимат, 2025)",
    "sources_by_field": {
     "ru": [
@@ -3117,11 +3930,7 @@
    "kk": "",
    "latin": "Echinacea purpurea",
    "type": "многолетник",
-   "bloom": [
-    6,
-    7,
-    8
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "низкий",
    "native": false,
@@ -3141,6 +3950,22 @@
     "S04",
     "S09"
    ],
+   "bloom_sources": [
+    6,
+    7,
+    8
+   ],
+   "bloom_unconfirmed": [
+    6,
+    7,
+    8
+   ],
+   "bloom_status": {
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень"
@@ -3154,6 +3979,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; используется в озеленении Алматы (акимат, 2025)",
    "sources_by_field": {
     "ru": [
@@ -3191,12 +4017,7 @@
    "kk": "",
    "latin": "Rudbeckia fulgida",
    "type": "многолетник",
-   "bloom": [
-    7,
-    8,
-    9,
-    10
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "низкий",
    "native": false,
@@ -3214,6 +4035,25 @@
     "S03",
     "S04"
    ],
+   "bloom_sources": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "bloom_unconfirmed": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "bloom_status": {
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed",
+    "10": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце"
    ],
@@ -3226,6 +4066,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода)",
    "sources_by_field": {
     "ru": [
@@ -3260,12 +4101,7 @@
    "kk": "",
    "latin": "Agastache foeniculum",
    "type": "многолетник",
-   "bloom": [
-    6,
-    7,
-    8,
-    9
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "низкий",
    "native": false,
@@ -3284,6 +4120,25 @@
     "S03",
     "S04"
    ],
+   "bloom_sources": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "bloom_status": {
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень"
@@ -3297,6 +4152,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators (на уровне рода)",
    "sources_by_field": {
     "ru": [
@@ -3332,11 +4188,7 @@
    "kk": "",
    "latin": "Hylotelephium spectabile",
    "type": "многолетник",
-   "bloom": [
-    8,
-    9,
-    10
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "низкий",
    "native": false,
@@ -3356,6 +4208,22 @@
     "S04",
     "S02"
    ],
+   "bloom_sources": [
+    8,
+    9,
+    10
+   ],
+   "bloom_unconfirmed": [
+    8,
+    9,
+    10
+   ],
+   "bloom_status": {
+    "8": "unconfirmed",
+    "9": "unconfirmed",
+    "10": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце"
    ],
@@ -3368,6 +4236,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 1",
    "sources_by_field": {
     "ru": [
@@ -3405,13 +4274,7 @@
    "kk": "",
    "latin": "Zinnia elegans",
    "type": "однолетник",
-   "bloom": [
-    6,
-    7,
-    8,
-    9,
-    10
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": false,
@@ -3430,6 +4293,28 @@
     "S04",
     "S02"
    ],
+   "bloom_sources": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "bloom_unconfirmed": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "bloom_status": {
+    "6": "unconfirmed",
+    "7": "unconfirmed",
+    "8": "unconfirmed",
+    "9": "unconfirmed",
+    "10": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце"
    ],
@@ -3442,6 +4327,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 1",
    "sources_by_field": {
     "ru": [
@@ -3478,10 +4364,7 @@
    "kk": "",
    "latin": "Anemone hupehensis",
    "type": "многолетник",
-   "bloom": [
-    8,
-    9
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": false,
@@ -3496,8 +4379,22 @@
     "MBG-anehup",
     "S01",
     "S03",
+    "S12",
     "S04"
    ],
+   "bloom_sources": [
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    8,
+    9
+   ],
+   "bloom_status": {
+    "8": "unconfirmed",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень"
@@ -3511,6 +4408,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "UC ANR: Anemone spp., класс 2 (слабая токсичность при поедании) и 4 (дерматит)",
    "notes": "в списке RHS Plants for Pollinators",
    "sources_by_field": {
     "ru": [
@@ -3535,6 +4433,9 @@
     "height_cm": [
      "MBG-anehup"
     ],
+    "caution": [
+     "S12"
+    ],
     "notes": [
      "S04"
     ]
@@ -3546,10 +4447,7 @@
    "kk": "",
    "latin": "Hosta plantaginea",
    "type": "многолетник",
-   "bloom": [
-    8,
-    9
-   ],
+   "bloom": [],
    "sun": "полутень",
    "water": "средний",
    "native": false,
@@ -3566,6 +4464,19 @@
     "S03",
     "S02"
    ],
+   "bloom_sources": [
+    8,
+    9
+   ],
+   "bloom_unconfirmed": [
+    8,
+    9
+   ],
+   "bloom_status": {
+    "8": "unconfirmed",
+    "9": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "полутень",
     "тень"
@@ -3579,6 +4490,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "находок в GBIF в рамке Алматы: 1",
    "sources_by_field": {
     "ru": [
@@ -3614,10 +4526,7 @@
    "kk": "",
    "latin": "Ajuga reptans",
    "type": "многолетник",
-   "bloom": [
-    5,
-    6
-   ],
+   "bloom": [],
    "sun": "солнце",
    "water": "средний",
    "native": false,
@@ -3638,6 +4547,19 @@
     "S05",
     "S07"
    ],
+   "bloom_sources": [
+    5,
+    6
+   ],
+   "bloom_unconfirmed": [
+    5,
+    6
+   ],
+   "bloom_status": {
+    "5": "unconfirmed",
+    "6": "unconfirmed"
+   },
+   "inat_flowering": {},
    "light": [
     "солнце",
     "полутень",
@@ -3652,6 +4574,7 @@
    ],
    "toxic": false,
    "toxic_note": "",
+   "caution": "",
    "notes": "в списке RHS Plants for Pollinators; MBG отмечает вид как инвазивный в части США; в Чёрной книге Алматинской обл. его нет — сажать в ограниченных куртинах",
    "sources_by_field": {
     "ru": [
@@ -3688,18 +4611,14 @@
  ],
  "sets": {
   "sun": [
-   "pruarm",
+   "croala",
    "cicint"
   ],
   "partial": [
    "pruarm",
-   "lamalb"
+   "meloff"
   ],
-  "shade": [
-   "glehed",
-   "ajurep",
-   "hospla"
-  ]
+  "shade": []
  },
  "coverage": {
   "sun": {
@@ -3720,7 +4639,7 @@
    "greedy_size": 2,
    "greedy": [
     "cicint",
-    "pruarm"
+    "croala"
    ],
    "per_month": {
     "3": 1,
@@ -3736,91 +4655,39 @@
   "partial": {
    "candidates": 30,
    "covered": [
-    3,
     4,
     5,
     6,
     7,
     8,
-    9,
+    9
+   ],
+   "missing": [
+    3,
     10
    ],
-   "missing": [],
-   "share": 1.0,
+   "share": 0.75,
    "method": "exact",
    "greedy_size": 2,
    "greedy": [
-    "lamalb",
+    "meloff",
     "pruarm"
    ],
    "per_month": {
-    "3": 1,
+    "3": 0,
     "4": 1,
     "5": 1,
     "6": 1,
     "7": 1,
     "8": 1,
     "9": 1,
-    "10": 1
+    "10": 0
    }
   },
   "shade": {
    "candidates": 3,
-   "covered": [
-    3,
-    4,
-    5,
-    6,
-    8,
-    9
-   ],
+   "covered": [],
    "missing": [
-    7,
-    10
-   ],
-   "share": 0.75,
-   "method": "exact",
-   "greedy_size": 3,
-   "greedy": [
-    "glehed",
-    "hospla",
-    "ajurep"
-   ],
-   "per_month": {
-    "3": 1,
-    "4": 1,
-    "5": 2,
-    "6": 1,
-    "7": 0,
-    "8": 1,
-    "9": 1,
-    "10": 0
-   }
-  }
- },
- "sets_need2": {
-  "sun": [
-   "pruarm",
-   "salcap",
-   "cicint",
-   "lamalb"
-  ],
-  "partial": [
-   "pruarm",
-   "salcap",
-   "lamalb",
-   "lytsal",
-   "orivul"
-  ],
-  "shade": [
-   "glehed",
-   "ajurep",
-   "hospla"
-  ]
- },
- "coverage_need2": {
-  "sun": {
-   "covered": [
     3,
     4,
     5,
@@ -3830,11 +4697,56 @@
     9,
     10
    ],
-   "missing": [],
-   "share": 1.0,
+   "share": 0.0,
+   "method": "exact",
+   "greedy_size": 0,
+   "greedy": [],
+   "per_month": {
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0
+   }
+  }
+ },
+ "sets_need2": {
+  "sun": [
+   "croala",
+   "pruarm",
+   "cicint",
+   "tripra"
+  ],
+  "partial": [
+   "pruarm",
+   "prupad",
+   "meloff",
+   "trirep",
+   "camglo"
+  ],
+  "shade": []
+ },
+ "coverage_need2": {
+  "sun": {
+   "covered": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "missing": [
+    3
+   ],
+   "share": 0.875,
    "method": "exact",
    "per_month": {
-    "3": 2,
+    "3": 1,
     "4": 2,
     "5": 2,
     "6": 2,
@@ -3846,6 +4758,33 @@
   },
   "partial": {
    "covered": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "missing": [
+    3,
+    10
+   ],
+   "share": 0.75,
+   "method": "exact",
+   "per_month": {
+    "3": 0,
+    "4": 2,
+    "5": 2,
+    "6": 2,
+    "7": 2,
+    "8": 2,
+    "9": 3,
+    "10": 0
+   }
+  },
+  "shade": {
+   "covered": [],
+   "missing": [
     3,
     4,
     5,
@@ -3855,45 +4794,132 @@
     9,
     10
    ],
-   "missing": [],
-   "share": 1.0,
+   "share": 0.0,
    "method": "exact",
    "per_month": {
-    "3": 2,
-    "4": 2,
-    "5": 2,
-    "6": 2,
-    "7": 3,
-    "8": 3,
-    "9": 3,
-    "10": 2
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0
    }
-  },
-  "shade": {
+  }
+ },
+ "sets_default": {
+  "sun": [
+   "croala",
+   "pruarm",
+   "cicint",
+   "echvul",
+   "tripra"
+  ],
+  "partial": [
+   "pruarm",
+   "prupad",
+   "meloff",
+   "trirep",
+   "camglo"
+  ],
+  "shade": []
+ },
+ "coverage_default": {
+  "sun": {
    "covered": [
-    5
-   ],
-   "missing": [
-    3,
     4,
+    5,
     6,
     7,
     8,
     9,
     10
    ],
-   "share": 0.125,
-   "method": "exact",
+   "missing": [
+    3
+   ],
+   "share": 0.875,
+   "method": "exact+greedy",
+   "need": 2,
    "per_month": {
     "3": 1,
-    "4": 1,
+    "4": 2,
+    "5": 3,
+    "6": 3,
+    "7": 3,
+    "8": 3,
+    "9": 3,
+    "10": 3
+   },
+   "groups": 5,
+   "month_groups": 37,
+   "month_groups_max": 37,
+   "water_need": "средний",
+   "note": "Для солнца мало видов с подтверждённым цветением в Алматы: в месяцы мар цветёт меньше 2 видов набора."
+  },
+  "partial": {
+   "covered": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "missing": [
+    3,
+    10
+   ],
+   "share": 0.75,
+   "method": "exact",
+   "need": 2,
+   "per_month": {
+    "3": 0,
+    "4": 2,
     "5": 2,
-    "6": 1,
-    "7": 0,
-    "8": 1,
-    "9": 1,
+    "6": 2,
+    "7": 2,
+    "8": 2,
+    "9": 3,
     "10": 0
-   }
+   },
+   "groups": 5,
+   "month_groups": 30,
+   "month_groups_max": 30,
+   "water_need": "средний",
+   "note": "Для полутени мало видов с подтверждённым цветением в Алматы: в месяцы мар, окт цветёт меньше 2 видов набора."
+  },
+  "shade": {
+   "covered": [],
+   "missing": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "share": 0.0,
+   "method": "exact",
+   "need": 2,
+   "per_month": {
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0
+   },
+   "groups": 0,
+   "month_groups": 0,
+   "month_groups_max": 0,
+   "water_need": null,
+   "note": "Для тени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, май, июн, июл, авг, сен, окт цветёт меньше 2 видов набора."
   }
  },
  "site_sets": {
@@ -3902,14 +4928,12 @@
     "profile": "school",
     "ids": [
      "croala",
-     "tusfar",
-     "allsch",
      "cicint",
-     "lamalb"
+     "meloff",
+     "tripra",
+     "camglo"
     ],
     "covered": [
-     3,
-     4,
      5,
      6,
      7,
@@ -3917,62 +4941,110 @@
      9,
      10
     ],
-    "missing": [],
-    "method": "exact",
+    "missing": [
+     3,
+     4
+    ],
+    "method": "exact+greedy",
     "relaxed": false,
     "need": 2,
     "per_month": {
-     "3": 2,
-     "4": 2,
+     "3": 1,
+     "4": 1,
      "5": 3,
-     "6": 2,
-     "7": 2,
-     "8": 2,
-     "9": 2,
+     "6": 3,
+     "7": 4,
+     "8": 3,
+     "9": 4,
      "10": 2
+    },
+    "groups": 5,
+    "month_groups": 34,
+    "month_groups_max": 34,
+    "water_need": "средний",
+    "caution_ids": [],
+    "note": "Для солнца мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр цветёт меньше 2 видов набора.",
+    "minimum": {
+     "ids": [
+      "croala",
+      "cicint"
+     ],
+     "covered": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "missing": [],
+     "need": 1
     }
    },
    "partial": {
     "profile": "school",
     "ids": [
-     "tusfar",
-     "crotom",
-     "allsch",
      "lamalb",
-     "lytsal",
-     "orivul"
+     "meloff",
+     "trirep",
+     "camglo",
+     "gerpra"
     ],
     "covered": [
-     3,
-     4,
      5,
      6,
      7,
      8,
-     9,
+     9
+    ],
+    "missing": [
+     3,
+     4,
      10
     ],
-    "missing": [],
-    "method": "exact",
+    "method": "exact+greedy",
     "relaxed": false,
     "need": 2,
     "per_month": {
-     "3": 2,
-     "4": 2,
+     "3": 0,
+     "4": 0,
      "5": 3,
      "6": 2,
-     "7": 3,
+     "7": 2,
      "8": 3,
      "9": 3,
-     "10": 2
+     "10": 0
+    },
+    "groups": 5,
+    "month_groups": 25,
+    "month_groups_max": 25,
+    "water_need": "средний",
+    "caution_ids": [],
+    "note": "Для полутени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, окт цветёт меньше 2 видов набора.",
+    "minimum": {
+     "ids": [
+      "meloff"
+     ],
+     "covered": [
+      5,
+      6,
+      7,
+      8,
+      9
+     ],
+     "missing": [
+      3,
+      4,
+      10
+     ],
+     "need": 1
     }
    },
    "shade": {
     "profile": "school",
-    "ids": [
-     "ajurep",
-     "hospla"
-    ],
+    "ids": [],
     "covered": [],
     "missing": [
      3,
@@ -3990,12 +5062,33 @@
     "per_month": {
      "3": 0,
      "4": 0,
-     "5": 1,
-     "6": 1,
+     "5": 0,
+     "6": 0,
      "7": 0,
-     "8": 1,
-     "9": 1,
+     "8": 0,
+     "9": 0,
      "10": 0
+    },
+    "groups": 0,
+    "month_groups": 0,
+    "month_groups_max": 0,
+    "water_need": null,
+    "caution_ids": [],
+    "note": "Для тени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, май, июн, июл, авг, сен, окт цветёт меньше 2 видов набора.",
+    "minimum": {
+     "ids": [],
+     "covered": [],
+     "missing": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "need": 1
     }
    }
   },
@@ -4003,14 +5096,13 @@
    "sun": {
     "profile": "lawn",
     "ids": [
-     "tusfar",
-     "glehed",
+     "croala",
      "cicint",
-     "lamalb"
+     "echvul",
+     "tripra",
+     "censca"
     ],
     "covered": [
-     3,
-     4,
      5,
      6,
      7,
@@ -4018,31 +5110,112 @@
      9,
      10
     ],
-    "missing": [],
-    "method": "exact",
+    "missing": [
+     3,
+     4
+    ],
+    "method": "exact+greedy",
     "relaxed": false,
     "need": 2,
     "per_month": {
-     "3": 2,
-     "4": 2,
+     "3": 1,
+     "4": 1,
      "5": 3,
-     "6": 2,
-     "7": 2,
-     "8": 2,
-     "9": 2,
-     "10": 2
+     "6": 3,
+     "7": 3,
+     "8": 4,
+     "9": 3,
+     "10": 3
+    },
+    "groups": 5,
+    "month_groups": 34,
+    "month_groups_max": 34,
+    "water_need": "средний",
+    "caution_ids": [],
+    "note": "Для солнца мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр цветёт меньше 2 видов набора.",
+    "minimum": {
+     "ids": [
+      "croala",
+      "cicint"
+     ],
+     "covered": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "missing": [],
+     "need": 1
     }
    },
    "partial": {
     "profile": "lawn",
     "ids": [
-     "tusfar",
-     "glehed",
      "lamalb",
-     "achmil",
+     "meloff",
+     "trirep",
+     "camglo",
      "orivul"
     ],
     "covered": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "missing": [
+     3,
+     4,
+     10
+    ],
+    "method": "exact+greedy",
+    "relaxed": false,
+    "need": 2,
+    "per_month": {
+     "3": 0,
+     "4": 0,
+     "5": 3,
+     "6": 2,
+     "7": 2,
+     "8": 3,
+     "9": 4,
+     "10": 0
+    },
+    "groups": 5,
+    "month_groups": 25,
+    "month_groups_max": 25,
+    "water_need": "средний",
+    "caution_ids": [],
+    "note": "Для полутени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, окт цветёт меньше 2 видов набора.",
+    "minimum": {
+     "ids": [
+      "meloff"
+     ],
+     "covered": [
+      5,
+      6,
+      7,
+      8,
+      9
+     ],
+     "missing": [
+      3,
+      4,
+      10
+     ],
+     "need": 1
+    }
+   },
+   "shade": {
+    "profile": "lawn",
+    "ids": [],
+    "covered": [],
+    "missing": [
      3,
      4,
      5,
@@ -4052,52 +5225,39 @@
      9,
      10
     ],
-    "missing": [],
     "method": "exact",
     "relaxed": false,
     "need": 2,
     "per_month": {
-     "3": 2,
-     "4": 2,
-     "5": 2,
-     "6": 2,
-     "7": 3,
-     "8": 3,
-     "9": 3,
-     "10": 2
-    }
-   },
-   "shade": {
-    "profile": "lawn",
-    "ids": [
-     "glehed",
-     "ajurep",
-     "hospla"
-    ],
-    "covered": [
-     5
-    ],
-    "missing": [
-     3,
-     4,
-     6,
-     7,
-     8,
-     9,
-     10
-    ],
-    "method": "exact",
-    "relaxed": true,
-    "need": 2,
-    "per_month": {
-     "3": 1,
-     "4": 1,
-     "5": 2,
-     "6": 1,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
      "7": 0,
-     "8": 1,
-     "9": 1,
+     "8": 0,
+     "9": 0,
      "10": 0
+    },
+    "groups": 0,
+    "month_groups": 0,
+    "month_groups_max": 0,
+    "water_need": null,
+    "caution_ids": [],
+    "note": "Для тени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, май, июн, июл, авг, сен, окт цветёт меньше 2 видов набора.",
+    "minimum": {
+     "ids": [],
+     "covered": [],
+     "missing": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "need": 1
     }
    }
   },
@@ -4105,108 +5265,175 @@
    "sun": {
     "profile": "default",
     "ids": [
-     "tusfar",
-     "glehed",
+     "croala",
      "cicint",
-     "lamalb"
+     "echvul",
+     "tripra",
+     "camglo"
     ],
     "covered": [
-     3,
-     4,
      5,
      6,
      7,
      8,
      9,
      10
-    ],
-    "missing": [],
-    "method": "exact",
-    "relaxed": false,
-    "need": 2,
-    "per_month": {
-     "3": 2,
-     "4": 2,
-     "5": 3,
-     "6": 2,
-     "7": 2,
-     "8": 2,
-     "9": 2,
-     "10": 2
-    }
-   },
-   "partial": {
-    "profile": "default",
-    "ids": [
-     "tusfar",
-     "glehed",
-     "lamalb",
-     "lytsal",
-     "orivul"
-    ],
-    "covered": [
-     3,
-     4,
-     5,
-     6,
-     7,
-     8,
-     9,
-     10
-    ],
-    "missing": [],
-    "method": "exact",
-    "relaxed": false,
-    "need": 2,
-    "per_month": {
-     "3": 2,
-     "4": 2,
-     "5": 3,
-     "6": 2,
-     "7": 3,
-     "8": 3,
-     "9": 3,
-     "10": 2
-    }
-   },
-   "shade": {
-    "profile": "default",
-    "ids": [
-     "glehed",
-     "ajurep",
-     "hospla"
-    ],
-    "covered": [
-     5
     ],
     "missing": [
      3,
-     4,
-     6,
-     7,
-     8,
-     9,
-     10
+     4
     ],
-    "method": "exact",
+    "method": "exact+greedy",
     "relaxed": false,
     "need": 2,
     "per_month": {
      "3": 1,
      "4": 1,
-     "5": 2,
-     "6": 1,
-     "7": 0,
-     "8": 1,
-     "9": 1,
+     "5": 3,
+     "6": 3,
+     "7": 4,
+     "8": 3,
+     "9": 4,
+     "10": 3
+    },
+    "groups": 5,
+    "month_groups": 34,
+    "month_groups_max": 34,
+    "water_need": "средний",
+    "caution_ids": [],
+    "note": "Для солнца мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр цветёт меньше 2 видов набора.",
+    "minimum": {
+     "ids": [
+      "croala",
+      "cicint"
+     ],
+     "covered": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "missing": [],
+     "need": 1
+    }
+   },
+   "partial": {
+    "profile": "default",
+    "ids": [
+     "lamalb",
+     "meloff",
+     "trirep",
+     "camglo",
+     "gerpra"
+    ],
+    "covered": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "missing": [
+     3,
+     4,
+     10
+    ],
+    "method": "exact+greedy",
+    "relaxed": false,
+    "need": 2,
+    "per_month": {
+     "3": 0,
+     "4": 0,
+     "5": 3,
+     "6": 2,
+     "7": 2,
+     "8": 3,
+     "9": 3,
      "10": 0
+    },
+    "groups": 5,
+    "month_groups": 25,
+    "month_groups_max": 25,
+    "water_need": "средний",
+    "caution_ids": [],
+    "note": "Для полутени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, окт цветёт меньше 2 видов набора.",
+    "minimum": {
+     "ids": [
+      "meloff"
+     ],
+     "covered": [
+      5,
+      6,
+      7,
+      8,
+      9
+     ],
+     "missing": [
+      3,
+      4,
+      10
+     ],
+     "need": 1
+    }
+   },
+   "shade": {
+    "profile": "default",
+    "ids": [],
+    "covered": [],
+    "missing": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "method": "exact",
+    "relaxed": false,
+    "need": 2,
+    "per_month": {
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0
+    },
+    "groups": 0,
+    "month_groups": 0,
+    "month_groups_max": 0,
+    "water_need": null,
+    "caution_ids": [],
+    "note": "Для тени мало видов с подтверждённым цветением в Алматы: в месяцы мар, апр, май, июн, июл, авг, сен, окт цветёт меньше 2 видов набора.",
+    "minimum": {
+     "ids": [],
+     "covered": [],
+     "missing": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "need": 1
     }
    }
   }
  },
  "site_profiles": {
-  "school": "Школа или детский сад: цветник без растений с пометкой о токсичности (RHS, Плантариум)",
-  "lawn": "Газон: луговые многолетники и луковичные местной флоры, полив не выше среднего",
+  "school": "Школа или детский сад: цветник без ядовитых растений (RHS, Плантариум, алкалоиды мать-и-мачехи)",
+  "lawn": "Газон: луговые многолетники и луковичные местной флоры, полив не выше среднего, засухоустойчивые в приоритете",
   "default": "Общественная территория: цветник из травянистых и луковичных видов"
  },
  "avoid": [
@@ -4214,7 +5441,10 @@
    "latin": "Acer negundo",
    "ru": "Клён американский (клён ясенелистный)",
    "kk": "Американдық үйеңкі",
-   "why_tempting": "быстро растёт, часто сажают в городе",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 1 — вид-трансформер: образует сплошные заросли и вытесняет местную флору; образует чистые куртины, почти полностью угнетая местную флору; в горах селится в местах обитания яблони Сиверса; аллерген",
+   "why_tempting": "широко сажают в озеленении городов",
+   "status": 1,
+   "pages": "6, 11, 145",
    "sources": [
     "S07"
    ]
@@ -4223,7 +5453,10 @@
    "latin": "Robinia pseudoacacia",
    "ru": "Робиния лжеакация",
    "kk": "Ақ робиния",
-   "why_tempting": "медонос",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 2 — активно расселяется и дичает в нарушенных и природных сообществах",
+   "why_tempting": "медонос, декоративна и быстро растёт",
+   "status": 2,
+   "pages": "6, 68, 145",
    "sources": [
     "S07"
    ]
@@ -4232,7 +5465,10 @@
    "latin": "Tilia cordata",
    "ru": "Липа сердцевидная (липа мелколистная)",
    "kk": "Өзекті жөкеағашы",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 4 — потенциально инвазивный: возобновляется в местах заноса, в соседних регионах уже инвазивен; в области пока отмечена в трёх точках",
    "why_tempting": "медонос",
+   "status": 4,
+   "pages": "6, 79, 145",
    "sources": [
     "S07"
    ]
@@ -4241,7 +5477,10 @@
    "latin": "Amorpha fruticosa",
    "ru": "Аморфа кустарниковая",
    "kk": "Бұталы аморфа",
-   "why_tempting": "медонос, живая изгородь",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 1 — вид-трансформер: образует сплошные заросли и вытесняет местную флору; связывает азот и меняет почву; в Америке и Европе — опасный инвазивный вид",
+   "why_tempting": "медонос",
+   "status": 1,
+   "pages": "6, 18, 145",
    "sources": [
     "S07"
    ]
@@ -4250,7 +5489,10 @@
    "latin": "Caragana arborescens",
    "ru": "Карагана древовидная (жёлтая акация)",
    "kk": "Ағаштүсті қараған",
-   "why_tempting": "живая изгородь, цветёт весной",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 3 — расселяется и дичает на нарушенных землях, может проникнуть в природные сообщества; может образовывать густые заросли, которые мешают возобновлению местных деревьев и трав",
+   "why_tempting": "ценный медонос, живая изгородь",
+   "status": 3,
+   "pages": "6, 22, 145",
    "sources": [
     "S07"
    ]
@@ -4259,7 +5501,10 @@
    "latin": "Asclepias syriaca",
    "ru": "Ваточник сирийский",
    "kk": "Сириялық ваточник",
-   "why_tempting": "привлекает бабочек",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 4 — потенциально инвазивный: возобновляется в местах заноса, в соседних регионах уже инвазивен; разрастается корнями, семена с летучками ветер уносит далеко; в Европе запрещён к ввозу",
+   "why_tempting": "медонос",
+   "status": 4,
+   "pages": "6, 97, 146",
    "sources": [
     "S07"
    ]
@@ -4268,7 +5513,10 @@
    "latin": "Impatiens glandulifera",
    "ru": "Недотрога железконосная",
    "kk": "",
-   "why_tempting": "привлекает шмелей",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 4 — потенциально инвазивный: возобновляется в местах заноса, в соседних регионах уже инвазивен; на берегах рек ускоряет размыв: к зиме растение отмирает и оставляет берег голым",
+   "why_tempting": "декоративное, завезено как садовое растение",
+   "status": 4,
+   "pages": "6, 115, 116, 146",
    "sources": [
     "S07"
    ]
@@ -4277,7 +5525,10 @@
    "latin": "Oenothera biennis",
    "ru": "Энотера двулетняя",
    "kk": "Екіжылдық есекшөп",
-   "why_tempting": "декоративное",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 3 — расселяется и дичает на нарушенных землях, может проникнуть в природные сообщества; одно растение даёт 8–28 тыс. семян; в России — один из самых агрессивных инвазионных видов",
+   "why_tempting": "декоративное, разводили в садах",
+   "status": 3,
+   "pages": "6, 124, 125, 146",
    "sources": [
     "S07"
    ]
@@ -4286,7 +5537,10 @@
    "latin": "Leucanthemum vulgare",
    "ru": "Нивяник обыкновенный",
    "kk": "Кәдімгі нивяник",
-   "why_tempting": "луговая «ромашка» в семенных смесях",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 3 — расселяется и дичает на нарушенных землях, может проникнуть в природные сообщества; засоряет луга и посевы; размножается семенами и кусками корней, отрастает после скашивания",
+   "why_tempting": "декоративное, часто сажают в садах и парках",
+   "status": 3,
+   "pages": "6, 122, 123, 146",
    "sources": [
     "S07"
    ]
@@ -4295,7 +5549,10 @@
    "latin": "Saponaria officinalis",
    "ru": "Мыльнянка лекарственная",
    "kk": "Дәрілік сабыншөп",
-   "why_tempting": "декоративное",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 3 — расселяется и дичает на нарушенных землях, может проникнуть в природные сообщества; внедряется в сообщества на пустырях и полях; ядовита, скот её не ест",
+   "why_tempting": "декоративное и медоносное",
+   "status": 3,
+   "pages": "6, 132, 146",
    "sources": [
     "S07"
    ]
@@ -4304,7 +5561,10 @@
    "latin": "Trifolium incarnatum",
    "ru": "Клевер мясо-красный",
    "kk": "Қызыл беде",
-   "why_tempting": "сидерат и медонос",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 4 — потенциально инвазивный: возобновляется в местах заноса, в соседних регионах уже инвазивен",
+   "why_tempting": "пастбищное растение и сидерат",
+   "status": 4,
+   "pages": "6, 138, 146",
    "sources": [
     "S07"
    ]
@@ -4313,7 +5573,10 @@
    "latin": "Rosa canina",
    "ru": "Шиповник собачий",
    "kk": "Итмұрын раушаны",
-   "why_tempting": "живая изгородь",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 4 — потенциально инвазивный: возобновляется в местах заноса, в соседних регионах уже инвазивен",
+   "why_tempting": "декоративное, медонос",
+   "status": 4,
+   "pages": "6, 70, 145",
    "sources": [
     "S07"
    ]
@@ -4322,7 +5585,10 @@
    "latin": "Syringa vulgaris",
    "ru": "Сирень обыкновенная",
    "kk": "Кәдімгі сирень",
-   "why_tempting": "декоративное",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 3 — расселяется и дичает на нарушенных землях, может проникнуть в природные сообщества; активно разрастается порослью, занятую площадь приходится постоянно ограничивать",
+   "why_tempting": "декоративный кустарник для живых изгородей",
+   "status": 3,
+   "pages": "6, 76, 145",
    "sources": [
     "S07"
    ]
@@ -4331,7 +5597,10 @@
    "latin": "Ribes aureum",
    "ru": "Смородина золотистая",
    "kk": "Сарғылт қарақат",
-   "why_tempting": "живая изгородь, цветёт весной",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 4 — потенциально инвазивный: возобновляется в местах заноса, в соседних регионах уже инвазивен; ягоды разносят животные, может бесконтрольно распространяться",
+   "why_tempting": "декоративное, съедобные ягоды",
+   "status": 4,
+   "pages": "6, 60, 145",
    "sources": [
     "S07"
    ]
@@ -4340,7 +5609,10 @@
    "latin": "Prunus cerasifera",
    "ru": "Слива вишненосная (алыча)",
    "kk": "Қараөрік",
-   "why_tempting": "цветёт рано",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 3 — расселяется и дичает на нарушенных землях, может проникнуть в природные сообщества; косточки разносят птицы и звери",
+   "why_tempting": "медонос и плодовое дерево",
+   "status": 3,
+   "pages": "6, 47, 145",
    "sources": [
     "S07"
    ]
@@ -4349,7 +5621,10 @@
    "latin": "Sambucus nigra",
    "ru": "Бузина чёрная",
    "kk": "Қара бузина",
-   "why_tempting": "декоративное",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 3 — расселяется и дичает на нарушенных землях, может проникнуть в природные сообщества; ягоды разносят птицы — вероятно бесконтрольное распространение; листья ядовиты",
+   "why_tempting": "лекарственное: используют цветки и плоды",
+   "status": 3,
+   "pages": "6, 72, 145",
    "sources": [
     "S07"
    ]
@@ -4358,7 +5633,10 @@
    "latin": "Campanula latifolia",
    "ru": "Колокольчик широколистный",
    "kk": "",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 4 — потенциально инвазивный: возобновляется в местах заноса, в соседних регионах уже инвазивен; плотные корни не дают расти другим травам",
    "why_tempting": "декоративное",
+   "status": 4,
+   "pages": "6, 101, 146",
    "sources": [
     "S07"
    ]
@@ -4367,7 +5645,10 @@
    "latin": "Symphytum caucasicum",
    "ru": "Окопник кавказский",
    "kk": "Кавказ майтамыры",
-   "why_tempting": "привлекает шмелей",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 4 — потенциально инвазивный: возобновляется в местах заноса, в соседних регионах уже инвазивен; инвазивен в Средней России (внесён в её Чёрную книгу флоры)",
+   "why_tempting": "декоративное и медоносное",
+   "status": 4,
+   "pages": "6, 136, 146",
    "sources": [
     "S07"
    ]
@@ -4376,7 +5657,10 @@
    "latin": "Ambrosia artemisiifolia",
    "ru": "Амброзия полыннолистная",
    "kk": "Жусанжапырақ ойраншөп",
-   "why_tempting": "сорняк-аллерген",
+   "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 2 — активно расселяется и дичает в нарушенных и природных сообществах; карантинный сорняк: иссушает почву, вытесняет местные виды, пыльца вызывает аллергию",
+   "why_tempting": "",
+   "status": 2,
+   "pages": "6, 93, 146",
    "sources": [
     "S07"
    ]
@@ -4455,6 +5739,27 @@
    "accessed": "2026-11-30",
    "publisher": "NUR.KZ со ссылкой на акимат Алматы",
    "what": "в озеленении Алматы используют эхинацею, лаванду, шалфей, розы, лилейник; тюльпаны цветут до середины мая"
+  },
+  "S11": {
+   "title": "Culvenor C.C.J., Edgar J.A., Smith L.W., Hirono I. The occurrence of senkirkine in Tussilago farfara. Australian Journal of Chemistry, 1976, 29(1): 229–230. doi:10.1071/CH9760229",
+   "url": "https://doi.org/10.1071/CH9760229",
+   "accessed": "2026-11-30",
+   "publisher": "CSIRO Publishing",
+   "what": "мать-и-мачеха содержит гепатотоксичный (ядовитый для печени) пирролизидиновый алкалоид сенкиркин — аннотация статьи (проверено по метаданным Crossref)"
+  },
+  "S12": {
+   "title": "Toxic Plants (by common name) — Safe and Poisonous Garden Plants (печатная копия страницы от 11.07.2020)",
+   "url": "https://ccfruitandnuts.ucanr.edu/sites/default/files/2022-02/363609.pdf",
+   "accessed": "2026-11-30",
+   "publisher": "University of California Agriculture and Natural Resources (UC ANR); исходная страница https://ucanr.edu/sites/poisonous_safe_plants/Toxic_Plants_by_common_Name_659/",
+   "what": "классы токсичности для людей: 1 — сильная, 2 — слабая (рвота, понос при поедании), 4 — дерматит. Achillea millefolium 2,4; Allium spp. 2; Anemone spp. 2,4; Aster spp. 4; Glechoma hederacea 2; Echium vulgare 1,4; семена Prunus spp. и Malus spp. 1"
+  },
+  "S13": {
+   "title": "iNaturalist API: наблюдения research grade с аннотацией «Plant Phenology = Flowering», гистограмма по месяцам (снимок data/snapshot/inat_flowering.json)",
+   "url": "https://api.inaturalist.org/v1/observations/histogram?taxon_id={id}&swlat=43.0&swlng=76.5&nelat=43.5&nelng=77.5&term_id=12&term_value_id=13&quality_grade=research&interval=month_of_year",
+   "accessed": "2026-11-30",
+   "publisher": "iNaturalist (California Academy of Sciences, National Geographic Society); наблюдения — их авторов, в основном CC BY-NC 4.0",
+   "what": "месяц цветения подтверждён для Алматы, если в рамке 43.0–43.5° с. ш., 76.5–77.5° в. д. за все годы есть ≥ 2 наблюдений цветения; id наблюдений — в снимке, ссылка https://www.inaturalist.org/observations/<id>; собирает scripts/plants_inat.py"
   },
   "PLT-croala": {
    "title": "Плантариум: Crocus alatavicus",
