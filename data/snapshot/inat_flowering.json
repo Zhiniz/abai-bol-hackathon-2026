@@ -1,0 +1,6584 @@
+{
+ "about": "Счётчики наблюдений iNaturalist (research grade) по месяцам: с аннотацией «Plant Phenology = Flowering» (flowering) и все (all_research). Собрано scripts/plants_inat.py.",
+ "api": "https://api.inaturalist.org/v1",
+ "query": {
+  "quality_grade": "research",
+  "interval": "month_of_year",
+  "date_field": "observed",
+  "phenology": {
+   "term_id": 12,
+   "term_value_id": 13
+  }
+ },
+ "regions": {
+  "city": {
+   "title": "г. Алматы (iNaturalist place 35074, граница города)",
+   "place_id": 35074
+  },
+  "almaty": {
+   "title": "Алматы и предгорья: 43.0–43.5° с. ш., 76.5–77.5° в. д.",
+   "swlat": 43.0,
+   "swlng": 76.5,
+   "nelat": 43.5,
+   "nelng": 77.5
+  },
+  "ile_alatau": {
+   "title": "Заилийский Алатау и предгорья шире: 42.8–43.8° с. ш., 75.5–78.5° в. д.",
+   "swlat": 42.8,
+   "swlng": 75.5,
+   "nelat": 43.8,
+   "nelng": 78.5
+  }
+ },
+ "main_region": "almaty",
+ "fetched": [
+  "2026-11-30"
+ ],
+ "license": "Наблюдения iNaturalist принадлежат их авторам и выложены под их лицензиями (в основном CC BY-NC 4.0; см. license_counts). Мы храним только счётчики, id наблюдений, даты и округлённые координаты; авторство — по ссылке https://www.inaturalist.org/observations/<id>. Данные research grade также публикуются в GBIF: iNaturalist Research-grade Observations, doi:10.15468/ab3s5x.",
+ "license_counts": {
+  "cc-by-nc": 126,
+  "cc-by": 26,
+  "all rights reserved": 16,
+  "cc0": 2,
+  "cc-by-nc-nd": 1
+ },
+ "species": {
+  "Crocus alatavicus": {
+   "id": "croala",
+   "taxon": {
+    "id": 482768,
+    "name": "Crocus alatavicus",
+    "matched_term": "Crocus alatavicus",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 8,
+     "3": 18,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 8,
+     "3": 31,
+     "4": 2,
+     "5": 1,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 8,
+     "3": 35,
+     "4": 2,
+     "5": 3,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 1,
+     "2": 38,
+     "3": 49,
+     "4": 1,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 1,
+     "2": 40,
+     "3": 94,
+     "4": 14,
+     "5": 11,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 1,
+     "2": 40,
+     "3": 121,
+     "4": 21,
+     "5": 13,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 37220265,
+     "date": "2019-03-04",
+     "month": 3,
+     "lat": 43.222,
+     "lon": 76.551,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 37220266,
+     "date": "2019-03-17",
+     "month": 3,
+     "lat": 43.222,
+     "lon": 76.551,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 37220267,
+     "date": "2019-03-17",
+     "month": 3,
+     "lat": 43.222,
+     "lon": 76.551,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 37647617,
+     "date": "2012-03-28",
+     "month": 3,
+     "lat": 43.155,
+     "lon": 76.515,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 108850259,
+     "date": "2022-03-13",
+     "month": 3,
+     "lat": 43.234,
+     "lon": 76.919,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 109622391,
+     "date": "2022-03-26",
+     "month": 3,
+     "lat": 43.23,
+     "lon": 76.913,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 109622667,
+     "date": "2022-03-26",
+     "month": 3,
+     "lat": 43.23,
+     "lon": 76.913,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 111648589,
+     "date": "2022-04-16",
+     "month": 4,
+     "lat": 43.133,
+     "lon": 77.06,
+     "license": "cc0",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 151201574,
+     "date": "2023-03-11",
+     "month": 3,
+     "lat": 43.325,
+     "lon": 76.857,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 161810307,
+     "date": "2023-03-05",
+     "month": 3,
+     "lat": 43.173,
+     "lon": 76.713,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 162436865,
+     "date": "2023-03-05",
+     "month": 3,
+     "lat": 43.2,
+     "lon": 76.683,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 198980638,
+     "date": "2024-02-11",
+     "month": 2,
+     "lat": 43.269,
+     "lon": 76.991,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 200980981,
+     "date": "2023-03-01",
+     "month": 3,
+     "lat": 43.255,
+     "lon": 76.995,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 201925230,
+     "date": "2024-03-10",
+     "month": 3,
+     "lat": 43.26,
+     "lon": 76.996,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 203379513,
+     "date": "2024-03-20",
+     "month": 3,
+     "lat": 43.32,
+     "lon": 76.829,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 209265345,
+     "date": "2024-03-12",
+     "month": 3,
+     "lat": 43.337,
+     "lon": 76.919,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 213336454,
+     "date": "2016-02-28",
+     "month": 2,
+     "lat": 43.334,
+     "lon": 76.919,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 232093792,
+     "date": "2024-04-21",
+     "month": 4,
+     "lat": 43.143,
+     "lon": 76.993,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 252384321,
+     "date": "2023-03-19",
+     "month": 3,
+     "lat": 43.334,
+     "lon": 76.868,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 261080169,
+     "date": "2024-03-05",
+     "month": 3,
+     "lat": 43.255,
+     "lon": 76.996,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 262672223,
+     "date": "2024-05-13",
+     "month": 5,
+     "lat": 43.057,
+     "lon": 76.966,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 262787965,
+     "date": "2025-02-22",
+     "month": 2,
+     "lat": 43.256,
+     "lon": 76.995,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 262787966,
+     "date": "2025-02-22",
+     "month": 2,
+     "lat": 43.255,
+     "lon": 76.995,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 262787967,
+     "date": "2025-02-22",
+     "month": 2,
+     "lat": 43.256,
+     "lon": 76.995,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 262787969,
+     "date": "2025-02-22",
+     "month": 2,
+     "lat": 43.255,
+     "lon": 76.995,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 263040016,
+     "date": "2025-02-25",
+     "month": 2,
+     "lat": 43.26,
+     "lon": 76.997,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 263040027,
+     "date": "2025-02-25",
+     "month": 2,
+     "lat": 43.26,
+     "lon": 76.997,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 265257956,
+     "date": "2025-03-14",
+     "month": 3,
+     "lat": 43.241,
+     "lon": 77.008,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 265258604,
+     "date": "2025-03-14",
+     "month": 3,
+     "lat": 43.164,
+     "lon": 76.672,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 265265771,
+     "date": "2025-03-14",
+     "month": 3,
+     "lat": 43.26,
+     "lon": 76.999,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 265412850,
+     "date": "2025-03-15",
+     "month": 3,
+     "lat": 43.334,
+     "lon": 76.868,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 265523994,
+     "date": "2025-03-15",
+     "month": 3,
+     "lat": 43.329,
+     "lon": 76.868,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 265829493,
+     "date": "2025-03-18",
+     "month": 3,
+     "lat": 43.151,
+     "lon": 76.523,
+     "license": null,
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 265917583,
+     "date": "2025-03-18",
+     "month": 3,
+     "lat": 43.261,
+     "lon": 76.994,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 265969037,
+     "date": "2025-03-19",
+     "month": 3,
+     "lat": 43.324,
+     "lon": 76.867,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 266198721,
+     "date": "2025-03-21",
+     "month": 3,
+     "lat": 43.324,
+     "lon": 76.867,
+     "license": null,
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 266503934,
+     "date": "2025-03-16",
+     "month": 3,
+     "lat": 43.255,
+     "lon": 76.996,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 266508258,
+     "date": "2025-03-23",
+     "month": 3,
+     "lat": 43.358,
+     "lon": 76.884,
+     "license": null,
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 267031105,
+     "date": "2025-03-19",
+     "month": 3,
+     "lat": 43.293,
+     "lon": 77.252,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 267031238,
+     "date": "2025-03-19",
+     "month": 3,
+     "lat": 43.299,
+     "lon": 77.255,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 267031451,
+     "date": "2025-03-19",
+     "month": 3,
+     "lat": 43.297,
+     "lon": 77.255,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    },
+    {
+     "id": 334262006,
+     "date": "2023-03-28",
+     "month": 3,
+     "lat": 43.223,
+     "lon": 76.968,
+     "license": "cc-by-nc-nd",
+     "obscured": false,
+     "taxon": "Crocus alatavicus"
+    }
+   ]
+  },
+  "Crocus tommasinianus": {
+   "id": "crotom",
+   "taxon": {
+    "id": 55875,
+    "name": "Crocus tommasinianus",
+    "matched_term": "Crocus tommasinianus",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Tussilago farfara": {
+   "id": "tusfar",
+   "taxon": {
+    "id": 56222,
+    "name": "Tussilago farfara",
+    "matched_term": "Tussilago farfara",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 7,
+     "5": 0,
+     "6": 2,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 12,
+     "4": 83,
+     "5": 32,
+     "6": 16,
+     "7": 9,
+     "8": 18,
+     "9": 11,
+     "10": 6,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 12,
+     "4": 84,
+     "5": 33,
+     "6": 18,
+     "7": 11,
+     "8": 19,
+     "9": 13,
+     "10": 7,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 268354508,
+     "date": "2025-04-03",
+     "month": 4,
+     "lat": 43.083,
+     "lon": 76.978,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Tussilago farfara"
+    }
+   ]
+  },
+  "Salix caprea": {
+   "id": "salcap",
+   "taxon": {
+    "id": 55846,
+    "name": "Salix caprea",
+    "matched_term": "Salix caprea",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Prunus armeniaca": {
+   "id": "pruarm",
+   "taxon": {
+    "id": 135331,
+    "name": "Prunus armeniaca",
+    "matched_term": "Prunus armeniaca",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 3,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 5,
+     "5": 1,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 7,
+     "5": 1,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 5,
+     "4": 43,
+     "5": 3,
+     "6": 8,
+     "7": 1,
+     "8": 0,
+     "9": 2,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 1,
+     "3": 6,
+     "4": 95,
+     "5": 8,
+     "6": 25,
+     "7": 17,
+     "8": 42,
+     "9": 15,
+     "10": 9,
+     "11": 2,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 1,
+     "3": 6,
+     "4": 99,
+     "5": 8,
+     "6": 26,
+     "7": 17,
+     "8": 42,
+     "9": 15,
+     "10": 9,
+     "11": 2,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 21979172,
+     "date": "2019-04-04",
+     "month": 4,
+     "lat": 43.243,
+     "lon": 76.826,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Prunus armeniaca"
+    },
+    {
+     "id": 24841361,
+     "date": "2019-05-09",
+     "month": 5,
+     "lat": 43.088,
+     "lon": 76.909,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Prunus armeniaca"
+    },
+    {
+     "id": 268179261,
+     "date": "2025-04-02",
+     "month": 4,
+     "lat": 43.203,
+     "lon": 76.881,
+     "license": null,
+     "obscured": false,
+     "taxon": "Prunus armeniaca"
+    },
+    {
+     "id": 268959419,
+     "date": "2025-04-06",
+     "month": 4,
+     "lat": 43.237,
+     "lon": 76.962,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Prunus armeniaca"
+    },
+    {
+     "id": 273538015,
+     "date": "2025-04-25",
+     "month": 4,
+     "lat": 43.129,
+     "lon": 76.912,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Prunus armeniaca"
+    },
+    {
+     "id": 360916337,
+     "date": "2026-04-03",
+     "month": 4,
+     "lat": 43.23,
+     "lon": 76.862,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Prunus armeniaca"
+    }
+   ]
+  },
+  "Muscari armeniacum": {
+   "id": "musarm",
+   "taxon": {
+    "id": 57847,
+    "name": "Muscari armeniacum",
+    "matched_term": "Muscari armeniacum",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 4,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 4,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 4,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 21549371,
+     "date": "2019-03-24",
+     "month": 3,
+     "lat": 43.308,
+     "lon": 76.921,
+     "license": "cc-by-nc",
+     "obscured": true,
+     "taxon": "Muscari armeniacum"
+    }
+   ]
+  },
+  "Glechoma hederacea": {
+   "id": "glehed",
+   "taxon": {
+    "id": 55830,
+    "name": "Glechoma hederacea",
+    "matched_term": "Glechoma hederacea",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Lamium album": {
+   "id": "lamalb",
+   "taxon": {
+    "id": 55876,
+    "name": "Lamium album",
+    "matched_term": "Lamium album",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 2,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 2,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 2,
+     "5": 2,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 33,
+     "5": 33,
+     "6": 13,
+     "7": 7,
+     "8": 2,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 1
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 33,
+     "5": 34,
+     "6": 16,
+     "7": 7,
+     "8": 2,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 1
+    }
+   },
+   "observations": [
+    {
+     "id": 24843169,
+     "date": "2019-05-09",
+     "month": 5,
+     "lat": 43.127,
+     "lon": 76.904,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Lamium album"
+    },
+    {
+     "id": 222193457,
+     "date": "2024-05-18",
+     "month": 5,
+     "lat": 43.251,
+     "lon": 77.215,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Lamium album"
+    }
+   ]
+  },
+  "Prunus padus": {
+   "id": "prupad",
+   "taxon": {
+    "id": 143793,
+    "name": "Prunus padus",
+    "matched_term": "Prunus padus",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 3,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 3,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 12,
+     "5": 0,
+     "6": 2,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 2,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 22,
+     "5": 1,
+     "6": 3,
+     "7": 0,
+     "8": 0,
+     "9": 2,
+     "10": 2,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 22,
+     "5": 1,
+     "6": 3,
+     "7": 0,
+     "8": 0,
+     "9": 2,
+     "10": 2,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 210146923,
+     "date": "2024-04-27",
+     "month": 4,
+     "lat": 43.223,
+     "lon": 76.917,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Prunus padus"
+    },
+    {
+     "id": 272890363,
+     "date": "2025-04-25",
+     "month": 4,
+     "lat": 43.166,
+     "lon": 76.797,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Prunus padus"
+    },
+    {
+     "id": 276924059,
+     "date": "2025-04-25",
+     "month": 4,
+     "lat": 43.33,
+     "lon": 77.383,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Prunus padus"
+    }
+   ]
+  },
+  "Malus sieversii": {
+   "id": "malsie",
+   "taxon": {
+    "id": 425883,
+    "name": "Malus sieversii",
+    "matched_term": "Malus sieversii",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 4,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 4,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 9,
+     "5": 0,
+     "6": 6,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 1,
+     "2": 1,
+     "3": 11,
+     "4": 113,
+     "5": 31,
+     "6": 19,
+     "7": 0,
+     "8": 44,
+     "9": 12,
+     "10": 6,
+     "11": 2,
+     "12": 1
+    },
+    "ile_alatau": {
+     "1": 1,
+     "2": 1,
+     "3": 11,
+     "4": 114,
+     "5": 31,
+     "6": 19,
+     "7": 0,
+     "8": 44,
+     "9": 12,
+     "10": 19,
+     "11": 2,
+     "12": 1
+    }
+   },
+   "observations": [
+    {
+     "id": 222196578,
+     "date": "2024-05-18",
+     "month": 5,
+     "lat": 43.209,
+     "lon": 77.183,
+     "license": "cc-by-nc",
+     "obscured": true,
+     "taxon": "Malus sieversii"
+    },
+    {
+     "id": 254298451,
+     "date": "2017-05-20",
+     "month": 5,
+     "lat": 43.13,
+     "lon": 77.012,
+     "license": "cc-by",
+     "obscured": true,
+     "taxon": "Malus sieversii"
+    },
+    {
+     "id": 261088029,
+     "date": "2021-04-28",
+     "month": 4,
+     "lat": 43.222,
+     "lon": 77.109,
+     "license": "cc-by",
+     "obscured": true,
+     "taxon": "Malus sieversii"
+    },
+    {
+     "id": 278415835,
+     "date": "2025-05-04",
+     "month": 5,
+     "lat": 43.022,
+     "lon": 77.115,
+     "license": "cc-by-nc",
+     "obscured": true,
+     "taxon": "Malus sieversii"
+    },
+    {
+     "id": 409868323,
+     "date": "2025-05-01",
+     "month": 5,
+     "lat": 43.089,
+     "lon": 77.141,
+     "license": "cc-by-nc",
+     "obscured": true,
+     "taxon": "Malus sieversii"
+    }
+   ]
+  },
+  "Allium schoenoprasum": {
+   "id": "allsch",
+   "taxon": {
+    "id": 59254,
+    "name": "Allium schoenoprasum",
+    "matched_term": "Allium schoenoprasum",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Lonicera tatarica": {
+   "id": "lontat",
+   "taxon": {
+    "id": 77836,
+    "name": "Lonicera tatarica",
+    "matched_term": "Lonicera tatarica",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 11,
+     "5": 16,
+     "6": 4,
+     "7": 5,
+     "8": 2,
+     "9": 2,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 42,
+     "5": 24,
+     "6": 8,
+     "7": 9,
+     "8": 8,
+     "9": 5,
+     "10": 4,
+     "11": 3,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 44,
+     "5": 25,
+     "6": 8,
+     "7": 9,
+     "8": 9,
+     "9": 5,
+     "10": 4,
+     "11": 3,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Salvia nemorosa": {
+   "id": "salnem",
+   "taxon": {
+    "id": 168387,
+    "name": "Salvia nemorosa",
+    "matched_term": "Salvia nemorosa",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Trifolium repens": {
+   "id": "trirep",
+   "taxon": {
+    "id": 55745,
+    "name": "Trifolium repens",
+    "matched_term": "Trifolium repens",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 4,
+     "6": 2,
+     "7": 0,
+     "8": 1,
+     "9": 2,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 5,
+     "6": 2,
+     "7": 0,
+     "8": 2,
+     "9": 2,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 6,
+     "6": 2,
+     "7": 0,
+     "8": 2,
+     "9": 2,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 5,
+     "4": 41,
+     "5": 45,
+     "6": 30,
+     "7": 10,
+     "8": 10,
+     "9": 12,
+     "10": 3,
+     "11": 1,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 5,
+     "4": 52,
+     "5": 56,
+     "6": 41,
+     "7": 14,
+     "8": 18,
+     "9": 17,
+     "10": 4,
+     "11": 2,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 5,
+     "4": 52,
+     "5": 57,
+     "6": 42,
+     "7": 16,
+     "8": 21,
+     "9": 17,
+     "10": 4,
+     "11": 2,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 23915615,
+     "date": "2019-04-29",
+     "month": 4,
+     "lat": 43.255,
+     "lon": 76.837,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    },
+    {
+     "id": 27140565,
+     "date": "2019-06-16",
+     "month": 6,
+     "lat": 43.221,
+     "lon": 76.917,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    },
+    {
+     "id": 115536822,
+     "date": "2022-05-02",
+     "month": 5,
+     "lat": 43.229,
+     "lon": 76.915,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    },
+    {
+     "id": 215643072,
+     "date": "2024-05-13",
+     "month": 5,
+     "lat": 43.273,
+     "lon": 76.939,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    },
+    {
+     "id": 224341335,
+     "date": "2024-06-20",
+     "month": 6,
+     "lat": 43.228,
+     "lon": 76.857,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    },
+    {
+     "id": 236067120,
+     "date": "2024-08-16",
+     "month": 8,
+     "lat": 43.217,
+     "lon": 76.928,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    },
+    {
+     "id": 280735520,
+     "date": "2025-05-12",
+     "month": 5,
+     "lat": 43.236,
+     "lon": 76.949,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    },
+    {
+     "id": 282348482,
+     "date": "2025-05-19",
+     "month": 5,
+     "lat": 43.217,
+     "lon": 76.928,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    },
+    {
+     "id": 283604235,
+     "date": "2025-05-24",
+     "month": 5,
+     "lat": 43.208,
+     "lon": 76.999,
+     "license": "cc0",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    },
+    {
+     "id": 311488112,
+     "date": "2025-08-14",
+     "month": 8,
+     "lat": 43.119,
+     "lon": 77.099,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    },
+    {
+     "id": 315005055,
+     "date": "2025-09-18",
+     "month": 9,
+     "lat": 43.238,
+     "lon": 76.898,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    },
+    {
+     "id": 315953434,
+     "date": "2025-09-19",
+     "month": 9,
+     "lat": 43.198,
+     "lon": 76.912,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium repens"
+    }
+   ]
+  },
+  "Trifolium pratense": {
+   "id": "tripra",
+   "taxon": {
+    "id": 51875,
+    "name": "Trifolium pratense",
+    "matched_term": "Trifolium pratense",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 4,
+     "6": 3,
+     "7": 0,
+     "8": 3,
+     "9": 5,
+     "10": 1,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 6,
+     "6": 3,
+     "7": 0,
+     "8": 4,
+     "9": 6,
+     "10": 3,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 6,
+     "6": 3,
+     "7": 1,
+     "8": 4,
+     "9": 6,
+     "10": 3,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 8,
+     "4": 39,
+     "5": 59,
+     "6": 34,
+     "7": 28,
+     "8": 16,
+     "9": 23,
+     "10": 10,
+     "11": 2,
+     "12": 0
+    },
+    "almaty": {
+     "1": 1,
+     "2": 1,
+     "3": 12,
+     "4": 55,
+     "5": 68,
+     "6": 53,
+     "7": 42,
+     "8": 34,
+     "9": 40,
+     "10": 22,
+     "11": 5,
+     "12": 1
+    },
+    "ile_alatau": {
+     "1": 1,
+     "2": 1,
+     "3": 12,
+     "4": 56,
+     "5": 68,
+     "6": 54,
+     "7": 45,
+     "8": 36,
+     "9": 41,
+     "10": 23,
+     "11": 5,
+     "12": 1
+    }
+   },
+   "observations": [
+    {
+     "id": 26860302,
+     "date": "2019-06-12",
+     "month": 6,
+     "lat": 43.226,
+     "lon": 76.903,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 32043739,
+     "date": "2019-09-03",
+     "month": 9,
+     "lat": 43.25,
+     "lon": 76.949,
+     "license": null,
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 48629872,
+     "date": "2020-06-06",
+     "month": 6,
+     "lat": 43.186,
+     "lon": 76.879,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 138484682,
+     "date": "2022-10-12",
+     "month": 10,
+     "lat": 43.132,
+     "lon": 76.899,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 222207367,
+     "date": "2024-05-19",
+     "month": 5,
+     "lat": 43.281,
+     "lon": 77.22,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 222431586,
+     "date": "2024-05-29",
+     "month": 5,
+     "lat": 43.307,
+     "lon": 76.95,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 225316989,
+     "date": "2024-06-24",
+     "month": 6,
+     "lat": 43.228,
+     "lon": 76.863,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 236044038,
+     "date": "2024-08-16",
+     "month": 8,
+     "lat": 43.224,
+     "lon": 76.921,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 246357865,
+     "date": "2024-10-07",
+     "month": 10,
+     "lat": 43.226,
+     "lon": 76.914,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 280735020,
+     "date": "2025-05-12",
+     "month": 5,
+     "lat": 43.236,
+     "lon": 76.949,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 281680350,
+     "date": "2025-05-17",
+     "month": 5,
+     "lat": 43.166,
+     "lon": 76.797,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 281750542,
+     "date": "2025-05-17",
+     "month": 5,
+     "lat": 43.226,
+     "lon": 76.91,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 284192754,
+     "date": "2025-05-26",
+     "month": 5,
+     "lat": 43.223,
+     "lon": 76.921,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 309260767,
+     "date": "2025-08-11",
+     "month": 8,
+     "lat": 43.252,
+     "lon": 76.956,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 309456892,
+     "date": "2025-08-13",
+     "month": 8,
+     "lat": 43.253,
+     "lon": 76.962,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 315005022,
+     "date": "2025-09-18",
+     "month": 9,
+     "lat": 43.238,
+     "lon": 76.898,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 315379537,
+     "date": "2025-09-17",
+     "month": 9,
+     "lat": 43.262,
+     "lon": 76.984,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 315953433,
+     "date": "2025-09-19",
+     "month": 9,
+     "lat": 43.198,
+     "lon": 76.912,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 317427753,
+     "date": "2025-09-16",
+     "month": 9,
+     "lat": 43.163,
+     "lon": 77.052,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 317490584,
+     "date": "2025-09-16",
+     "month": 9,
+     "lat": 43.23,
+     "lon": 76.939,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 322889811,
+     "date": "2025-10-12",
+     "month": 10,
+     "lat": 43.152,
+     "lon": 77.062,
+     "license": null,
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    },
+    {
+     "id": 395253814,
+     "date": "2026-08-28",
+     "month": 8,
+     "lat": 43.057,
+     "lon": 76.988,
+     "license": null,
+     "obscured": false,
+     "taxon": "Trifolium pratense"
+    }
+   ]
+  },
+  "Lotus corniculatus": {
+   "id": "lotcor",
+   "taxon": {
+    "id": 47435,
+    "name": "Lotus corniculatus",
+    "matched_term": "Lotus corniculatus",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 7,
+     "6": 5,
+     "7": 4,
+     "8": 8,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 7,
+     "6": 5,
+     "7": 4,
+     "8": 8,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 7,
+     "6": 5,
+     "7": 4,
+     "8": 8,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Echium vulgare": {
+   "id": "echvul",
+   "taxon": {
+    "id": 56174,
+    "name": "Echium vulgare",
+    "matched_term": "Echium vulgare",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 3,
+     "6": 3,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 5,
+     "6": 3,
+     "7": 0,
+     "8": 5,
+     "9": 2,
+     "10": 2,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 5,
+     "6": 5,
+     "7": 0,
+     "8": 5,
+     "9": 6,
+     "10": 2,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 3,
+     "3": 8,
+     "4": 23,
+     "5": 33,
+     "6": 43,
+     "7": 30,
+     "8": 17,
+     "9": 11,
+     "10": 7,
+     "11": 4,
+     "12": 0
+    },
+    "almaty": {
+     "1": 1,
+     "2": 3,
+     "3": 9,
+     "4": 40,
+     "5": 45,
+     "6": 89,
+     "7": 68,
+     "8": 57,
+     "9": 43,
+     "10": 27,
+     "11": 11,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 1,
+     "2": 3,
+     "3": 9,
+     "4": 41,
+     "5": 46,
+     "6": 94,
+     "7": 78,
+     "8": 64,
+     "9": 54,
+     "10": 28,
+     "11": 11,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 26733638,
+     "date": "2019-06-10",
+     "month": 6,
+     "lat": 43.227,
+     "lon": 76.903,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 26850645,
+     "date": "2019-06-12",
+     "month": 6,
+     "lat": 43.23,
+     "lon": 76.903,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 27140930,
+     "date": "2019-06-16",
+     "month": 6,
+     "lat": 43.226,
+     "lon": 76.925,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 32710520,
+     "date": "2019-09-12",
+     "month": 9,
+     "lat": 43.225,
+     "lon": 77.148,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 138688610,
+     "date": "2022-10-14",
+     "month": 10,
+     "lat": 43.211,
+     "lon": 76.851,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 163085792,
+     "date": "2023-05-22",
+     "month": 5,
+     "lat": 43.218,
+     "lon": 76.884,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 222201698,
+     "date": "2024-05-19",
+     "month": 5,
+     "lat": 43.29,
+     "lon": 77.226,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare vulgare"
+    },
+    {
+     "id": 281182729,
+     "date": "2025-05-15",
+     "month": 5,
+     "lat": 43.217,
+     "lon": 76.885,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 281990589,
+     "date": "2025-05-18",
+     "month": 5,
+     "lat": 43.164,
+     "lon": 76.795,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 282002285,
+     "date": "2025-05-18",
+     "month": 5,
+     "lat": 43.207,
+     "lon": 76.9,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 303229484,
+     "date": "2025-08-02",
+     "month": 8,
+     "lat": 43.139,
+     "lon": 76.907,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 317136845,
+     "date": "2025-09-16",
+     "month": 9,
+     "lat": 43.163,
+     "lon": 77.051,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 322890416,
+     "date": "2025-10-12",
+     "month": 10,
+     "lat": 43.148,
+     "lon": 77.058,
+     "license": null,
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 335094522,
+     "date": "2025-08-12",
+     "month": 8,
+     "lat": 43.154,
+     "lon": 77.073,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 335101481,
+     "date": "2025-08-12",
+     "month": 8,
+     "lat": 43.153,
+     "lon": 77.067,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 395249463,
+     "date": "2026-08-28",
+     "month": 8,
+     "lat": 43.113,
+     "lon": 76.914,
+     "license": null,
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    },
+    {
+     "id": 395254532,
+     "date": "2026-08-28",
+     "month": 8,
+     "lat": 43.083,
+     "lon": 76.974,
+     "license": null,
+     "obscured": false,
+     "taxon": "Echium vulgare"
+    }
+   ]
+  },
+  "Aster alpinus": {
+   "id": "astalp",
+   "taxon": {
+    "id": 123449,
+    "name": "Aster alpinus",
+    "matched_term": "Aster alpinus",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 5,
+     "7": 1,
+     "8": 3,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 9,
+     "7": 1,
+     "8": 3,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Linum perenne": {
+   "id": "linper",
+   "taxon": {
+    "id": 60491,
+    "name": "Linum perenne",
+    "matched_term": "Linum perenne",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 1,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 1,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Campanula glomerata": {
+   "id": "camglo",
+   "taxon": {
+    "id": 84349,
+    "name": "Campanula glomerata",
+    "matched_term": "Campanula glomerata",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 2,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 1,
+     "8": 0,
+     "9": 2,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 1,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 1,
+     "2": 2,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 15,
+     "7": 54,
+     "8": 20,
+     "9": 4,
+     "10": 2,
+     "11": 1,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 1,
+     "2": 2,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 21,
+     "7": 68,
+     "8": 23,
+     "9": 4,
+     "10": 2,
+     "11": 1,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 80518685,
+     "date": "2016-09-03",
+     "month": 9,
+     "lat": 43.017,
+     "lon": 76.997,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Campanula glomerata"
+    },
+    {
+     "id": 313114995,
+     "date": "2025-09-11",
+     "month": 9,
+     "lat": 43.097,
+     "lon": 76.944,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Campanula glomerata"
+    }
+   ]
+  },
+  "Geranium pratense": {
+   "id": "gerpra",
+   "taxon": {
+    "id": 55722,
+    "name": "Geranium pratense",
+    "matched_term": "Geranium pratense",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 0,
+     "6": 3,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 2,
+     "6": 3,
+     "7": 8,
+     "8": 7,
+     "9": 3,
+     "10": 1,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 2,
+     "6": 3,
+     "7": 8,
+     "8": 7,
+     "9": 4,
+     "10": 1,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 138485349,
+     "date": "2022-10-12",
+     "month": 10,
+     "lat": 43.131,
+     "lon": 76.9,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Geranium pratense"
+    }
+   ]
+  },
+  "Symphytum officinale": {
+   "id": "symoff",
+   "taxon": {
+    "id": 55724,
+    "name": "Symphytum officinale",
+    "matched_term": "Symphytum officinale",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Eremurus robustus": {
+   "id": "ererob",
+   "taxon": {
+    "id": 141355,
+    "name": "Eremurus robustus",
+    "matched_term": "Eremurus robustus",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 1,
+     "6": 1,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 2,
+     "6": 3,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 2,
+     "6": 3,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 1,
+     "5": 7,
+     "6": 4,
+     "7": 0,
+     "8": 1,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 3,
+     "4": 20,
+     "5": 22,
+     "6": 23,
+     "7": 6,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 3,
+     "4": 20,
+     "5": 23,
+     "6": 23,
+     "7": 6,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 13448242,
+     "date": "2018-06-14",
+     "month": 6,
+     "lat": 43.169,
+     "lon": 76.989,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Eremurus robustus"
+    },
+    {
+     "id": 27214620,
+     "date": "2019-06-18",
+     "month": 6,
+     "lat": 43.218,
+     "lon": 76.9,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Eremurus robustus"
+    },
+    {
+     "id": 41097709,
+     "date": "2009-06-15",
+     "month": 6,
+     "lat": 43.126,
+     "lon": 76.752,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Eremurus robustus"
+    },
+    {
+     "id": 202614687,
+     "date": "2013-05-31",
+     "month": 5,
+     "lat": 43.252,
+     "lon": 76.99,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Eremurus robustus"
+    },
+    {
+     "id": 284153662,
+     "date": "2025-05-25",
+     "month": 5,
+     "lat": 43.124,
+     "lon": 76.914,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Eremurus robustus"
+    }
+   ]
+  },
+  "Achillea millefolium": {
+   "id": "achmil",
+   "taxon": {
+    "id": 52821,
+    "name": "Achillea millefolium",
+    "matched_term": "Achillea millefolium",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 1,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 1,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 1,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 4,
+     "4": 25,
+     "5": 2,
+     "6": 6,
+     "7": 1,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 1,
+     "12": 0
+    },
+    "almaty": {
+     "1": 1,
+     "2": 2,
+     "3": 5,
+     "4": 37,
+     "5": 4,
+     "6": 10,
+     "7": 3,
+     "8": 9,
+     "9": 7,
+     "10": 5,
+     "11": 4,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 1,
+     "2": 2,
+     "3": 5,
+     "4": 37,
+     "5": 4,
+     "6": 11,
+     "7": 4,
+     "8": 9,
+     "9": 7,
+     "10": 5,
+     "11": 4,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 141359113,
+     "date": "2022-11-07",
+     "month": 11,
+     "lat": 43.195,
+     "lon": 76.891,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Achillea millefolium"
+    }
+   ]
+  },
+  "Hypericum perforatum": {
+   "id": "hypper",
+   "taxon": {
+    "id": 56077,
+    "name": "Hypericum perforatum",
+    "matched_term": "Hypericum perforatum",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 1,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 19,
+     "5": 9,
+     "6": 27,
+     "7": 5,
+     "8": 12,
+     "9": 3,
+     "10": 3,
+     "11": 3,
+     "12": 0
+    },
+    "almaty": {
+     "1": 1,
+     "2": 0,
+     "3": 2,
+     "4": 29,
+     "5": 13,
+     "6": 46,
+     "7": 16,
+     "8": 39,
+     "9": 17,
+     "10": 3,
+     "11": 7,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 1,
+     "2": 0,
+     "3": 2,
+     "4": 29,
+     "5": 14,
+     "6": 50,
+     "7": 19,
+     "8": 40,
+     "9": 17,
+     "10": 5,
+     "11": 7,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 27209555,
+     "date": "2019-06-18",
+     "month": 6,
+     "lat": 43.218,
+     "lon": 76.9,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Hypericum perforatum"
+    }
+   ]
+  },
+  "Origanum vulgare": {
+   "id": "orivul",
+   "taxon": {
+    "id": 61396,
+    "name": "Origanum vulgare",
+    "matched_term": "Origanum vulgare",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 1,
+     "8": 3,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 1,
+     "8": 3,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 24,
+     "5": 3,
+     "6": 12,
+     "7": 10,
+     "8": 6,
+     "9": 1,
+     "10": 2,
+     "11": 2,
+     "12": 0
+    },
+    "almaty": {
+     "1": 1,
+     "2": 2,
+     "3": 2,
+     "4": 58,
+     "5": 21,
+     "6": 43,
+     "7": 72,
+     "8": 67,
+     "9": 19,
+     "10": 11,
+     "11": 10,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 1,
+     "2": 2,
+     "3": 2,
+     "4": 61,
+     "5": 21,
+     "6": 48,
+     "7": 79,
+     "8": 71,
+     "9": 20,
+     "10": 14,
+     "11": 10,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 232438654,
+     "date": "2024-07-28",
+     "month": 7,
+     "lat": 43.112,
+     "lon": 76.933,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Origanum vulgare"
+    },
+    {
+     "id": 320912245,
+     "date": "2025-08-28",
+     "month": 8,
+     "lat": 43.159,
+     "lon": 77.097,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Origanum vulgare"
+    },
+    {
+     "id": 395250249,
+     "date": "2026-08-28",
+     "month": 8,
+     "lat": 43.105,
+     "lon": 76.921,
+     "license": null,
+     "obscured": false,
+     "taxon": "Origanum vulgare"
+    },
+    {
+     "id": 395254069,
+     "date": "2026-08-28",
+     "month": 8,
+     "lat": 43.065,
+     "lon": 76.988,
+     "license": null,
+     "obscured": false,
+     "taxon": "Origanum vulgare"
+    }
+   ]
+  },
+  "Inula helenium": {
+   "id": "inuhel",
+   "taxon": {
+    "id": 133951,
+    "name": "Inula helenium",
+    "matched_term": "Inula helenium",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 0,
+     "8": 3,
+     "9": 1,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 0,
+     "8": 3,
+     "9": 1,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 14,
+     "5": 2,
+     "6": 8,
+     "7": 6,
+     "8": 4,
+     "9": 1,
+     "10": 3,
+     "11": 1,
+     "12": 0
+    },
+    "almaty": {
+     "1": 1,
+     "2": 2,
+     "3": 0,
+     "4": 24,
+     "5": 4,
+     "6": 12,
+     "7": 35,
+     "8": 42,
+     "9": 18,
+     "10": 8,
+     "11": 6,
+     "12": 1
+    },
+    "ile_alatau": {
+     "1": 1,
+     "2": 2,
+     "3": 0,
+     "4": 24,
+     "5": 4,
+     "6": 12,
+     "7": 35,
+     "8": 44,
+     "9": 18,
+     "10": 10,
+     "11": 6,
+     "12": 1
+    }
+   },
+   "observations": [
+    {
+     "id": 38322170,
+     "date": "2016-08-21",
+     "month": 8,
+     "lat": 43.114,
+     "lon": 76.751,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Inula helenium"
+    },
+    {
+     "id": 80520430,
+     "date": "2016-09-04",
+     "month": 9,
+     "lat": 43.084,
+     "lon": 76.981,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Inula helenium"
+    },
+    {
+     "id": 233755079,
+     "date": "2024-08-04",
+     "month": 8,
+     "lat": 43.173,
+     "lon": 76.997,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Inula helenium"
+    },
+    {
+     "id": 258834848,
+     "date": "2024-08-30",
+     "month": 8,
+     "lat": 43.166,
+     "lon": 77.074,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Inula helenium"
+    },
+    {
+     "id": 292077862,
+     "date": "2025-06-23",
+     "month": 6,
+     "lat": 43.222,
+     "lon": 76.914,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Inula helenium"
+    }
+   ]
+  },
+  "Echinops ritro": {
+   "id": "echrit",
+   "taxon": {
+    "id": 162202,
+    "name": "Echinops ritro",
+    "matched_term": "Echinops ritro",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Eryngium planum": {
+   "id": "erypla",
+   "taxon": {
+    "id": 162710,
+    "name": "Eryngium planum",
+    "matched_term": "Eryngium planum",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 1,
+     "7": 0,
+     "8": 1,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 0,
+     "6": 1,
+     "7": 0,
+     "8": 1,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 0,
+     "6": 1,
+     "7": 0,
+     "8": 1,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Veronica spicata": {
+   "id": "verspi",
+   "taxon": {
+    "id": 132118,
+    "name": "Veronica spicata",
+    "matched_term": "Veronica spicata",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Centaurea scabiosa": {
+   "id": "censca",
+   "taxon": {
+    "id": 84344,
+    "name": "Centaurea scabiosa",
+    "matched_term": "Centaurea scabiosa",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 1,
+     "6": 2,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 1,
+     "6": 4,
+     "7": 2,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 1,
+     "6": 4,
+     "7": 4,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 311480881,
+     "date": "2025-08-14",
+     "month": 8,
+     "lat": 43.119,
+     "lon": 77.099,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Centaurea scabiosa adpressa"
+    },
+    {
+     "id": 311481285,
+     "date": "2025-08-14",
+     "month": 8,
+     "lat": 43.119,
+     "lon": 77.099,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Centaurea scabiosa adpressa"
+    }
+   ]
+  },
+  "Knautia arvensis": {
+   "id": "knaarv",
+   "taxon": {
+    "id": 129115,
+    "name": "Knautia arvensis",
+    "matched_term": "Knautia arvensis",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Melilotus officinalis": {
+   "id": "meloff",
+   "taxon": {
+    "id": 57066,
+    "name": "Melilotus officinalis",
+    "matched_term": "Melilotus officinalis",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 7,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 0,
+     "11": 1,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 2,
+     "6": 8,
+     "7": 1,
+     "8": 0,
+     "9": 2,
+     "10": 0,
+     "11": 1,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 2,
+     "6": 10,
+     "7": 1,
+     "8": 0,
+     "9": 3,
+     "10": 0,
+     "11": 1,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 11,
+     "6": 32,
+     "7": 5,
+     "8": 3,
+     "9": 3,
+     "10": 1,
+     "11": 1,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 20,
+     "6": 46,
+     "7": 12,
+     "8": 13,
+     "9": 8,
+     "10": 5,
+     "11": 1,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 20,
+     "6": 49,
+     "7": 13,
+     "8": 14,
+     "9": 10,
+     "10": 5,
+     "11": 1,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 26662701,
+     "date": "2019-06-09",
+     "month": 6,
+     "lat": 43.227,
+     "lon": 76.905,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 26860285,
+     "date": "2019-06-12",
+     "month": 6,
+     "lat": 43.226,
+     "lon": 76.903,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 27206253,
+     "date": "2019-06-18",
+     "month": 6,
+     "lat": 43.217,
+     "lon": 76.9,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 27209440,
+     "date": "2019-06-18",
+     "month": 6,
+     "lat": 43.218,
+     "lon": 76.9,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 141354355,
+     "date": "2022-11-07",
+     "month": 11,
+     "lat": 43.193,
+     "lon": 76.842,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 225317004,
+     "date": "2024-06-24",
+     "month": 6,
+     "lat": 43.228,
+     "lon": 76.863,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 230524163,
+     "date": "2024-07-20",
+     "month": 7,
+     "lat": 43.1,
+     "lon": 76.947,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 244566548,
+     "date": "2024-09-28",
+     "month": 9,
+     "lat": 43.268,
+     "lon": 77.365,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 254430913,
+     "date": "2024-06-03",
+     "month": 6,
+     "lat": 43.21,
+     "lon": 76.915,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 282631439,
+     "date": "2025-05-20",
+     "month": 5,
+     "lat": 43.166,
+     "lon": 76.602,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 284211345,
+     "date": "2025-05-26",
+     "month": 5,
+     "lat": 43.416,
+     "lon": 77.072,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 292835129,
+     "date": "2025-06-25",
+     "month": 6,
+     "lat": 43.207,
+     "lon": 76.896,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 294098002,
+     "date": "2025-06-26",
+     "month": 6,
+     "lat": 43.159,
+     "lon": 77.058,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    },
+    {
+     "id": 317653233,
+     "date": "2025-09-16",
+     "month": 9,
+     "lat": 43.231,
+     "lon": 76.943,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Melilotus officinalis"
+    }
+   ]
+  },
+  "Cichorium intybus": {
+   "id": "cicint",
+   "taxon": {
+    "id": 52913,
+    "name": "Cichorium intybus",
+    "matched_term": "Cichorium intybus",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 1,
+     "6": 2,
+     "7": 0,
+     "8": 2,
+     "9": 5,
+     "10": 1,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 2,
+     "6": 3,
+     "7": 0,
+     "8": 2,
+     "9": 6,
+     "10": 2,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 2,
+     "6": 3,
+     "7": 0,
+     "8": 2,
+     "9": 6,
+     "10": 2,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 2,
+     "2": 3,
+     "3": 1,
+     "4": 8,
+     "5": 9,
+     "6": 25,
+     "7": 32,
+     "8": 14,
+     "9": 16,
+     "10": 4,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 4,
+     "2": 4,
+     "3": 1,
+     "4": 12,
+     "5": 11,
+     "6": 35,
+     "7": 48,
+     "8": 34,
+     "9": 28,
+     "10": 9,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 4,
+     "2": 4,
+     "3": 1,
+     "4": 12,
+     "5": 11,
+     "6": 36,
+     "7": 48,
+     "8": 34,
+     "9": 28,
+     "10": 10,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 26860210,
+     "date": "2019-06-12",
+     "month": 6,
+     "lat": 43.237,
+     "lon": 76.91,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 32085589,
+     "date": "2019-09-04",
+     "month": 9,
+     "lat": 43.242,
+     "lon": 76.877,
+     "license": null,
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 138695788,
+     "date": "2022-10-14",
+     "month": 10,
+     "lat": 43.192,
+     "lon": 76.842,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 230048205,
+     "date": "2024-06-28",
+     "month": 6,
+     "lat": 43.228,
+     "lon": 76.862,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 284207916,
+     "date": "2025-05-26",
+     "month": 5,
+     "lat": 43.419,
+     "lon": 77.073,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 287872753,
+     "date": "2025-05-23",
+     "month": 5,
+     "lat": 43.251,
+     "lon": 76.937,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 294097266,
+     "date": "2025-06-26",
+     "month": 6,
+     "lat": 43.159,
+     "lon": 77.058,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 309264854,
+     "date": "2025-08-12",
+     "month": 8,
+     "lat": 43.239,
+     "lon": 76.983,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 309457199,
+     "date": "2025-08-13",
+     "month": 8,
+     "lat": 43.253,
+     "lon": 76.962,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 315006719,
+     "date": "2025-09-19",
+     "month": 9,
+     "lat": 43.233,
+     "lon": 76.898,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 315953432,
+     "date": "2025-09-19",
+     "month": 9,
+     "lat": 43.198,
+     "lon": 76.912,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 316891726,
+     "date": "2025-09-19",
+     "month": 9,
+     "lat": 43.219,
+     "lon": 76.915,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 317136854,
+     "date": "2025-09-16",
+     "month": 9,
+     "lat": 43.163,
+     "lon": 77.051,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 317499503,
+     "date": "2025-09-16",
+     "month": 9,
+     "lat": 43.231,
+     "lon": 76.941,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    },
+    {
+     "id": 322890492,
+     "date": "2025-10-12",
+     "month": 10,
+     "lat": 43.148,
+     "lon": 77.058,
+     "license": null,
+     "obscured": false,
+     "taxon": "Cichorium intybus"
+    }
+   ]
+  },
+  "Galium verum": {
+   "id": "galver",
+   "taxon": {
+    "id": 84328,
+    "name": "Galium verum",
+    "matched_term": "Galium verum",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 2,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 2,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 2,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 2,
+     "5": 0,
+     "6": 6,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 1,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 4,
+     "5": 1,
+     "6": 8,
+     "7": 5,
+     "8": 4,
+     "9": 0,
+     "10": 0,
+     "11": 1,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 5,
+     "5": 2,
+     "6": 10,
+     "7": 8,
+     "8": 5,
+     "9": 0,
+     "10": 0,
+     "11": 1,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 322732130,
+     "date": "2025-06-02",
+     "month": 6,
+     "lat": 43.255,
+     "lon": 76.995,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Galium verum"
+    },
+    {
+     "id": 322732139,
+     "date": "2025-06-02",
+     "month": 6,
+     "lat": 43.255,
+     "lon": 76.995,
+     "license": "cc-by",
+     "obscured": false,
+     "taxon": "Galium verum"
+    }
+   ]
+  },
+  "Lythrum salicaria": {
+   "id": "lytsal",
+   "taxon": {
+    "id": 61321,
+    "name": "Lythrum salicaria",
+    "matched_term": "Lythrum salicaria",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 2,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 2,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 2,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 3,
+     "7": 0,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 3,
+     "7": 0,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 3,
+     "7": 1,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 223924483,
+     "date": "2024-06-20",
+     "month": 6,
+     "lat": 43.218,
+     "lon": 76.969,
+     "license": null,
+     "obscured": false,
+     "taxon": "Lythrum salicaria"
+    },
+    {
+     "id": 223925275,
+     "date": "2024-06-20",
+     "month": 6,
+     "lat": 43.22,
+     "lon": 76.968,
+     "license": null,
+     "obscured": false,
+     "taxon": "Lythrum salicaria"
+    }
+   ]
+  },
+  "Ziziphora clinopodioides": {
+   "id": "zizcli",
+   "taxon": {
+    "id": 507596,
+    "name": "Ziziphora clinopodioides",
+    "matched_term": "Ziziphora clinopodioides",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 1,
+     "8": 0,
+     "9": 1,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 2,
+     "2": 0,
+     "3": 2,
+     "4": 11,
+     "5": 4,
+     "6": 5,
+     "7": 19,
+     "8": 11,
+     "9": 3,
+     "10": 4,
+     "11": 1,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 2,
+     "2": 0,
+     "3": 2,
+     "4": 13,
+     "5": 4,
+     "6": 11,
+     "7": 25,
+     "8": 18,
+     "9": 6,
+     "10": 5,
+     "11": 1,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 80519926,
+     "date": "2016-09-04",
+     "month": 9,
+     "lat": 43.087,
+     "lon": 76.99,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Ziziphora clinopodioides"
+    }
+   ]
+  },
+  "Allium caeruleum": {
+   "id": "allcae",
+   "taxon": {
+    "id": 505723,
+    "name": "Allium caeruleum",
+    "matched_term": "Allium caeruleum",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 3,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 3,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 3,
+     "7": 1,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 13,
+     "4": 14,
+     "5": 11,
+     "6": 24,
+     "7": 1,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 14,
+     "4": 18,
+     "5": 17,
+     "6": 38,
+     "7": 8,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 1,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 15,
+     "4": 18,
+     "5": 17,
+     "6": 42,
+     "7": 13,
+     "8": 1,
+     "9": 0,
+     "10": 0,
+     "11": 1,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 27140907,
+     "date": "2019-06-16",
+     "month": 6,
+     "lat": 43.22,
+     "lon": 76.902,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Allium caeruleum"
+    },
+    {
+     "id": 27207489,
+     "date": "2019-06-18",
+     "month": 6,
+     "lat": 43.217,
+     "lon": 76.9,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Allium caeruleum"
+    },
+    {
+     "id": 27207651,
+     "date": "2019-06-18",
+     "month": 6,
+     "lat": 43.217,
+     "lon": 76.9,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Allium caeruleum"
+    }
+   ]
+  },
+  "Hylotelephium telephium": {
+   "id": "hyltel",
+   "taxon": {
+    "id": 84031,
+    "name": "Hylotelephium telephium",
+    "matched_term": "Hylotelephium telephium",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Hylotelephium ewersii": {
+   "id": "hylewe",
+   "taxon": {
+    "id": 739570,
+    "name": "Hylotelephium ewersii",
+    "matched_term": "Hylotelephium ewersii",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 3,
+     "9": 2,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 2,
+     "4": 5,
+     "5": 11,
+     "6": 3,
+     "7": 14,
+     "8": 58,
+     "9": 8,
+     "10": 2,
+     "11": 1,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 2,
+     "4": 5,
+     "5": 11,
+     "6": 5,
+     "7": 17,
+     "8": 65,
+     "9": 16,
+     "10": 2,
+     "11": 1,
+     "12": 0
+    }
+   },
+   "observations": [
+    {
+     "id": 180809128,
+     "date": "2016-08-30",
+     "month": 8,
+     "lat": 43.252,
+     "lon": 77.47,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Hylotelephium ewersii"
+    },
+    {
+     "id": 321098958,
+     "date": "2025-08-28",
+     "month": 8,
+     "lat": 43.158,
+     "lon": 77.098,
+     "license": "cc-by-nc",
+     "obscured": false,
+     "taxon": "Hylotelephium ewersii"
+    }
+   ]
+  },
+  "Lavandula angustifolia": {
+   "id": "lavang",
+   "taxon": {
+    "id": 133395,
+    "name": "Lavandula angustifolia",
+    "matched_term": "Lavandula angustifolia",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Echinacea purpurea": {
+   "id": "echpur",
+   "taxon": {
+    "id": 48627,
+    "name": "Echinacea purpurea",
+    "matched_term": "Echinacea purpurea",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Rudbeckia fulgida": {
+   "id": "rudful",
+   "taxon": {
+    "id": 142654,
+    "name": "Rudbeckia fulgida",
+    "matched_term": "Rudbeckia fulgida",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Agastache foeniculum": {
+   "id": "agafoe",
+   "taxon": {
+    "id": 158076,
+    "name": "Agastache foeniculum",
+    "matched_term": "Agastache foeniculum",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Hylotelephium spectabile": {
+   "id": "hylspe",
+   "taxon": {
+    "id": 163908,
+    "name": "Hylotelephium spectabile",
+    "matched_term": "Hylotelephium spectabile",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Zinnia elegans": {
+   "id": "zinele",
+   "taxon": {
+    "id": 181901,
+    "name": "Zinnia elegans",
+    "matched_term": "Zinnia elegans",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 1,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Anemone hupehensis": {
+   "id": "anehup",
+   "taxon": {
+    "id": 950312,
+    "name": "Eriocapitella hupehensis",
+    "matched_term": "Anemone hupehensis",
+    "synonym": true
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Hosta plantaginea": {
+   "id": "hospla",
+   "taxon": {
+    "id": 145718,
+    "name": "Hosta plantaginea",
+    "matched_term": "Hosta plantaginea",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 1,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  },
+  "Ajuga reptans": {
+   "id": "ajurep",
+   "taxon": {
+    "id": 56099,
+    "name": "Ajuga reptans",
+    "matched_term": "Ajuga reptans",
+    "synonym": false
+   },
+   "flowering": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "all_research": {
+    "city": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "almaty": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    },
+    "ile_alatau": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0
+    }
+   },
+   "observations": []
+  }
+ }
+}
