@@ -1,0 +1,5371 @@
+{
+ "months": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "species": [
+  {
+   "id": "croala",
+   "ru": "Шафран алатавский",
+   "kk": "",
+   "latin": "Crocus alatavicus",
+   "type": "луковичное",
+   "bloom": [
+    2,
+    3
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "медоносная пчела",
+    "журчалки"
+   ],
+   "sources": [
+    "PLT-croala",
+    "PLF-croala",
+    "S01",
+    "S03",
+    "S08",
+    "S04",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "",
+   "bloom_region": "фото цветения в Алматинской обл. (Плантариум)",
+   "ile_alatau": true,
+   "height_cm": null,
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода); в Красной книге РК (2006): сажать только посадочный материал из питомника, в природе не выкапывать; находок в GBIF в рамке Алматы: 102",
+   "sources_by_field": {
+    "ru": [
+     "PLT-croala"
+    ],
+    "bloom": [
+     "PLF-croala"
+    ],
+    "light": [
+     "PLT-croala"
+    ],
+    "water": [
+     "PLT-croala"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-croala"
+    ],
+    "notes": [
+     "S04",
+     "PLT-croala",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "crotom",
+   "ru": "Шафран Томмазини",
+   "kk": "",
+   "latin": "Crocus tommasinianus",
+   "type": "луковичное",
+   "bloom": [
+    3
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": false,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-crotom",
+    "MBG-crotom",
+    "S01",
+    "S03",
+    "S04"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Iridaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    10,
+    15
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-crotom"
+    ],
+    "bloom": [
+     "MBG-crotom"
+    ],
+    "light": [
+     "MBG-crotom",
+     "PLT-crotom"
+    ],
+    "water": [
+     "MBG-crotom"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-crotom"
+    ],
+    "notes": [
+     "S04"
+    ]
+   }
+  },
+  {
+   "id": "tusfar",
+   "ru": "Мать-и-мачеха обыкновенная",
+   "kk": "",
+   "latin": "Tussilago farfara",
+   "type": "многолетник",
+   "bloom": [
+    2,
+    3,
+    4
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-tusfar",
+    "PFAF-tusfar",
+    "S01",
+    "S03",
+    "S08",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "",
+   "bloom_region": "Великобритания (PFAF)",
+   "ile_alatau": true,
+   "height_cm": [
+    20,
+    20
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 56",
+   "sources_by_field": {
+    "ru": [
+     "PLT-tusfar"
+    ],
+    "bloom": [
+     "PFAF-tusfar"
+    ],
+    "light": [
+     "PFAF-tusfar",
+     "PLT-tusfar"
+    ],
+    "water": [
+     "PFAF-tusfar"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "PFAF-tusfar"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-tusfar"
+    ],
+    "notes": [
+     "S05",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "salcap",
+   "ru": "Ива козья",
+   "kk": "",
+   "latin": "Salix caprea",
+   "type": "дерево",
+   "bloom": [
+    3,
+    4
+   ],
+   "sun": "солнце",
+   "water": "высокий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-salcap",
+    "MBG-salcap",
+    "PFAF-salcap",
+    "S01",
+    "S03",
+    "S04",
+    "S05"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Salicaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    365,
+    760
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-salcap"
+    ],
+    "bloom": [
+     "MBG-salcap"
+    ],
+    "light": [
+     "MBG-salcap",
+     "PFAF-salcap",
+     "PLT-salcap"
+    ],
+    "water": [
+     "MBG-salcap"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-salcap"
+    ],
+    "notes": [
+     "S04",
+     "S05",
+     "MBG-salcap"
+    ]
+   }
+  },
+  {
+   "id": "pruarm",
+   "ru": "Абрикос обыкновенный",
+   "kk": "",
+   "latin": "Prunus armeniaca",
+   "type": "дерево",
+   "bloom": [
+    3,
+    4
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-pruarm",
+    "PFAF-pruarm",
+    "S01",
+    "S03",
+    "S04",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "",
+   "bloom_region": "Великобритания (PFAF)",
+   "ile_alatau": true,
+   "height_cm": [
+    900,
+    900
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода); в Красной книге РК (2006): сажать только посадочный материал из питомника, в природе не выкапывать; находок в GBIF в рамке Алматы: 128",
+   "sources_by_field": {
+    "ru": [
+     "PLT-pruarm"
+    ],
+    "bloom": [
+     "PFAF-pruarm"
+    ],
+    "light": [
+     "PFAF-pruarm",
+     "PLT-pruarm"
+    ],
+    "water": [
+     "PFAF-pruarm"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "PFAF-pruarm"
+    ],
+    "ile_alatau": [
+     "PLT-pruarm"
+    ],
+    "notes": [
+     "S04",
+     "PLT-pruarm",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "musarm",
+   "ru": "Мышиный гиацинт армянский",
+   "kk": "",
+   "latin": "Muscari armeniacum",
+   "type": "луковичное",
+   "bloom": [
+    4
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": false,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-musarm",
+    "MBG-musarm",
+    "S01",
+    "S03",
+    "S04",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Asparagaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    15,
+    25
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 4",
+   "sources_by_field": {
+    "ru": [
+     "PLT-musarm"
+    ],
+    "bloom": [
+     "MBG-musarm"
+    ],
+    "light": [
+     "MBG-musarm",
+     "PLT-musarm"
+    ],
+    "water": [
+     "MBG-musarm"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-musarm"
+    ],
+    "notes": [
+     "S04",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "glehed",
+   "ru": "Будра плющевидная",
+   "kk": "",
+   "latin": "Glechoma hederacea",
+   "type": "многолетник",
+   "bloom": [
+    3,
+    4,
+    5
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-glehed",
+    "PFAF-glehed",
+    "S01",
+    "S03",
+    "S08",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень",
+    "тень"
+   ],
+   "family": "",
+   "bloom_region": "Великобритания (PFAF)",
+   "ile_alatau": true,
+   "height_cm": [
+    20,
+    20
+   ],
+   "toxic": true,
+   "toxic_note": "Плантариум: ядовитое",
+   "notes": "находок в GBIF в рамке Алматы: 1",
+   "sources_by_field": {
+    "ru": [
+     "PLT-glehed"
+    ],
+    "bloom": [
+     "PFAF-glehed"
+    ],
+    "light": [
+     "PFAF-glehed",
+     "PLT-glehed"
+    ],
+    "water": [
+     "PFAF-glehed"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "PFAF-glehed"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-glehed"
+    ],
+    "toxic": [
+     "PLT-glehed"
+    ],
+    "notes": [
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "lamalb",
+   "ru": "Яснотка белая",
+   "kk": "",
+   "latin": "Lamium album",
+   "type": "многолетник",
+   "bloom": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-lamalb",
+    "PFAF-lamalb",
+    "S01",
+    "S03",
+    "S08",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "",
+   "bloom_region": "Великобритания (PFAF)",
+   "ile_alatau": true,
+   "height_cm": [
+    60,
+    60
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 27",
+   "sources_by_field": {
+    "ru": [
+     "PLT-lamalb"
+    ],
+    "bloom": [
+     "PFAF-lamalb"
+    ],
+    "light": [
+     "PFAF-lamalb",
+     "PLT-lamalb"
+    ],
+    "water": [
+     "PFAF-lamalb"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "PFAF-lamalb"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-lamalb"
+    ],
+    "notes": [
+     "S05",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "prupad",
+   "ru": "Черёмуха обыкновенная",
+   "kk": "",
+   "latin": "Prunus padus",
+   "type": "дерево",
+   "bloom": [
+    4,
+    5
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-prupad",
+    "MBG-prupad",
+    "PFAF-prupad",
+    "S01",
+    "S03",
+    "S08",
+    "S04",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Rosaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    610,
+    1220
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 23",
+   "sources_by_field": {
+    "ru": [
+     "PLT-prupad"
+    ],
+    "bloom": [
+     "MBG-prupad"
+    ],
+    "light": [
+     "MBG-prupad",
+     "PFAF-prupad",
+     "PLT-prupad"
+    ],
+    "water": [
+     "MBG-prupad"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-prupad"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-prupad"
+    ],
+    "notes": [
+     "S04",
+     "S05",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "malsie",
+   "ru": "Яблоня Сиверса",
+   "kk": "",
+   "latin": "Malus sieversii",
+   "type": "дерево",
+   "bloom": [
+    5
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "медоносная пчела"
+   ],
+   "sources": [
+    "PLT-malsie",
+    "PFAF-malsie",
+    "PLF-malsie",
+    "S01",
+    "S03",
+    "S08",
+    "S04",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "",
+   "bloom_region": "Великобритания (PFAF)",
+   "ile_alatau": true,
+   "height_cm": [
+    800,
+    800
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода); в Красной книге РК (2006): сажать только посадочный материал из питомника, в природе не выкапывать; находок в GBIF в рамке Алматы: 74",
+   "sources_by_field": {
+    "ru": [
+     "PLT-malsie"
+    ],
+    "bloom": [
+     "PFAF-malsie",
+     "PLF-malsie"
+    ],
+    "light": [
+     "PFAF-malsie",
+     "PLT-malsie"
+    ],
+    "water": [
+     "PFAF-malsie"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "PFAF-malsie"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-malsie"
+    ],
+    "notes": [
+     "S04",
+     "PLT-malsie",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "allsch",
+   "ru": "Лук скорода",
+   "kk": "",
+   "latin": "Allium schoenoprasum",
+   "type": "луковичное",
+   "bloom": [
+    4,
+    5
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-allsch",
+    "MBG-allsch",
+    "PFAF-allsch",
+    "S01",
+    "S03",
+    "S04"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Amaryllidaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    30,
+    45
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-allsch"
+    ],
+    "bloom": [
+     "MBG-allsch"
+    ],
+    "light": [
+     "MBG-allsch",
+     "PFAF-allsch",
+     "PLT-allsch"
+    ],
+    "water": [
+     "MBG-allsch"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-allsch"
+    ],
+    "notes": [
+     "S04"
+    ]
+   }
+  },
+  {
+   "id": "lontat",
+   "ru": "Жимолость татарская",
+   "kk": "",
+   "latin": "Lonicera tatarica",
+   "type": "кустарник",
+   "bloom": [
+    5
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-lontat",
+    "MBG-lontat",
+    "S01",
+    "S07",
+    "S03",
+    "S08",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Caprifoliaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    245,
+    365
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "находок в GBIF в рамке Алматы: 73",
+   "sources_by_field": {
+    "ru": [
+     "PLT-lontat"
+    ],
+    "bloom": [
+     "MBG-lontat"
+    ],
+    "light": [
+     "MBG-lontat",
+     "PLT-lontat"
+    ],
+    "water": [
+     "MBG-lontat"
+    ],
+    "native": [
+     "S01",
+     "S07"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-lontat"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-lontat"
+    ],
+    "notes": [
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "salnem",
+   "ru": "Шалфей дубравный",
+   "kk": "",
+   "latin": "Salvia nemorosa",
+   "type": "многолетник",
+   "bloom": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-salnem",
+    "MBG-salnem",
+    "S01",
+    "S03",
+    "S04",
+    "S02",
+    "S09"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Lamiaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    45,
+    90
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода); находок в GBIF в рамке Алматы: 4; род используется в озеленении Алматы (акимат, 2025)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-salnem"
+    ],
+    "bloom": [
+     "MBG-salnem"
+    ],
+    "light": [
+     "MBG-salnem",
+     "PLT-salnem"
+    ],
+    "water": [
+     "MBG-salnem"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-salnem"
+    ],
+    "notes": [
+     "S04",
+     "S02",
+     "S09"
+    ]
+   }
+  },
+  {
+   "id": "trirep",
+   "ru": "Клевер ползучий",
+   "kk": "",
+   "latin": "Trifolium repens",
+   "type": "многолетник",
+   "bloom": [
+    5,
+    6
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-trirep",
+    "MBG-trirep",
+    "PFAF-trirep",
+    "S01",
+    "S03",
+    "S08",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Fabaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    10,
+    15
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 187; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-trirep"
+    ],
+    "bloom": [
+     "MBG-trirep"
+    ],
+    "light": [
+     "MBG-trirep",
+     "PFAF-trirep",
+     "PLT-trirep"
+    ],
+    "water": [
+     "MBG-trirep"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-trirep"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-trirep"
+    ],
+    "notes": [
+     "S05",
+     "S02",
+     "MBG-trirep"
+    ]
+   }
+  },
+  {
+   "id": "tripra",
+   "ru": "Клевер луговой",
+   "kk": "",
+   "latin": "Trifolium pratense",
+   "type": "многолетник",
+   "bloom": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-tripra",
+    "PFAF-tripra",
+    "S01",
+    "S03",
+    "S08",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "",
+   "bloom_region": "Великобритания (PFAF)",
+   "ile_alatau": true,
+   "height_cm": [
+    60,
+    60
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 266",
+   "sources_by_field": {
+    "ru": [
+     "PLT-tripra"
+    ],
+    "bloom": [
+     "PFAF-tripra"
+    ],
+    "light": [
+     "PFAF-tripra",
+     "PLT-tripra"
+    ],
+    "water": [
+     "PFAF-tripra"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "PFAF-tripra"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-tripra"
+    ],
+    "notes": [
+     "S05",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "lotcor",
+   "ru": "Лядвенец рогатый",
+   "kk": "",
+   "latin": "Lotus corniculatus",
+   "type": "многолетник",
+   "bloom": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-lotcor",
+    "PFAF-lotcor",
+    "S01",
+    "S03",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "",
+   "bloom_region": "Великобритания (PFAF)",
+   "ile_alatau": false,
+   "height_cm": [
+    30,
+    30
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 22",
+   "sources_by_field": {
+    "ru": [
+     "PLT-lotcor"
+    ],
+    "bloom": [
+     "PFAF-lotcor"
+    ],
+    "light": [
+     "PFAF-lotcor",
+     "PLT-lotcor"
+    ],
+    "water": [
+     "PFAF-lotcor"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "PFAF-lotcor"
+    ],
+    "notes": [
+     "S05",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "echvul",
+   "ru": "Синяк обыкновенный",
+   "kk": "",
+   "latin": "Echium vulgare",
+   "type": "двулетник",
+   "bloom": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-echvul",
+    "MBG-echvul",
+    "PLF-echvul",
+    "PFAF-echvul",
+    "S01",
+    "S03",
+    "S08",
+    "S06",
+    "S04",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Boraginaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    30,
+    75
+   ],
+   "toxic": true,
+   "toxic_note": "RHS: род в списке потенциально вредных, кат. C; Плантариум: ядовитое",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 279; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-echvul"
+    ],
+    "bloom": [
+     "MBG-echvul",
+     "PLF-echvul"
+    ],
+    "light": [
+     "MBG-echvul",
+     "PFAF-echvul",
+     "PLT-echvul"
+    ],
+    "water": [
+     "MBG-echvul"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-echvul"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-echvul"
+    ],
+    "toxic": [
+     "S06",
+     "PLT-echvul"
+    ],
+    "notes": [
+     "S04",
+     "S05",
+     "S02",
+     "MBG-echvul"
+    ]
+   }
+  },
+  {
+   "id": "astalp",
+   "ru": "Астра альпийская",
+   "kk": "",
+   "latin": "Aster alpinus",
+   "type": "многолетник",
+   "bloom": [
+    5,
+    6
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-astalp",
+    "MBG-astalp",
+    "S01",
+    "S03",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Asteraceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    15,
+    30
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "находок в GBIF в рамке Алматы: 2",
+   "sources_by_field": {
+    "ru": [
+     "PLT-astalp"
+    ],
+    "bloom": [
+     "MBG-astalp"
+    ],
+    "light": [
+     "MBG-astalp",
+     "PLT-astalp"
+    ],
+    "water": [
+     "MBG-astalp"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-astalp"
+    ],
+    "ile_alatau": [
+     "PLT-astalp"
+    ],
+    "notes": [
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "linper",
+   "ru": "Лён многолетний",
+   "kk": "",
+   "latin": "Linum perenne",
+   "type": "многолетник",
+   "bloom": [
+    5,
+    6
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-linper",
+    "MBG-linper",
+    "PFAF-linper",
+    "S01",
+    "S03"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Linaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    30,
+    60
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "",
+   "sources_by_field": {
+    "ru": [
+     "PLT-linper"
+    ],
+    "bloom": [
+     "MBG-linper"
+    ],
+    "light": [
+     "MBG-linper",
+     "PFAF-linper",
+     "PLT-linper"
+    ],
+    "water": [
+     "MBG-linper"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-linper"
+    ],
+    "ile_alatau": [
+     "PLT-linper"
+    ]
+   }
+  },
+  {
+   "id": "camglo",
+   "ru": "Колокольчик скученный",
+   "kk": "",
+   "latin": "Campanula glomerata",
+   "type": "многолетник",
+   "bloom": [
+    5,
+    6,
+    7
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-camglo",
+    "MBG-camglo",
+    "PLF-camglo",
+    "PFAF-camglo",
+    "S01",
+    "S03",
+    "S08",
+    "S04",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Campanulaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    30,
+    45
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 16",
+   "sources_by_field": {
+    "ru": [
+     "PLT-camglo"
+    ],
+    "bloom": [
+     "MBG-camglo",
+     "PLF-camglo"
+    ],
+    "light": [
+     "MBG-camglo",
+     "PFAF-camglo",
+     "PLT-camglo"
+    ],
+    "water": [
+     "MBG-camglo"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-camglo"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-camglo"
+    ],
+    "notes": [
+     "S04",
+     "S05",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "gerpra",
+   "ru": "Герань луговая",
+   "kk": "",
+   "latin": "Geranium pratense",
+   "type": "многолетник",
+   "bloom": [
+    6,
+    7,
+    8
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-gerpra",
+    "MBG-gerpra",
+    "PLF-gerpra",
+    "PFAF-gerpra",
+    "S01",
+    "S03",
+    "S08",
+    "S04",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Geraniaceae",
+   "bloom_region": "Сент-Луис, США (MBG); фото цветения в Алматинской обл. (Плантариум)",
+   "ile_alatau": true,
+   "height_cm": [
+    60,
+    90
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 10",
+   "sources_by_field": {
+    "ru": [
+     "PLT-gerpra"
+    ],
+    "bloom": [
+     "MBG-gerpra",
+     "PLF-gerpra"
+    ],
+    "light": [
+     "MBG-gerpra",
+     "PFAF-gerpra",
+     "PLT-gerpra"
+    ],
+    "water": [
+     "MBG-gerpra"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-gerpra"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-gerpra"
+    ],
+    "notes": [
+     "S04",
+     "S05",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "symoff",
+   "ru": "Окопник лекарственный",
+   "kk": "",
+   "latin": "Symphytum officinale",
+   "type": "многолетник",
+   "bloom": [
+    5,
+    6
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-symoff",
+    "MBG-symoff",
+    "PFAF-symoff",
+    "S01",
+    "S03",
+    "S08",
+    "S06",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Boraginaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    30,
+    90
+   ],
+   "toxic": true,
+   "toxic_note": "RHS: род в списке потенциально вредных, кат. C; Плантариум: ядовитое",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 1",
+   "sources_by_field": {
+    "ru": [
+     "PLT-symoff"
+    ],
+    "bloom": [
+     "MBG-symoff"
+    ],
+    "light": [
+     "MBG-symoff",
+     "PFAF-symoff",
+     "PLT-symoff"
+    ],
+    "water": [
+     "MBG-symoff"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-symoff"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-symoff"
+    ],
+    "toxic": [
+     "S06",
+     "PLT-symoff"
+    ],
+    "notes": [
+     "S05",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "ererob",
+   "ru": "Эремурус мощный",
+   "kk": "",
+   "latin": "Eremurus robustus",
+   "type": "многолетник",
+   "bloom": [
+    6,
+    7
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "медоносная пчела",
+    "одиночные пчёлы"
+   ],
+   "sources": [
+    "PLT-ererob",
+    "MBG-ererob",
+    "PLF-ererob",
+    "PFAF-ererob",
+    "S01",
+    "S03",
+    "S08",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Asphodelaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    150,
+    305
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "находок в GBIF в рамке Алматы: 42",
+   "sources_by_field": {
+    "ru": [
+     "PLT-ererob"
+    ],
+    "bloom": [
+     "MBG-ererob",
+     "PLF-ererob"
+    ],
+    "light": [
+     "MBG-ererob",
+     "PFAF-ererob",
+     "PLT-ererob"
+    ],
+    "water": [
+     "MBG-ererob"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-ererob"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-ererob"
+    ],
+    "notes": [
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "achmil",
+   "ru": "Тысячелистник обыкновенный",
+   "kk": "",
+   "latin": "Achillea millefolium",
+   "type": "многолетник",
+   "bloom": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-achmil",
+    "MBG-achmil",
+    "PFAF-achmil",
+    "S01",
+    "S03",
+    "S08",
+    "S04",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Asteraceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    60,
+    90
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 57",
+   "sources_by_field": {
+    "ru": [
+     "PLT-achmil"
+    ],
+    "bloom": [
+     "MBG-achmil"
+    ],
+    "light": [
+     "MBG-achmil",
+     "PFAF-achmil",
+     "PLT-achmil"
+    ],
+    "water": [
+     "MBG-achmil"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-achmil"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-achmil"
+    ],
+    "notes": [
+     "S04",
+     "S05",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "hypper",
+   "ru": "Зверобой продырявленный",
+   "kk": "",
+   "latin": "Hypericum perforatum",
+   "type": "многолетник",
+   "bloom": [
+    6,
+    7,
+    8
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-hypper",
+    "MBG-hypper",
+    "PFAF-hypper",
+    "S01",
+    "S03",
+    "S08",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Hypericaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    30,
+    90
+   ],
+   "toxic": true,
+   "toxic_note": "Плантариум: ядовитое",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 109; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-hypper"
+    ],
+    "bloom": [
+     "MBG-hypper"
+    ],
+    "light": [
+     "MBG-hypper",
+     "PFAF-hypper",
+     "PLT-hypper"
+    ],
+    "water": [
+     "MBG-hypper"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-hypper"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-hypper"
+    ],
+    "toxic": [
+     "PLT-hypper"
+    ],
+    "notes": [
+     "S05",
+     "S02",
+     "MBG-hypper"
+    ]
+   }
+  },
+  {
+   "id": "orivul",
+   "ru": "Душица обыкновенная",
+   "kk": "",
+   "latin": "Origanum vulgare",
+   "type": "многолетник",
+   "bloom": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-orivul",
+    "MBG-orivul",
+    "PLF-orivul",
+    "PFAF-orivul",
+    "S01",
+    "S03",
+    "S08",
+    "S04",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Lamiaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    30,
+    90
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 140",
+   "sources_by_field": {
+    "ru": [
+     "PLT-orivul"
+    ],
+    "bloom": [
+     "MBG-orivul",
+     "PLF-orivul"
+    ],
+    "light": [
+     "MBG-orivul",
+     "PFAF-orivul",
+     "PLT-orivul"
+    ],
+    "water": [
+     "MBG-orivul"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-orivul"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-orivul"
+    ],
+    "notes": [
+     "S04",
+     "S05",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "inuhel",
+   "ru": "Девясил высокий",
+   "kk": "",
+   "latin": "Inula helenium",
+   "type": "многолетник",
+   "bloom": [
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-inuhel",
+    "MBG-inuhel",
+    "PFAF-inuhel",
+    "S01",
+    "S03",
+    "S08",
+    "S04",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Asteraceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    90,
+    185
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода); находок в GBIF в рамке Алматы: 112; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-inuhel"
+    ],
+    "bloom": [
+     "MBG-inuhel"
+    ],
+    "light": [
+     "MBG-inuhel",
+     "PFAF-inuhel",
+     "PLT-inuhel"
+    ],
+    "water": [
+     "MBG-inuhel"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-inuhel"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-inuhel"
+    ],
+    "notes": [
+     "S04",
+     "S02",
+     "MBG-inuhel"
+    ]
+   }
+  },
+  {
+   "id": "echrit",
+   "ru": "Мордовник обыкновенный",
+   "kk": "",
+   "latin": "Echinops ritro",
+   "type": "многолетник",
+   "bloom": [
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-echrit",
+    "MBG-echrit",
+    "PFAF-echrit",
+    "S01",
+    "S03",
+    "S04"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Asteraceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    90,
+    120
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-echrit"
+    ],
+    "bloom": [
+     "MBG-echrit"
+    ],
+    "light": [
+     "MBG-echrit",
+     "PFAF-echrit",
+     "PLT-echrit"
+    ],
+    "water": [
+     "MBG-echrit"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-echrit"
+    ],
+    "notes": [
+     "S04"
+    ]
+   }
+  },
+  {
+   "id": "erypla",
+   "ru": "Синеголовник плоский",
+   "kk": "",
+   "latin": "Eryngium planum",
+   "type": "многолетник",
+   "bloom": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-erypla",
+    "MBG-erypla",
+    "PFAF-erypla",
+    "S01",
+    "S03",
+    "S04",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Apiaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    60,
+    90
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода); находок в GBIF в рамке Алматы: 3",
+   "sources_by_field": {
+    "ru": [
+     "PLT-erypla"
+    ],
+    "bloom": [
+     "MBG-erypla"
+    ],
+    "light": [
+     "MBG-erypla",
+     "PFAF-erypla",
+     "PLT-erypla"
+    ],
+    "water": [
+     "MBG-erypla"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-erypla"
+    ],
+    "notes": [
+     "S04",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "verspi",
+   "ru": "Вероника колосистая",
+   "kk": "",
+   "latin": "Veronica spicata",
+   "type": "многолетник",
+   "bloom": [
+    6,
+    7,
+    8
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-verspi",
+    "MBG-verspi",
+    "S01",
+    "S03",
+    "S04",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Plantaginaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    60,
+    90
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 1",
+   "sources_by_field": {
+    "ru": [
+     "PLT-verspi"
+    ],
+    "bloom": [
+     "MBG-verspi"
+    ],
+    "light": [
+     "MBG-verspi",
+     "PLT-verspi"
+    ],
+    "water": [
+     "MBG-verspi"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-verspi"
+    ],
+    "notes": [
+     "S04",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "censca",
+   "ru": "Василёк скабиозовый",
+   "kk": "",
+   "latin": "Centaurea scabiosa",
+   "type": "многолетник",
+   "bloom": [
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-censca",
+    "PFAF-censca",
+    "S01",
+    "S03",
+    "S04",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "",
+   "bloom_region": "Великобритания (PFAF)",
+   "ile_alatau": true,
+   "height_cm": [
+    90,
+    90
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 2",
+   "sources_by_field": {
+    "ru": [
+     "PLT-censca"
+    ],
+    "bloom": [
+     "PFAF-censca"
+    ],
+    "light": [
+     "PFAF-censca",
+     "PLT-censca"
+    ],
+    "water": [
+     "PFAF-censca"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "PFAF-censca"
+    ],
+    "ile_alatau": [
+     "PLT-censca"
+    ],
+    "notes": [
+     "S04",
+     "S05",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "knaarv",
+   "ru": "Короставник полевой",
+   "kk": "",
+   "latin": "Knautia arvensis",
+   "type": "многолетник",
+   "bloom": [
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-knaarv",
+    "PFAF-knaarv",
+    "S01",
+    "S03",
+    "S04",
+    "S05"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "",
+   "bloom_region": "Великобритания (PFAF)",
+   "ile_alatau": false,
+   "height_cm": [
+    100,
+    100
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators",
+   "sources_by_field": {
+    "ru": [
+     "PLT-knaarv"
+    ],
+    "bloom": [
+     "PFAF-knaarv"
+    ],
+    "light": [
+     "PFAF-knaarv",
+     "PLT-knaarv"
+    ],
+    "water": [
+     "PFAF-knaarv"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "PFAF-knaarv"
+    ],
+    "notes": [
+     "S04",
+     "S05"
+    ]
+   }
+  },
+  {
+   "id": "meloff",
+   "ru": "Донник жёлтый",
+   "kk": "",
+   "latin": "Melilotus officinalis",
+   "type": "двулетник",
+   "bloom": [
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-meloff",
+    "PFAF-meloff",
+    "S01",
+    "S03",
+    "S08",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "",
+   "bloom_region": "Великобритания (PFAF)",
+   "ile_alatau": true,
+   "height_cm": [
+    120,
+    120
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "находок в GBIF в рамке Алматы: 68",
+   "sources_by_field": {
+    "ru": [
+     "PLT-meloff"
+    ],
+    "bloom": [
+     "PFAF-meloff"
+    ],
+    "light": [
+     "PFAF-meloff",
+     "PLT-meloff"
+    ],
+    "water": [
+     "PFAF-meloff"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "PFAF-meloff"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-meloff"
+    ],
+    "notes": [
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "cicint",
+   "ru": "Цикорий обыкновенный",
+   "kk": "",
+   "latin": "Cichorium intybus",
+   "type": "многолетник",
+   "bloom": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-cicint",
+    "MBG-cicint",
+    "PFAF-cicint",
+    "S01",
+    "S03",
+    "S08",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Asteraceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": true,
+   "height_cm": [
+    60,
+    120
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 132; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-cicint"
+    ],
+    "bloom": [
+     "MBG-cicint"
+    ],
+    "light": [
+     "MBG-cicint",
+     "PFAF-cicint",
+     "PLT-cicint"
+    ],
+    "water": [
+     "MBG-cicint"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-cicint"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-cicint"
+    ],
+    "notes": [
+     "S05",
+     "S02",
+     "MBG-cicint"
+    ]
+   }
+  },
+  {
+   "id": "galver",
+   "ru": "Подмаренник настоящий",
+   "kk": "",
+   "latin": "Galium verum",
+   "type": "многолетник",
+   "bloom": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-galver",
+    "MBG-galver",
+    "PLF-galver",
+    "PFAF-galver",
+    "S01",
+    "S03",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Rubiaceae",
+   "bloom_region": "Сент-Луис, США (MBG); фото цветения в Алматинской обл. (Плантариум)",
+   "ile_alatau": true,
+   "height_cm": [
+    30,
+    75
+   ],
+   "toxic": true,
+   "toxic_note": "Плантариум: ядовитое",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 11; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-galver"
+    ],
+    "bloom": [
+     "MBG-galver",
+     "PLF-galver"
+    ],
+    "light": [
+     "MBG-galver",
+     "PFAF-galver",
+     "PLT-galver"
+    ],
+    "water": [
+     "MBG-galver"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-galver"
+    ],
+    "ile_alatau": [
+     "PLT-galver"
+    ],
+    "toxic": [
+     "PLT-galver"
+    ],
+    "notes": [
+     "S05",
+     "S02",
+     "MBG-galver"
+    ]
+   }
+  },
+  {
+   "id": "lytsal",
+   "ru": "Дербенник иволистный",
+   "kk": "",
+   "latin": "Lythrum salicaria",
+   "type": "многолетник",
+   "bloom": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "высокий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-lytsal",
+    "MBG-lytsal",
+    "PFAF-lytsal",
+    "S01",
+    "S03",
+    "S04",
+    "S05",
+    "S02"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Lythraceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    60,
+    120
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 3; MBG отмечает вид как инвазивный в части США; в Казахстане он местный (WCVP)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-lytsal"
+    ],
+    "bloom": [
+     "MBG-lytsal"
+    ],
+    "light": [
+     "MBG-lytsal",
+     "PFAF-lytsal",
+     "PLT-lytsal"
+    ],
+    "water": [
+     "MBG-lytsal"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-lytsal"
+    ],
+    "notes": [
+     "S04",
+     "S05",
+     "S02",
+     "MBG-lytsal"
+    ]
+   }
+  },
+  {
+   "id": "zizcli",
+   "ru": "Зизифора пахучковидная",
+   "kk": "",
+   "latin": "Ziziphora clinopodioides",
+   "type": "многолетник",
+   "bloom": [
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-zizcli",
+    "PLF-zizcli",
+    "S01",
+    "S03",
+    "S08",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "",
+   "bloom_region": "фото цветения в Алматинской обл. (Плантариум)",
+   "ile_alatau": true,
+   "height_cm": null,
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "находок в GBIF в рамке Алматы: 11",
+   "sources_by_field": {
+    "ru": [
+     "PLT-zizcli"
+    ],
+    "bloom": [
+     "PLF-zizcli"
+    ],
+    "light": [
+     "PLT-zizcli"
+    ],
+    "water": [
+     "PLT-zizcli"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-zizcli"
+    ],
+    "notes": [
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "allcae",
+   "ru": "Лук голубой",
+   "kk": "",
+   "latin": "Allium caeruleum",
+   "type": "луковичное",
+   "bloom": [
+    5,
+    6,
+    7
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-allcae",
+    "MBG-allcae",
+    "PLF-allcae",
+    "S01",
+    "S08",
+    "S04",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Amaryllidaceae",
+   "bloom_region": "Сент-Луис, США (MBG); фото цветения в Алматинской обл. (Плантариум)",
+   "ile_alatau": true,
+   "height_cm": [
+    30,
+    60
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода); находок в GBIF в рамке Алматы: 74",
+   "sources_by_field": {
+    "ru": [
+     "PLT-allcae"
+    ],
+    "bloom": [
+     "MBG-allcae",
+     "PLF-allcae"
+    ],
+    "light": [
+     "MBG-allcae",
+     "PLT-allcae"
+    ],
+    "water": [
+     "MBG-allcae"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "MBG-allcae"
+    ],
+    "height_cm": [
+     "MBG-allcae"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-allcae"
+    ],
+    "notes": [
+     "S04",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "hyltel",
+   "ru": "Очитник обыкновенный",
+   "kk": "",
+   "latin": "Hylotelephium telephium",
+   "type": "многолетник",
+   "bloom": [
+    8,
+    9,
+    10
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-hyltel",
+    "MBG-hyltel",
+    "S01",
+    "S03",
+    "S04",
+    "S05"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Crassulaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    45,
+    60
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators",
+   "sources_by_field": {
+    "ru": [
+     "PLT-hyltel"
+    ],
+    "bloom": [
+     "MBG-hyltel"
+    ],
+    "light": [
+     "MBG-hyltel"
+    ],
+    "water": [
+     "MBG-hyltel"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-hyltel"
+    ],
+    "notes": [
+     "S04",
+     "S05"
+    ]
+   }
+  },
+  {
+   "id": "hylewe",
+   "ru": "Очитник Эверса",
+   "kk": "",
+   "latin": "Hylotelephium ewersii",
+   "type": "многолетник",
+   "bloom": [
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": true,
+   "pollinators": [
+    "шмели"
+   ],
+   "sources": [
+    "PLT-hylewe",
+    "PLF-hylewe",
+    "S01",
+    "S03",
+    "S08",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "",
+   "bloom_region": "фото цветения в Алматинской обл. (Плантариум)",
+   "ile_alatau": true,
+   "height_cm": null,
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "находок в GBIF в рамке Алматы: 9",
+   "sources_by_field": {
+    "ru": [
+     "PLT-hylewe"
+    ],
+    "bloom": [
+     "PLF-hylewe"
+    ],
+    "light": [
+     "PLT-hylewe"
+    ],
+    "water": [
+     "PLT-hylewe"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "ile_alatau": [
+     "S08",
+     "PLT-hylewe"
+    ],
+    "notes": [
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "lavang",
+   "ru": "Лаванда узколистная",
+   "kk": "",
+   "latin": "Lavandula angustifolia",
+   "type": "многолетник",
+   "bloom": [
+    6,
+    7,
+    8
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": false,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-lavang",
+    "MBG-lavang",
+    "PFAF-lavang",
+    "S01",
+    "S03",
+    "S04",
+    "S09"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Lamiaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    60,
+    90
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода); используется в озеленении Алматы (акимат, 2025)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-lavang"
+    ],
+    "bloom": [
+     "MBG-lavang"
+    ],
+    "light": [
+     "MBG-lavang",
+     "PFAF-lavang",
+     "PLT-lavang"
+    ],
+    "water": [
+     "MBG-lavang"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-lavang"
+    ],
+    "notes": [
+     "S04",
+     "S09"
+    ]
+   }
+  },
+  {
+   "id": "echpur",
+   "ru": "Эхинацея пурпурная",
+   "kk": "",
+   "latin": "Echinacea purpurea",
+   "type": "многолетник",
+   "bloom": [
+    6,
+    7,
+    8
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": false,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-echpur",
+    "MBG-echpur",
+    "PFAF-echpur",
+    "S01",
+    "S03",
+    "S04",
+    "S09"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Asteraceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    60,
+    150
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; используется в озеленении Алматы (акимат, 2025)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-echpur"
+    ],
+    "bloom": [
+     "MBG-echpur"
+    ],
+    "light": [
+     "MBG-echpur",
+     "PFAF-echpur",
+     "PLT-echpur"
+    ],
+    "water": [
+     "MBG-echpur"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-echpur"
+    ],
+    "notes": [
+     "S04",
+     "S09"
+    ]
+   }
+  },
+  {
+   "id": "rudful",
+   "ru": "Рудбекия блестящая",
+   "kk": "",
+   "latin": "Rudbeckia fulgida",
+   "type": "многолетник",
+   "bloom": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": false,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-rudful",
+    "MBG-rudful",
+    "S01",
+    "S03",
+    "S04"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Asteraceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    60,
+    90
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-rudful"
+    ],
+    "bloom": [
+     "MBG-rudful"
+    ],
+    "light": [
+     "MBG-rudful"
+    ],
+    "water": [
+     "MBG-rudful"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-rudful"
+    ],
+    "notes": [
+     "S04"
+    ]
+   }
+  },
+  {
+   "id": "agafoe",
+   "ru": "Многоколосник фенхельный",
+   "kk": "",
+   "latin": "Agastache foeniculum",
+   "type": "многолетник",
+   "bloom": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": false,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-agafoe",
+    "MBG-agafoe",
+    "PFAF-agafoe",
+    "S01",
+    "S03",
+    "S04"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Lamiaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    60,
+    120
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators (на уровне рода)",
+   "sources_by_field": {
+    "ru": [
+     "PLT-agafoe"
+    ],
+    "bloom": [
+     "MBG-agafoe"
+    ],
+    "light": [
+     "MBG-agafoe",
+     "PFAF-agafoe"
+    ],
+    "water": [
+     "MBG-agafoe"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-agafoe"
+    ],
+    "notes": [
+     "S04"
+    ]
+   }
+  },
+  {
+   "id": "hylspe",
+   "ru": "Очитник видный",
+   "kk": "",
+   "latin": "Hylotelephium spectabile",
+   "type": "многолетник",
+   "bloom": [
+    8,
+    9,
+    10
+   ],
+   "sun": "солнце",
+   "water": "низкий",
+   "native": false,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-hylspe",
+    "MBG-hylspe",
+    "PFAF-hylspe",
+    "S01",
+    "S03",
+    "S04",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Crassulaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    45,
+    60
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 1",
+   "sources_by_field": {
+    "ru": [
+     "PLT-hylspe"
+    ],
+    "bloom": [
+     "MBG-hylspe"
+    ],
+    "light": [
+     "MBG-hylspe",
+     "PFAF-hylspe",
+     "PLT-hylspe"
+    ],
+    "water": [
+     "MBG-hylspe"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-hylspe"
+    ],
+    "notes": [
+     "S04",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "zinele",
+   "ru": "Цинния изящная",
+   "kk": "",
+   "latin": "Zinnia elegans",
+   "type": "однолетник",
+   "bloom": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": false,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-zinele",
+    "MBG-zinele",
+    "S01",
+    "S03",
+    "S04",
+    "S02"
+   ],
+   "light": [
+    "солнце"
+   ],
+   "family": "Asteraceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    30,
+    120
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; находок в GBIF в рамке Алматы: 1",
+   "sources_by_field": {
+    "ru": [
+     "PLT-zinele"
+    ],
+    "bloom": [
+     "MBG-zinele"
+    ],
+    "light": [
+     "MBG-zinele",
+     "PLT-zinele"
+    ],
+    "water": [
+     "MBG-zinele"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-zinele"
+    ],
+    "notes": [
+     "S04",
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "anehup",
+   "ru": "Ветреница хубэйская",
+   "kk": "",
+   "latin": "Anemone hupehensis",
+   "type": "многолетник",
+   "bloom": [
+    8,
+    9
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": false,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки"
+   ],
+   "sources": [
+    "PLT-anehup",
+    "MBG-anehup",
+    "S01",
+    "S03",
+    "S04"
+   ],
+   "light": [
+    "солнце",
+    "полутень"
+   ],
+   "family": "Ranunculaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    45,
+    75
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators",
+   "sources_by_field": {
+    "ru": [
+     "PLT-anehup"
+    ],
+    "bloom": [
+     "MBG-anehup"
+    ],
+    "light": [
+     "MBG-anehup",
+     "PLT-anehup"
+    ],
+    "water": [
+     "MBG-anehup"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-anehup"
+    ],
+    "notes": [
+     "S04"
+    ]
+   }
+  },
+  {
+   "id": "hospla",
+   "ru": "Хоста подорожниковая",
+   "kk": "",
+   "latin": "Hosta plantaginea",
+   "type": "многолетник",
+   "bloom": [
+    8,
+    9
+   ],
+   "sun": "полутень",
+   "water": "средний",
+   "native": false,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-hospla",
+    "MBG-hospla",
+    "S01",
+    "S03",
+    "S02"
+   ],
+   "light": [
+    "полутень",
+    "тень"
+   ],
+   "family": "Asparagaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    30,
+    45
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "находок в GBIF в рамке Алматы: 1",
+   "sources_by_field": {
+    "ru": [
+     "PLT-hospla"
+    ],
+    "bloom": [
+     "MBG-hospla"
+    ],
+    "light": [
+     "MBG-hospla",
+     "PLT-hospla"
+    ],
+    "water": [
+     "MBG-hospla"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-hospla"
+    ],
+    "notes": [
+     "S02"
+    ]
+   }
+  },
+  {
+   "id": "ajurep",
+   "ru": "Живучка ползучая",
+   "kk": "",
+   "latin": "Ajuga reptans",
+   "type": "многолетник",
+   "bloom": [
+    5,
+    6
+   ],
+   "sun": "солнце",
+   "water": "средний",
+   "native": false,
+   "pollinators": [
+    "шмели",
+    "медоносная пчела",
+    "одиночные пчёлы",
+    "журчалки",
+    "бабочки"
+   ],
+   "sources": [
+    "PLT-ajurep",
+    "MBG-ajurep",
+    "PFAF-ajurep",
+    "S01",
+    "S03",
+    "S04",
+    "S05",
+    "S07"
+   ],
+   "light": [
+    "солнце",
+    "полутень",
+    "тень"
+   ],
+   "family": "Lamiaceae",
+   "bloom_region": "Сент-Луис, США (MBG)",
+   "ile_alatau": false,
+   "height_cm": [
+    15,
+    25
+   ],
+   "toxic": false,
+   "toxic_note": "",
+   "notes": "в списке RHS Plants for Pollinators; MBG отмечает вид как инвазивный в части США; в Чёрной книге Алматинской обл. его нет — сажать в ограниченных куртинах",
+   "sources_by_field": {
+    "ru": [
+     "PLT-ajurep"
+    ],
+    "bloom": [
+     "MBG-ajurep"
+    ],
+    "light": [
+     "MBG-ajurep",
+     "PFAF-ajurep",
+     "PLT-ajurep"
+    ],
+    "water": [
+     "MBG-ajurep"
+    ],
+    "native": [
+     "S01"
+    ],
+    "pollinators": [
+     "S03"
+    ],
+    "height_cm": [
+     "MBG-ajurep"
+    ],
+    "notes": [
+     "S04",
+     "S05",
+     "MBG-ajurep",
+     "S07"
+    ]
+   }
+  }
+ ],
+ "sets": {
+  "sun": [
+   "pruarm",
+   "cicint"
+  ],
+  "partial": [
+   "pruarm",
+   "lamalb"
+  ],
+  "shade": [
+   "glehed",
+   "ajurep",
+   "hospla"
+  ]
+ },
+ "coverage": {
+  "sun": {
+   "candidates": 48,
+   "covered": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "missing": [],
+   "share": 1.0,
+   "method": "exact",
+   "greedy_size": 2,
+   "greedy": [
+    "cicint",
+    "pruarm"
+   ],
+   "per_month": {
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1,
+    "10": 1
+   }
+  },
+  "partial": {
+   "candidates": 30,
+   "covered": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "missing": [],
+   "share": 1.0,
+   "method": "exact",
+   "greedy_size": 2,
+   "greedy": [
+    "lamalb",
+    "pruarm"
+   ],
+   "per_month": {
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1,
+    "10": 1
+   }
+  },
+  "shade": {
+   "candidates": 3,
+   "covered": [
+    3,
+    4,
+    5,
+    6,
+    8,
+    9
+   ],
+   "missing": [
+    7,
+    10
+   ],
+   "share": 0.75,
+   "method": "exact",
+   "greedy_size": 3,
+   "greedy": [
+    "glehed",
+    "hospla",
+    "ajurep"
+   ],
+   "per_month": {
+    "3": 1,
+    "4": 1,
+    "5": 2,
+    "6": 1,
+    "7": 0,
+    "8": 1,
+    "9": 1,
+    "10": 0
+   }
+  }
+ },
+ "sets_need2": {
+  "sun": [
+   "pruarm",
+   "salcap",
+   "cicint",
+   "lamalb"
+  ],
+  "partial": [
+   "pruarm",
+   "salcap",
+   "lamalb",
+   "lytsal",
+   "orivul"
+  ],
+  "shade": [
+   "glehed",
+   "ajurep",
+   "hospla"
+  ]
+ },
+ "coverage_need2": {
+  "sun": {
+   "covered": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "missing": [],
+   "share": 1.0,
+   "method": "exact",
+   "per_month": {
+    "3": 2,
+    "4": 2,
+    "5": 2,
+    "6": 2,
+    "7": 2,
+    "8": 2,
+    "9": 2,
+    "10": 2
+   }
+  },
+  "partial": {
+   "covered": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "missing": [],
+   "share": 1.0,
+   "method": "exact",
+   "per_month": {
+    "3": 2,
+    "4": 2,
+    "5": 2,
+    "6": 2,
+    "7": 3,
+    "8": 3,
+    "9": 3,
+    "10": 2
+   }
+  },
+  "shade": {
+   "covered": [
+    5
+   ],
+   "missing": [
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "share": 0.125,
+   "method": "exact",
+   "per_month": {
+    "3": 1,
+    "4": 1,
+    "5": 2,
+    "6": 1,
+    "7": 0,
+    "8": 1,
+    "9": 1,
+    "10": 0
+   }
+  }
+ },
+ "site_sets": {
+  "school": {
+   "sun": {
+    "profile": "school",
+    "ids": [
+     "croala",
+     "tusfar",
+     "allsch",
+     "cicint",
+     "lamalb"
+    ],
+    "covered": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "missing": [],
+    "method": "exact",
+    "relaxed": false,
+    "need": 2,
+    "per_month": {
+     "3": 2,
+     "4": 2,
+     "5": 3,
+     "6": 2,
+     "7": 2,
+     "8": 2,
+     "9": 2,
+     "10": 2
+    }
+   },
+   "partial": {
+    "profile": "school",
+    "ids": [
+     "tusfar",
+     "crotom",
+     "allsch",
+     "lamalb",
+     "lytsal",
+     "orivul"
+    ],
+    "covered": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "missing": [],
+    "method": "exact",
+    "relaxed": false,
+    "need": 2,
+    "per_month": {
+     "3": 2,
+     "4": 2,
+     "5": 3,
+     "6": 2,
+     "7": 3,
+     "8": 3,
+     "9": 3,
+     "10": 2
+    }
+   },
+   "shade": {
+    "profile": "school",
+    "ids": [
+     "ajurep",
+     "hospla"
+    ],
+    "covered": [],
+    "missing": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "method": "exact",
+    "relaxed": false,
+    "need": 2,
+    "per_month": {
+     "3": 0,
+     "4": 0,
+     "5": 1,
+     "6": 1,
+     "7": 0,
+     "8": 1,
+     "9": 1,
+     "10": 0
+    }
+   }
+  },
+  "lawn": {
+   "sun": {
+    "profile": "lawn",
+    "ids": [
+     "tusfar",
+     "glehed",
+     "cicint",
+     "lamalb"
+    ],
+    "covered": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "missing": [],
+    "method": "exact",
+    "relaxed": false,
+    "need": 2,
+    "per_month": {
+     "3": 2,
+     "4": 2,
+     "5": 3,
+     "6": 2,
+     "7": 2,
+     "8": 2,
+     "9": 2,
+     "10": 2
+    }
+   },
+   "partial": {
+    "profile": "lawn",
+    "ids": [
+     "tusfar",
+     "glehed",
+     "lamalb",
+     "achmil",
+     "orivul"
+    ],
+    "covered": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "missing": [],
+    "method": "exact",
+    "relaxed": false,
+    "need": 2,
+    "per_month": {
+     "3": 2,
+     "4": 2,
+     "5": 2,
+     "6": 2,
+     "7": 3,
+     "8": 3,
+     "9": 3,
+     "10": 2
+    }
+   },
+   "shade": {
+    "profile": "lawn",
+    "ids": [
+     "glehed",
+     "ajurep",
+     "hospla"
+    ],
+    "covered": [
+     5
+    ],
+    "missing": [
+     3,
+     4,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "method": "exact",
+    "relaxed": true,
+    "need": 2,
+    "per_month": {
+     "3": 1,
+     "4": 1,
+     "5": 2,
+     "6": 1,
+     "7": 0,
+     "8": 1,
+     "9": 1,
+     "10": 0
+    }
+   }
+  },
+  "default": {
+   "sun": {
+    "profile": "default",
+    "ids": [
+     "tusfar",
+     "glehed",
+     "cicint",
+     "lamalb"
+    ],
+    "covered": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "missing": [],
+    "method": "exact",
+    "relaxed": false,
+    "need": 2,
+    "per_month": {
+     "3": 2,
+     "4": 2,
+     "5": 3,
+     "6": 2,
+     "7": 2,
+     "8": 2,
+     "9": 2,
+     "10": 2
+    }
+   },
+   "partial": {
+    "profile": "default",
+    "ids": [
+     "tusfar",
+     "glehed",
+     "lamalb",
+     "lytsal",
+     "orivul"
+    ],
+    "covered": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "missing": [],
+    "method": "exact",
+    "relaxed": false,
+    "need": 2,
+    "per_month": {
+     "3": 2,
+     "4": 2,
+     "5": 3,
+     "6": 2,
+     "7": 3,
+     "8": 3,
+     "9": 3,
+     "10": 2
+    }
+   },
+   "shade": {
+    "profile": "default",
+    "ids": [
+     "glehed",
+     "ajurep",
+     "hospla"
+    ],
+    "covered": [
+     5
+    ],
+    "missing": [
+     3,
+     4,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "method": "exact",
+    "relaxed": false,
+    "need": 2,
+    "per_month": {
+     "3": 1,
+     "4": 1,
+     "5": 2,
+     "6": 1,
+     "7": 0,
+     "8": 1,
+     "9": 1,
+     "10": 0
+    }
+   }
+  }
+ },
+ "site_profiles": {
+  "school": "Школа или детский сад: цветник без растений с пометкой о токсичности (RHS, Плантариум)",
+  "lawn": "Газон: луговые многолетники и луковичные местной флоры, полив не выше среднего",
+  "default": "Общественная территория: цветник из травянистых и луковичных видов"
+ },
+ "avoid": [
+  {
+   "latin": "Acer negundo",
+   "ru": "Клён американский (клён ясенелистный)",
+   "kk": "Американдық үйеңкі",
+   "why_tempting": "быстро растёт, часто сажают в городе",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Robinia pseudoacacia",
+   "ru": "Робиния лжеакация",
+   "kk": "Ақ робиния",
+   "why_tempting": "медонос",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Tilia cordata",
+   "ru": "Липа сердцевидная (липа мелколистная)",
+   "kk": "Өзекті жөкеағашы",
+   "why_tempting": "медонос",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Amorpha fruticosa",
+   "ru": "Аморфа кустарниковая",
+   "kk": "Бұталы аморфа",
+   "why_tempting": "медонос, живая изгородь",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Caragana arborescens",
+   "ru": "Карагана древовидная (жёлтая акация)",
+   "kk": "Ағаштүсті қараған",
+   "why_tempting": "живая изгородь, цветёт весной",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Asclepias syriaca",
+   "ru": "Ваточник сирийский",
+   "kk": "Сириялық ваточник",
+   "why_tempting": "привлекает бабочек",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Impatiens glandulifera",
+   "ru": "Недотрога железконосная",
+   "kk": "",
+   "why_tempting": "привлекает шмелей",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Oenothera biennis",
+   "ru": "Энотера двулетняя",
+   "kk": "Екіжылдық есекшөп",
+   "why_tempting": "декоративное",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Leucanthemum vulgare",
+   "ru": "Нивяник обыкновенный",
+   "kk": "Кәдімгі нивяник",
+   "why_tempting": "луговая «ромашка» в семенных смесях",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Saponaria officinalis",
+   "ru": "Мыльнянка лекарственная",
+   "kk": "Дәрілік сабыншөп",
+   "why_tempting": "декоративное",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Trifolium incarnatum",
+   "ru": "Клевер мясо-красный",
+   "kk": "Қызыл беде",
+   "why_tempting": "сидерат и медонос",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Rosa canina",
+   "ru": "Шиповник собачий",
+   "kk": "Итмұрын раушаны",
+   "why_tempting": "живая изгородь",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Syringa vulgaris",
+   "ru": "Сирень обыкновенная",
+   "kk": "Кәдімгі сирень",
+   "why_tempting": "декоративное",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Ribes aureum",
+   "ru": "Смородина золотистая",
+   "kk": "Сарғылт қарақат",
+   "why_tempting": "живая изгородь, цветёт весной",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Prunus cerasifera",
+   "ru": "Слива вишненосная (алыча)",
+   "kk": "Қараөрік",
+   "why_tempting": "цветёт рано",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Sambucus nigra",
+   "ru": "Бузина чёрная",
+   "kk": "Қара бузина",
+   "why_tempting": "декоративное",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Campanula latifolia",
+   "ru": "Колокольчик широколистный",
+   "kk": "",
+   "why_tempting": "декоративное",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Symphytum caucasicum",
+   "ru": "Окопник кавказский",
+   "kk": "Кавказ майтамыры",
+   "why_tempting": "привлекает шмелей",
+   "sources": [
+    "S07"
+   ]
+  },
+  {
+   "latin": "Ambrosia artemisiifolia",
+   "ru": "Амброзия полыннолистная",
+   "kk": "Жусанжапырақ ойраншөп",
+   "why_tempting": "сорняк-аллерген",
+   "sources": [
+    "S07"
+   ]
+  }
+ ],
+ "site_kind_profile": {
+  "school": "school",
+  "kindergarten": "school",
+  "lawn": "lawn",
+  "university": "default",
+  "college": "default",
+  "hospital": "default",
+  "clinic": "default",
+  "other_public": "default"
+ },
+ "sources": {
+  "S01": {
+   "title": "World Checklist of Vascular Plants (WCVP) — распространение видов, через GBIF Species API",
+   "url": "https://api.gbif.org/v1/species/{key}/distributions",
+   "accessed": "2026-11-30",
+   "publisher": "Royal Botanic Gardens, Kew; GBIF",
+   "what": "местный ли вид: запись TDWG:KAZ (Казахстан) с источником WCVP без пометки INTRODUCED = местный; INTRODUCED или нет записи = не местный"
+  },
+  "S02": {
+   "title": "GBIF Occurrence Search API: находки вида в рамке Алматы 43.15–43.35° с. ш., 76.75–77.10° в. д.",
+   "url": "https://api.gbif.org/v1/occurrence/search?taxonKey={key}&decimalLatitude=43.15,43.35&decimalLongitude=76.75,77.10&limit=0",
+   "accessed": "2026-11-30",
+   "publisher": "GBIF.org",
+   "what": "число находок вида в рамке Алматы (все годы, все типы записей) — для заметки, не для отбора"
+  },
+  "S03": {
+   "title": "Global Biotic Interactions (GloBI) API: посещения цветков насекомыми",
+   "url": "https://api.globalbioticinteractions.org/interaction?targetTaxon={латынь}&interactionType=visitsFlowersOf&interactionType=pollinates",
+   "accessed": "2026-11-30",
+   "publisher": "GloBI (Poelen et al. 2014, Ecological Informatics 24:148–159)",
+   "what": "группы опылителей: шмели (Bombus), медоносная пчела (Apis), одиночные пчёлы (прочие Anthophila), журчалки (Syrphidae), бабочки (Lepidoptera) — группа указана, если в GloBI есть ≥1 запись посещения цветков вида. Записи в основном из Европы и Северной Америки"
+  },
+  "S04": {
+   "title": "RHS Plants for Pollinators: Garden plants (PDF)",
+   "url": "https://www.rhs.org.uk/science/pdf/conservation-and-biodiversity/wildlife/plants-for-pollinators-garden-plants.pdf",
+   "accessed": "2026-11-30",
+   "publisher": "Royal Horticultural Society",
+   "what": "вид или род в списке садовых растений, полезных опылителям"
+  },
+  "S05": {
+   "title": "RHS Plants for Pollinators: British wildflowers (PDF)",
+   "url": "https://www.rhs.org.uk/science/pdf/conservation-and-biodiversity/wildlife/plants-for-pollinators-wildflowers.pdf",
+   "accessed": "2026-11-30",
+   "publisher": "Royal Horticultural Society",
+   "what": "вид в списке дикорастущих растений, полезных опылителям"
+  },
+  "S06": {
+   "title": "RHS: Potentially harmful garden plants",
+   "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+   "accessed": "2026-11-30",
+   "publisher": "Royal Horticultural Society",
+   "what": "токсичность: род в списке потенциально вредных растений (категории A–C, A — самые опасные); такие виды не ставим у школ"
+  },
+  "S07": {
+   "title": "Ситпаева Г.Т., Зверев Н.Е., Масалова В.А. и др. Чёрная книга Алматинской области. Алматы, 2023. 156 с.",
+   "url": "https://botsad.kz/files/pub/black.pdf",
+   "accessed": "2026-11-30",
+   "publisher": "Институт ботаники и фитоинтродукции МЭПР РК",
+   "what": "71 инвазионный вид Алматинской обл. (оглавление) — их не рекомендуем; Lonicera tatarica названа аборигенным кустарником (с. 29 текста PDF); абрикос и яблоня Сиверса — краснокнижные"
+  },
+  "S08": {
+   "title": "Казенас В.Л. Растения Илейского (Заилийского) Алатау в фотографиях. Алматы, 2022",
+   "url": "https://herba.msu.ru/shipunov/school/books/kazenas2022_rast_ilejsk_alatau_foto.pdf",
+   "accessed": "2026-11-30",
+   "publisher": "В.Л. Казенас",
+   "what": "вид сфотографирован в Илейском Алатау (список 335 видов); в списке есть и заносные виды, поэтому для «местный» не используем"
+  },
+  "S09": {
+   "title": "Многолетние растения: как по-новому будут озеленять Алматы (13.05.2025)",
+   "url": "https://www.nur.kz/society/2244441-mnogoletnie-rasteniya-kak-po-novomu-budut-ozelenyat-almaty-foto/",
+   "accessed": "2026-11-30",
+   "publisher": "NUR.KZ со ссылкой на акимат Алматы",
+   "what": "в озеленении Алматы используют эхинацею, лаванду, шалфей, розы, лилейник; тюльпаны цветут до середины мая"
+  },
+  "PLT-croala": {
+   "title": "Плантариум: Crocus alatavicus",
+   "url": "https://www.plantarium.ru/page/view/item/12054.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PLF-croala": {
+   "title": "Плантариум: фото цветения Crocus alatavicus в Алматинской обл.",
+   "url": "https://www.plantarium.ru/page/image/id/789850.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "13 фото с подписью о цветении в Алматинской обл. (ниже 1800 м или без высоты), месяцы съёмки 2-3; id фото: 789850, 789849, 789848, 789847, 433103, 433102, 408547, 408546"
+  },
+  "PLT-crotom": {
+   "title": "Плантариум: Crocus tommasinianus",
+   "url": "https://www.plantarium.ru/page/view/item/48969.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-crotom": {
+   "title": "Missouri Botanical Garden Plant Finder: Crocus tommasinianus",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=244106",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLT-tusfar": {
+   "title": "Плантариум: Tussilago farfara",
+   "url": "https://www.plantarium.ru/page/view/item/39641.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PFAF-tusfar": {
+   "title": "Plants For A Future: Tussilago farfara",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Tussilago+farfara",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-salcap": {
+   "title": "Плантариум: Salix caprea",
+   "url": "https://www.plantarium.ru/page/view/item/33010.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-salcap": {
+   "title": "Missouri Botanical Garden Plant Finder: Salix caprea",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=286792",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-salcap": {
+   "title": "Plants For A Future: Salix caprea",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Salix+caprea",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-pruarm": {
+   "title": "Плантариум: Prunus armeniaca",
+   "url": "https://www.plantarium.ru/page/view/item/3725.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PFAF-pruarm": {
+   "title": "Plants For A Future: Prunus armeniaca",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Prunus+armeniaca",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-musarm": {
+   "title": "Плантариум: Muscari armeniacum",
+   "url": "https://www.plantarium.ru/page/view/item/131943.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-musarm": {
+   "title": "Missouri Botanical Garden Plant Finder: Muscari armeniacum",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=282356",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLT-glehed": {
+   "title": "Плантариум: Glechoma hederacea",
+   "url": "https://www.plantarium.ru/page/view/item/17615.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PFAF-glehed": {
+   "title": "Plants For A Future: Glechoma hederacea",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Glechoma+hederacea",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-lamalb": {
+   "title": "Плантариум: Lamium album",
+   "url": "https://www.plantarium.ru/page/view/item/21936.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PFAF-lamalb": {
+   "title": "Plants For A Future: Lamium album",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Lamium+album",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-prupad": {
+   "title": "Плантариум: Prunus padus",
+   "url": "https://www.plantarium.ru/page/view/item/26632.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-prupad": {
+   "title": "Missouri Botanical Garden Plant Finder: Prunus padus",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=286450",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-prupad": {
+   "title": "Plants For A Future: Prunus padus",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Prunus+padus",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-malsie": {
+   "title": "Плантариум: Malus sieversii",
+   "url": "https://www.plantarium.ru/page/view/item/23675.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PFAF-malsie": {
+   "title": "Plants For A Future: Malus sieversii",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Malus+sieversii",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLF-malsie": {
+   "title": "Плантариум: фото цветения Malus sieversii в Алматинской обл.",
+   "url": "https://www.plantarium.ru/page/image/id/833637.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "2 фото с подписью о цветении в Алматинской обл. (ниже 1800 м или без высоты), месяцы съёмки 5; id фото: 833637, 833636"
+  },
+  "PLT-allsch": {
+   "title": "Плантариум: Allium schoenoprasum",
+   "url": "https://www.plantarium.ru/page/view/item/2169.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-allsch": {
+   "title": "Missouri Botanical Garden Plant Finder: Allium schoenoprasum",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=282062",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-allsch": {
+   "title": "Plants For A Future: Allium schoenoprasum",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Allium+schoenoprasum",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-lontat": {
+   "title": "Плантариум: Lonicera tatarica",
+   "url": "https://www.plantarium.ru/page/view/item/23205.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-lontat": {
+   "title": "Missouri Botanical Garden Plant Finder: Lonicera tatarica",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=278951",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLT-salnem": {
+   "title": "Плантариум: Salvia nemorosa",
+   "url": "https://www.plantarium.ru/page/view/item/33515.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-salnem": {
+   "title": "Missouri Botanical Garden Plant Finder: Salvia nemorosa",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=281423",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLT-trirep": {
+   "title": "Плантариум: Trifolium repens",
+   "url": "https://www.plantarium.ru/page/view/item/39033.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-trirep": {
+   "title": "Missouri Botanical Garden Plant Finder: Trifolium repens",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=280497",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-trirep": {
+   "title": "Plants For A Future: Trifolium repens",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Trifolium+repens",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-tripra": {
+   "title": "Плантариум: Trifolium pratense",
+   "url": "https://www.plantarium.ru/page/view/item/39025.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PFAF-tripra": {
+   "title": "Plants For A Future: Trifolium pratense",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Trifolium+pratense",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-lotcor": {
+   "title": "Плантариум: Lotus corniculatus",
+   "url": "https://www.plantarium.ru/page/view/item/23248.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PFAF-lotcor": {
+   "title": "Plants For A Future: Lotus corniculatus",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Lotus+corniculatus",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-echvul": {
+   "title": "Плантариум: Echium vulgare",
+   "url": "https://www.plantarium.ru/page/view/item/13958.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-echvul": {
+   "title": "Missouri Botanical Garden Plant Finder: Echium vulgare",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277970",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-echvul": {
+   "title": "Plants For A Future: Echium vulgare",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Echium+vulgare",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLF-echvul": {
+   "title": "Плантариум: фото цветения Echium vulgare в Алматинской обл.",
+   "url": "https://www.plantarium.ru/page/image/id/762828.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "2 фото с подписью о цветении в Алматинской обл. (ниже 1800 м или без высоты), месяцы съёмки 6,8; id фото: 762828, 8471"
+  },
+  "PLT-astalp": {
+   "title": "Плантариум: Aster alpinus",
+   "url": "https://www.plantarium.ru/page/view/item/4464.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-astalp": {
+   "title": "Missouri Botanical Garden Plant Finder: Aster alpinus",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277145",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLT-linper": {
+   "title": "Плантариум: Linum perenne",
+   "url": "https://www.plantarium.ru/page/view/item/23023.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-linper": {
+   "title": "Missouri Botanical Garden Plant Finder: Linum perenne",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=282465",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-linper": {
+   "title": "Plants For A Future: Linum perenne",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Linum+perenne",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-camglo": {
+   "title": "Плантариум: Campanula glomerata",
+   "url": "https://www.plantarium.ru/page/view/item/7896.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-camglo": {
+   "title": "Missouri Botanical Garden Plant Finder: Campanula glomerata",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=278808",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-camglo": {
+   "title": "Plants For A Future: Campanula glomerata",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Campanula+glomerata",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLF-camglo": {
+   "title": "Плантариум: фото цветения Campanula glomerata в Алматинской обл.",
+   "url": "https://www.plantarium.ru/page/image/id/680126.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "1 фото с подписью о цветении в Алматинской обл. (ниже 1800 м или без высоты), месяцы съёмки 7; id фото: 680126"
+  },
+  "PLT-gerpra": {
+   "title": "Плантариум: Geranium pratense",
+   "url": "https://www.plantarium.ru/page/view/item/17505.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-gerpra": {
+   "title": "Missouri Botanical Garden Plant Finder: Geranium pratense",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=297660",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-gerpra": {
+   "title": "Plants For A Future: Geranium pratense",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Geranium+pratense",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLF-gerpra": {
+   "title": "Плантариум: фото цветения Geranium pratense в Алматинской обл.",
+   "url": "https://www.plantarium.ru/page/image/id/7058.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "1 фото с подписью о цветении в Алматинской обл. (ниже 1800 м или без высоты), месяцы съёмки 8; id фото: 7058"
+  },
+  "PLT-symoff": {
+   "title": "Плантариум: Symphytum officinale",
+   "url": "https://www.plantarium.ru/page/view/item/37219.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-symoff": {
+   "title": "Missouri Botanical Garden Plant Finder: Symphytum officinale",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277977",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-symoff": {
+   "title": "Plants For A Future: Symphytum officinale",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Symphytum+officinale",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-ererob": {
+   "title": "Плантариум: Eremurus robustus",
+   "url": "https://www.plantarium.ru/page/view/item/14934.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-ererob": {
+   "title": "Missouri Botanical Garden Plant Finder: Eremurus robustus",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=282344",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-ererob": {
+   "title": "Plants For A Future: Eremurus robustus",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Eremurus+robustus",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLF-ererob": {
+   "title": "Плантариум: фото цветения Eremurus robustus в Алматинской обл.",
+   "url": "https://www.plantarium.ru/page/image/id/422675.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "4 фото с подписью о цветении в Алматинской обл. (ниже 1800 м или без высоты), месяцы съёмки 6; id фото: 422675, 267849, 264636, 262816"
+  },
+  "PLT-achmil": {
+   "title": "Плантариум: Achillea millefolium",
+   "url": "https://www.plantarium.ru/page/view/item/319.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-achmil": {
+   "title": "Missouri Botanical Garden Plant Finder: Achillea millefolium",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277129",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-achmil": {
+   "title": "Plants For A Future: Achillea millefolium",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Achillea+millefolium",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-hypper": {
+   "title": "Плантариум: Hypericum perforatum",
+   "url": "https://www.plantarium.ru/page/view/item/20521.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-hypper": {
+   "title": "Missouri Botanical Garden Plant Finder: Hypericum perforatum",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=279201",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-hypper": {
+   "title": "Plants For A Future: Hypericum perforatum",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Hypericum+perforatum",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-orivul": {
+   "title": "Плантариум: Origanum vulgare",
+   "url": "https://www.plantarium.ru/page/view/item/25797.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-orivul": {
+   "title": "Missouri Botanical Garden Plant Finder: Origanum vulgare",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=281411",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-orivul": {
+   "title": "Plants For A Future: Origanum vulgare",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Origanum+vulgare",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLF-orivul": {
+   "title": "Плантариум: фото цветения Origanum vulgare в Алматинской обл.",
+   "url": "https://www.plantarium.ru/page/image/id/48975.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "3 фото с подписью о цветении в Алматинской обл. (ниже 1800 м или без высоты), месяцы съёмки 8-9; id фото: 48975, 48972, 7053"
+  },
+  "PLT-inuhel": {
+   "title": "Плантариум: Inula helenium",
+   "url": "https://www.plantarium.ru/page/view/item/20631.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-inuhel": {
+   "title": "Missouri Botanical Garden Plant Finder: Inula helenium",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277211",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-inuhel": {
+   "title": "Plants For A Future: Inula helenium",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Inula+helenium",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-echrit": {
+   "title": "Плантариум: Echinops ritro",
+   "url": "https://www.plantarium.ru/page/view/item/46731.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-echrit": {
+   "title": "Missouri Botanical Garden Plant Finder: Echinops ritro",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277311",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-echrit": {
+   "title": "Plants For A Future: Echinops ritro",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Echinops+ritro",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-erypla": {
+   "title": "Плантариум: Eryngium planum",
+   "url": "https://www.plantarium.ru/page/view/item/15266.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-erypla": {
+   "title": "Missouri Botanical Garden Plant Finder: Eryngium planum",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=275988",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-erypla": {
+   "title": "Plants For A Future: Eryngium planum",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Eryngium+planum",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-verspi": {
+   "title": "Плантариум: Veronica spicata",
+   "url": "https://www.plantarium.ru/page/view/item/40286.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-verspi": {
+   "title": "Missouri Botanical Garden Plant Finder: Veronica spicata",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=299638",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLT-censca": {
+   "title": "Плантариум: Centaurea scabiosa",
+   "url": "https://www.plantarium.ru/page/view/item/9558.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PFAF-censca": {
+   "title": "Plants For A Future: Centaurea scabiosa",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Centaurea+scabiosa",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-knaarv": {
+   "title": "Плантариум: Knautia arvensis",
+   "url": "https://www.plantarium.ru/page/view/item/21576.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PFAF-knaarv": {
+   "title": "Plants For A Future: Knautia arvensis",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Knautia+arvensis",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-meloff": {
+   "title": "Плантариум: Melilotus officinalis",
+   "url": "https://www.plantarium.ru/page/view/item/121221.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PFAF-meloff": {
+   "title": "Plants For A Future: Melilotus officinalis",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Melilotus+officinalis",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-cicint": {
+   "title": "Плантариум: Cichorium intybus",
+   "url": "https://www.plantarium.ru/page/view/item/10463.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-cicint": {
+   "title": "Missouri Botanical Garden Plant Finder: Cichorium intybus",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277301",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-cicint": {
+   "title": "Plants For A Future: Cichorium intybus",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Cichorium+intybus",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-galver": {
+   "title": "Плантариум: Galium verum",
+   "url": "https://www.plantarium.ru/page/view/item/17124.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-galver": {
+   "title": "Missouri Botanical Garden Plant Finder: Galium verum",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=286667",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-galver": {
+   "title": "Plants For A Future: Galium verum",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Galium+verum",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLF-galver": {
+   "title": "Плантариум: фото цветения Galium verum в Алматинской обл.",
+   "url": "https://www.plantarium.ru/page/image/id/857277.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "1 фото с подписью о цветении в Алматинской обл. (ниже 1800 м или без высоты), месяцы съёмки 6; id фото: 857277"
+  },
+  "PLT-lytsal": {
+   "title": "Плантариум: Lythrum salicaria",
+   "url": "https://www.plantarium.ru/page/view/item/23556.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-lytsal": {
+   "title": "Missouri Botanical Garden Plant Finder: Lythrum salicaria",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=282500",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-lytsal": {
+   "title": "Plants For A Future: Lythrum salicaria",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Lythrum+salicaria",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-zizcli": {
+   "title": "Плантариум: Ziziphora clinopodioides",
+   "url": "https://www.plantarium.ru/page/view/item/41164.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PLF-zizcli": {
+   "title": "Плантариум: фото цветения Ziziphora clinopodioides в Алматинской обл.",
+   "url": "https://www.plantarium.ru/page/image/id/831410.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "4 фото с подписью о цветении в Алматинской обл. (ниже 1800 м или без высоты), месяцы съёмки 7-9; id фото: 831410, 680127, 73252, 7077"
+  },
+  "PLT-allcae": {
+   "title": "Плантариум: Allium caeruleum",
+   "url": "https://www.plantarium.ru/page/view/item/1934.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-allcae": {
+   "title": "Missouri Botanical Garden Plant Finder: Allium caeruleum",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=282298",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLF-allcae": {
+   "title": "Плантариум: фото цветения Allium caeruleum в Алматинской обл.",
+   "url": "https://www.plantarium.ru/page/image/id/214691.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "7 фото с подписью о цветении в Алматинской обл. (ниже 1800 м или без высоты), месяцы съёмки 7; id фото: 214691, 214690, 214689, 213986, 213985, 213984, 74424"
+  },
+  "PLT-hyltel": {
+   "title": "Плантариум: Hylotelephium telephium",
+   "url": "https://www.plantarium.ru/page/view/item/102233.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-hyltel": {
+   "title": "Missouri Botanical Garden Plant Finder: Hylotelephium telephium",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=279466",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLT-hylewe": {
+   "title": "Плантариум: Hylotelephium ewersii",
+   "url": "https://www.plantarium.ru/page/view/item/20393.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "PLF-hylewe": {
+   "title": "Плантариум: фото цветения Hylotelephium ewersii в Алматинской обл.",
+   "url": "https://www.plantarium.ru/page/image/id/422677.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "3 фото с подписью о цветении в Алматинской обл. (ниже 1800 м или без высоты), месяцы съёмки 9; id фото: 422677, 264945, 3497"
+  },
+  "PLT-lavang": {
+   "title": "Плантариум: Lavandula angustifolia",
+   "url": "https://www.plantarium.ru/page/view/item/22225.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-lavang": {
+   "title": "Missouri Botanical Garden Plant Finder: Lavandula angustifolia",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=281393",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-lavang": {
+   "title": "Plants For A Future: Lavandula angustifolia",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Lavandula+angustifolia",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-echpur": {
+   "title": "Плантариум: Echinacea purpurea",
+   "url": "https://www.plantarium.ru/page/view/item/13820.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-echpur": {
+   "title": "Missouri Botanical Garden Plant Finder: Echinacea purpurea",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277422",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-echpur": {
+   "title": "Plants For A Future: Echinacea purpurea",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Echinacea+purpurea",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-rudful": {
+   "title": "Плантариум: Rudbeckia fulgida",
+   "url": "https://www.plantarium.ru/page/view/item/49052.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-rudful": {
+   "title": "Missouri Botanical Garden Plant Finder: Rudbeckia fulgida",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277460",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLT-agafoe": {
+   "title": "Плантариум: Agastache foeniculum",
+   "url": "https://www.plantarium.ru/page/view/item/49043.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-agafoe": {
+   "title": "Missouri Botanical Garden Plant Finder: Agastache foeniculum",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=281382",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-agafoe": {
+   "title": "Plants For A Future: Agastache foeniculum",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Agastache+foeniculum",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-hylspe": {
+   "title": "Плантариум: Hylotelephium spectabile",
+   "url": "https://www.plantarium.ru/page/view/item/45730.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-hylspe": {
+   "title": "Missouri Botanical Garden Plant Finder: Hylotelephium spectabile",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=279422",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-hylspe": {
+   "title": "Plants For A Future: Hylotelephium spectabile",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Hylotelephium+spectabile",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  },
+  "PLT-zinele": {
+   "title": "Плантариум: Zinnia elegans",
+   "url": "https://www.plantarium.ru/page/view/item/41148.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-zinele": {
+   "title": "Missouri Botanical Garden Plant Finder: Zinnia elegans",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277260",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLT-anehup": {
+   "title": "Плантариум: Anemone hupehensis",
+   "url": "https://www.plantarium.ru/page/view/item/46228.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-anehup": {
+   "title": "Missouri Botanical Garden Plant Finder: Anemone hupehensis",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=286105",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLT-hospla": {
+   "title": "Плантариум: Hosta plantaginea",
+   "url": "https://www.plantarium.ru/page/view/item/20302.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-hospla": {
+   "title": "Missouri Botanical Garden Plant Finder: Hosta plantaginea",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=281890",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PLT-ajurep": {
+   "title": "Плантариум: Ajuga reptans",
+   "url": "https://www.plantarium.ru/page/view/item/1351.html",
+   "accessed": "2026-11-30",
+   "publisher": "Плантариум (plantarium.ru)",
+   "what": "русское название; экология (отношение к свету и влаге); особенности; Красные книги; флористические списки"
+  },
+  "MBG-ajurep": {
+   "title": "Missouri Botanical Garden Plant Finder: Ajuga reptans",
+   "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=281384",
+   "accessed": "2026-11-30",
+   "publisher": "Missouri Botanical Garden",
+   "what": "сроки цветения (Сент-Луис, США, зона 6), свет, полив, высота, Attracts"
+  },
+  "PFAF-ajurep": {
+   "title": "Plants For A Future: Ajuga reptans",
+   "url": "https://pfaf.org/user/Plant.aspx?LatinName=Ajuga+reptans",
+   "accessed": "2026-11-30",
+   "publisher": "Plants For A Future",
+   "what": "сроки цветения (Великобритания), свет, влажность почвы, высота, ареал"
+  }
+ },
+ "built_at": "2026-11-30T13:50:24+05:00"
+}
