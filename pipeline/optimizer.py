@@ -297,3 +297,157 @@ def scenario(net: Network, d: float, n: int = N_MAX, runs: int = 100, seed: int 
 def step_json(step: StepResult) -> Mapping:
     return {"step": step.step, "sites": list(step.sites), "n_sites": step.n_sites, "index": step.index,
             "joined": step.joined, "groups": list(step.groups), "chain": step.chain}
+
+
+# ---------- Отчёт для docs/evals/optimizer.md: python -m pipeline.optimizer --cache-dir data/snapshot ----------
+
+REPORT_N = (5, 10, 20)
+
+
+def _f(value: float) -> str:
+    return f"{value:.3f}".replace(".", ",")
+
+
+def _sort_like(steps: Sequence[StepResult]) -> tuple[int, int, int]:
+    """Насколько шаги похожи на сортировку: (шагов, где присоединённое больше, чем на прошлом шаге;
+    шагов, где слились 3+ группы; шагов, где крупнейшая слитая группа — не главная)."""
+    rises = sum(1 for a, b in zip(steps, steps[1:]) if b.joined > a.joined)
+    multi = sum(1 for s in steps if len(s.groups) >= 3)
+    main_sizes = [s.groups[0] for s in steps]
+    off_main = sum(1 for a, b in zip(main_sizes, main_sizes[1:]) if b < a)
+    return rises, multi, off_main
+
+
+def _probe_hypothesis_rows() -> list[str]:
+    """Шаги 11–20 пробы 8.3 (середины разрывов): какие группы слились и сколько компонент у кандидата."""
+    import probe_bridges as bridges  # scripts/ уже в sys.path (pipeline/config.py)
+    from pipeline.config import BBOX, SNAPSHOT_DIR, base
+    from pipeline import osm
+
+    payload = osm.load_green(SNAPSHOT_DIR)
+    patches = bridges.without_largest(base.collect_patches(payload["elements"], (base.HABITAT_TAGS,), BBOX))
+    labels = bridges.label_components(len(patches), base.pairs_within(patches, bridges.FLIGHT_M))
+    candidates = bridges.find_candidates(patches, labels, bridges.FLIGHT_M)
+    state = bridges.initial_state([1.0] * len(patches), labels)
+    steps = bridges.greedy(state, [c.links for c in candidates], 20)
+    rows, previous = [], bridges.index_of(state)
+    for number, step in enumerate(steps, start=1):
+        candidate = candidates[step.candidate]
+        rows.append(f"| {number} | {' + '.join(map(str, step.group_sizes))} | {len(candidate.links)} "
+                    f"| {_f(step.index_after - previous)} | {_f(step.index_after)} |")
+        previous = step.index_after
+    return rows
+
+
+def render_report(built, scenarios_m: Sequence[int] = (200, 300, 500), n: int = N_MAX,
+                  runs: int = 100, seed: int = 20261130) -> str:
+    import time
+    from datetime import datetime, timedelta, timezone
+
+    net, full_net = built.network("sparse"), built.network("full")
+    lines = [
+        "<!-- сгенерировано: python -m pipeline.optimizer --cache-dir data/snapshot -->",
+        f"Прогон: {datetime.now(timezone(timedelta(hours=5))):%Y-%m-%d %H:%M} UTC+5. "
+        f"Снимки OSM: зелёные зоны {built.green_snapshot}, площадки {built.sites_snapshot}. "
+        f"Пятен {len(built.patches)}, площадок {len(built.sites)}. Вес — по числу пятен, без нацпарка. "
+        f"Случайная база — {runs} прогонов, зерно {seed}.",
+        "",
+        "## Индекс при N площадках",
+        "| d, м | Компонент | N | До | Жадный с цепочками | Жадный без цепочек | Сортировка | "
+        "Случайный: медиана [p10; p90] |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    details, timing = {}, {}
+    for d in scenarios_m:
+        started = time.perf_counter()
+        before, components = before_stats(net, d)
+        with_chains = greedy(net, d, n)
+        singles = greedy(net, d, n, max_chain=1)
+        timing[d] = time.perf_counter() - started
+        sort_steps, bridgeable = sort_baseline(net, d, n)
+        rnd = summarize_random(random_runs(net, d, n, runs, seed))
+        details[d] = (before, with_chains, singles, sort_steps, bridgeable)
+        for k in REPORT_N:
+            r = rnd[k]
+            lines.append(
+                f"| {d} | {components} | {k} | {_f(before)} | {_f(index_after(with_chains, k, before))} "
+                f"| {_f(index_after(singles, k, before))} | {_f(index_after(sort_steps, k, before))} "
+                f"| {_f(r['median'])} [{_f(r['p10'])}; {_f(r['p90'])}] |")
+    lines += ["", "Сортировка: сколько компонент можно присоединить одной площадкой к крупнейшей — "
+              + ", ".join(f"при {d} м {details[d][4]}" for d in scenarios_m) + ". "
+              "Если таких меньше N, сортировка останавливается, и её индекс дальше не растёт.",
+              "", "Время жадного выбора (с цепочками и без, вместе): "
+              + ", ".join(f"{d} м — {timing[d]:.1f} с" for d in scenarios_m) + ".", ""]
+
+    lines += ["## Цепочки", "| d, м | Шагов всего | Из них цепочек | Площадок в цепочках | Прирост от шагов-цепочек "
+              "| Цепочек, где ни одна площадка одна ничего не соединяет | С цепочками − без, N=10 | N=20 |",
+              "|---|---|---|---|---|---|---|---|"]
+    for d in scenarios_m:
+        before, with_chains, singles, _, _ = details[d]
+        chain_steps = [s for s in with_chains if s.chain]
+        prev = {s.step: (with_chains[s.step - 2].index if s.step > 1 else before) for s in with_chains}
+        chain_gain = sum(s.index - prev[s.step] for s in chain_steps)
+        pure = sum(1 for s in chain_steps if s.alone_gain == 0)
+        lines.append(
+            f"| {d} | {len(with_chains)} | {len(chain_steps)} | {sum(len(s.sites) for s in chain_steps)} "
+            f"| {_f(chain_gain)} | {pure} "
+            f"| {_f(index_after(with_chains, 10, before) - index_after(singles, 10, before))} "
+            f"| {_f(index_after(with_chains, 20, before) - index_after(singles, 20, before))} |")
+
+    lines += ["", "## Похоже ли на сортировку",
+              "| d, м | Вариант | Шагов | Шагов, где присоединили больше, чем на прошлом | Шагов, где слились 3+ группы |",
+              "|---|---|---|---|---|"]
+    for d in scenarios_m:
+        _, with_chains, singles, sort_steps, _ = details[d]
+        for name, steps in (("с цепочками", with_chains), ("без цепочек", singles), ("сортировка", sort_steps)):
+            rises, multi, _ = _sort_like(steps)
+            lines.append(f"| {d} | {name} | {len(steps)} | {rises} | {multi} |")
+
+    for d in scenarios_m:
+        before, with_chains, _, _, _ = details[d]
+        lines += ["", f"## Шаги жадного выбора, d = {d} м",
+                  "| Шаг | Площадок | Площадки (тип, площадь м², OSM) | Слитые группы, пятен | Прирост | Индекс | Цепочка "
+                  "| Лучшая одна из цепочки, прирост Σw² |", "|---|---|---|---|---|---|---|---|"]
+        previous = before
+        for s in with_chains:
+            names = "; ".join(f"{built.sites[i].kind} {built.sites[i].area_m2} ({built.sites[i].osm})" for i in s.sites)
+            alone = f"{s.alone_gain:.0f}" if s.chain else "—"
+            lines.append(f"| {s.step} | {s.n_sites} | {names} | {' + '.join(map(str, s.groups))} "
+                         f"| {_f(s.index - previous)} | {_f(s.index)} | {'да' if s.chain else ''} | {alone} |")
+            previous = s.index
+
+    started = time.perf_counter()
+    full_steps = greedy(full_net, 300, n)
+    full_time = time.perf_counter() - started
+    before300 = details[300][0] if 300 in details else before_stats(net, 300)[0]
+    lines += ["", "## Проверка: цепочки по полному списку пар ss (без прореживания), d = 300 м",
+              f"Индекс при N=10: {_f(index_after(full_steps, 10, before300))}, при N=20: "
+              f"{_f(index_after(full_steps, 20, before300))}; шагов-цепочек {sum(1 for s in full_steps if s.chain)}; "
+              f"{full_time:.1f} с."]
+
+    lines += ["", "## Гипотеза из разбора (раздел 9, п. 10): шаги пробы 8.3",
+              "Проба: середины разрывов, «Среда» без нацпарка, 300 м, по числу пятен.",
+              "| Шаг | Слитые группы, пятен | Компонент у кандидата | Прирост | Индекс |", "|---|---|---|---|---|",
+              *_probe_hypothesis_rows()]
+    return "\n".join(lines)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    import argparse
+    import sys
+    from pathlib import Path
+
+    from pipeline.build import build_network
+    from pipeline.config import RAW_DIR
+
+    parser = argparse.ArgumentParser(description="Отчёт об оптимизаторе для docs/evals/optimizer.md.")
+    parser.add_argument("--cache-dir", default=str(RAW_DIR))
+    args = parser.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(render_report(build_network(Path(args.cache_dir))))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
