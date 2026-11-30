@@ -745,6 +745,12 @@ input[type='range']::-moz-range-thumb {
     opacity: 1;
   }
 }
+@keyframes fade-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 @keyframes pop {
   0% {
     transform: scale(0.7);
@@ -1036,6 +1042,8 @@ input[type='range']::-moz-range-thumb {
 }
 .offline-note {
   bottom: 16px;
+  pointer-events: none;
+  animation: fade-out 0.6s ease-in 7s forwards;
   background: var(--card);
   border: 1px solid var(--line);
 }
@@ -1212,6 +1220,92 @@ input[type='range']::-moz-range-thumb {
   .toast {
     bottom: 250px;
   }
+}
+
+/* ——— Вес индекса, источники, «Не сажать» ——— */
+.counter__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seg--tiny {
+  padding: 2px;
+  border-radius: 9px;
+}
+.seg--tiny button {
+  padding: 3px 8px;
+  font-size: 11.5px;
+  border-radius: 7px;
+}
+.counter__hint cite {
+  font-style: normal;
+  color: var(--muted);
+  opacity: 0.85;
+}
+.bloom__tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.bloom__tag--warn {
+  color: #8a3a1e;
+  background: #f8e1d8;
+}
+.bloom__total td {
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.bloom__total td.part {
+  background: var(--honey-2);
+  color: #2a1e00;
+}
+.sources {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sources summary {
+  cursor: pointer;
+}
+.sources ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.avoid {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.avoid li {
+  padding-left: 22px;
+  position: relative;
+}
+.avoid li::before {
+  content: '⊘';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  color: var(--terra);
+  font-weight: 700;
+}
+.avoid i {
+  color: var(--muted);
+}
+.card__avoid {
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -72,10 +72,13 @@ export function prefixLength(e: SortedEdges, d: number): number {
 export interface PatchInfo {
   area_m2: number;
   np: boolean;
+  np_part?: boolean;
 }
 
 export interface Network {
   nPatches: number;
+  /** Сколько пятен участвует в графе (без исключённого нацпарка). */
+  nActive: number;
   nSites: number;
   /** Площадь площадок, м² — для ничьих в оптимизаторе. */
   siteArea: number[];
@@ -96,6 +99,8 @@ export interface Network {
 export interface NetworkOptions {
   weighting?: Weighting;
   excludeNp?: boolean;
+  /** Исключать все части нацпарка (np_part), а не только главное пятно. */
+  excludeNpParts?: boolean;
   siteArea?: number[];
 }
 
@@ -112,7 +117,7 @@ export function buildNetwork(
   const weight = new Float64Array(n);
   let totalWeight = 0;
   patches.forEach((p, i) => {
-    if (excludeNp && p.np) return;
+    if (excludeNp && (p.np || (opts.excludeNpParts && p.np_part))) return;
     active[i] = 1;
     weight[i] = weighting === 'count' ? 1 : p.area_m2;
     totalWeight += weight[i];
@@ -130,6 +135,7 @@ export function buildNetwork(
   }
   return {
     nPatches: n,
+    nActive: active.reduce((a, b) => a + b, 0),
     nSites,
     siteArea: opts.siteArea ?? new Array(nSites).fill(0),
     active,

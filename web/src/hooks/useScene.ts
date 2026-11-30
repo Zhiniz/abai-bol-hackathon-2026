@@ -115,7 +115,9 @@ export function useScene(
   const random = useMemo(() => {
     if (!optOn) return null;
     const res = model.data.results;
-    const sc = res && res.weight === 'count' && res.exclude_np ? res.scenarios[String(settledD)] : undefined;
+    // Сценарии пайплайна: по числу пятен — scenarios, по площади — scenarios_area.
+    const pool = res && res.exclude_np ? (model.weighting === 'area' ? res.scenarios_area : res.weight === 'count' ? res.scenarios : undefined) : undefined;
+    const sc = pool?.[String(settledD)];
     if (sc && Object.keys(sc.random).length) {
       const list = Object.entries(sc.random).map(([k, v]) => ({ n: Number(k), ...v })).sort((x, y) => x.n - y.n);
       const sort = (sc.sort ?? []).map((s) => ({ sites: s.n_sites, index: s.index }));

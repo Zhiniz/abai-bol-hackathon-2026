@@ -3,7 +3,7 @@
 import { GridIndex, distanceXY, project, projectGeometry, shapeCentroid } from '../lib/geo';
 import type { Origin, XY } from '../lib/geo';
 import { buildNetwork, evaluatePlacements, siteLinks } from '../lib/graph';
-import type { Evaluation, Network, PatchState } from '../lib/graph';
+import type { Evaluation, Network, PatchState, Weighting } from '../lib/graph';
 import type { Dataset, LonLat } from '../lib/types';
 
 /** Посадка: площадка из sites (id) или своя клумба в произвольной точке. */
@@ -27,6 +27,9 @@ export interface Model {
   maxEdge: number;
   /** Кеш: соседи своей клумбы [пятно, расстояние] до maxEdge. */
   customCache: Map<string, [number, number][]>;
+  weighting: Weighting;
+  /** Та же модель с другим весом пятна (по числу или по площади); геометрия общая. */
+  withWeighting: (w: Weighting) => Model;
 }
 
 export function buildModel(data: Dataset): Model {
@@ -36,23 +39,33 @@ export function buildModel(data: Dataset): Model {
   props.forEach((p, i) => {
     if (p.id !== i) throw new Error(`patches.geojson: id ${p.id} на позиции ${i}`);
   });
-  const net = buildNetwork(props, data.sites.features.length, data.edges, {
-    weighting: 'count',
-    excludeNp: true,
-    siteArea: data.sites.features.map((f) => f.properties.area_m2 ?? 0),
-  });
+  // Ничьи в оптимизаторе решает площадь куска участка (part_m2), у старых файлов — площадь площадки.
+  const siteArea = data.sites.features.map((f) => f.properties.part_m2 ?? f.properties.area_m2 ?? 0);
+  const excludeNpParts = !!data.results?.exclude_np_parts;
+  const nets = new Map<Weighting, Network>();
+  const netFor = (w: Weighting) => {
+    let n = nets.get(w);
+    if (!n) nets.set(w, (n = buildNetwork(props, data.sites.features.length, data.edges, { weighting: w, excludeNp: true, excludeNpParts, siteArea })));
+    return n;
+  };
   let grid: GridIndex | null = null;
-  return {
+  const models = new Map<Weighting, Model>();
+  const base = {
     data,
-    net,
     origin,
     centroids: data.patches.features.map((f) => shapeCentroid(f.geometry)),
     siteLonLat: data.sites.features.map((f) => f.geometry.coordinates),
     siteXY: data.sites.features.map((f) => project(f.geometry.coordinates[0], f.geometry.coordinates[1], origin)),
     grid: () => (grid ??= new GridIndex(data.patches.features.map((f) => projectGeometry(f.geometry, origin)), 400)),
     maxEdge: data.meta.max_edge_m ?? data.edges.max_m ?? 1000,
-    customCache: new Map(),
+    customCache: new Map<string, [number, number][]>(),
   };
+  const make = (w: Weighting): Model => {
+    let m = models.get(w);
+    if (!m) models.set(w, (m = { ...base, net: netFor(w), weighting: w, withWeighting: make }));
+    return m;
+  };
+  return make('count');
 }
 
 function customNeighbors(m: Model, p: Extract<Placement, { kind: 'custom' }>): [number, number][] {

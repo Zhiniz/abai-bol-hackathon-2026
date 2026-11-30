@@ -11,6 +11,8 @@ export interface UrlState {
   opt?: boolean;
   user: Placement[];
   lang?: Lang;
+  /** Вес пятна в индексе: count (по умолчанию) или area. */
+  w?: 'count' | 'area';
   demo: boolean;
 }
 
@@ -39,16 +41,18 @@ export function parseHash(hash: string): UrlState {
     opt: q.get('opt') === '1',
     user,
     lang: lang === 'kk' || lang === 'ru' ? lang : undefined,
+    w: q.get('w') === 'area' ? 'area' : undefined,
     demo: q.has('demo'),
   };
 }
 
-export function buildHash(s: { d: number; n: number; opt: boolean; user: Placement[]; lang: Lang }): string {
+export function buildHash(s: { d: number; n: number; opt: boolean; user: Placement[]; lang: Lang; w?: 'count' | 'area' }): string {
   const q = new URLSearchParams();
   q.set('d', String(s.d));
   q.set('n', String(s.n));
   if (s.opt) q.set('opt', '1');
   if (s.user.length) q.set('p', s.user.map(placementKey).join(','));
+  if (s.w === 'area') q.set('w', 'area');
   if (s.lang !== 'ru') q.set('lang', s.lang);
   // URLSearchParams кодирует запятые — возвращаем их для читаемости ссылки.
   return '#' + q.toString().replaceAll('%2C', ',');

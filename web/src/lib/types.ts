@@ -24,6 +24,8 @@ export interface PatchProps {
   kind: string;
   name: string | null;
   np: boolean;
+  /** Часть нацпарка (главное пятно или кусок с тем же именем OSM). */
+  np_part?: boolean;
   suit: number | null;
 }
 
@@ -50,9 +52,17 @@ export type SiteKind =
 
 export interface SiteProps {
   id: number;
+  /** Номер исходной площадки: у точек посадки одного участка он общий. */
+  site?: number;
+  /** Номер точки внутри площадки. */
+  part?: number;
+  /** Площадь куска участка, который представляет точка. */
+  part_m2?: number;
   kind: SiteKind | string;
   name: string | null;
   address: string | null;
+  /** Откуда адрес (например, Nominatim), если пайплайн его указал. */
+  address_src?: string | null;
   area_m2: number;
   osm: string;
 }
@@ -113,7 +123,11 @@ export interface ResultsFile {
   weight: 'count' | 'area';
   exclude_np: boolean;
   n_max?: number;
+  /** Если true — из метрики исключены все части нацпарка (np_part), а не только главное пятно. */
+  exclude_np_parts?: boolean;
   scenarios: Record<string, ScenarioJson>;
+  /** Те же сценарии с весом пятна по площади. */
+  scenarios_area?: Record<string, ScenarioJson>;
 }
 
 export interface SuitabilityFile {
@@ -123,6 +137,12 @@ export interface SuitabilityFile {
   auc_cv: number;
   auc_baseline: number;
   run_at: string;
+  baseline?: string;
+  auc_mean?: Record<string, number>;
+  cv?: { block_m: number; folds: number; seed: number };
+  expert_formula?: string;
+  coefficients_note?: string;
+  n_cells?: Record<string, number>;
 }
 
 export interface PlantSpecies {
@@ -137,6 +157,9 @@ export interface PlantSpecies {
   native: boolean;
   pollinators: string[];
   sources: string[];
+  toxic?: boolean;
+  toxic_note?: string;
+  notes?: string;
 }
 
 export type LightCondition = 'sun' | 'partial' | 'shade';
@@ -146,6 +169,29 @@ export interface PlantsFile {
   species: PlantSpecies[];
   sets: Partial<Record<LightCondition, string[]>>;
   sources: Record<string, { title: string; url: string; accessed: string }>;
+  /** Наборы по профилю площадки (school, lawn, default) и свету; по 2 вида в месяц. */
+  site_sets?: Record<string, Partial<Record<LightCondition, SiteSet>>>;
+  site_profiles?: Record<string, string>;
+  site_kind_profile?: Record<string, string>;
+  avoid?: AvoidPlant[];
+}
+
+export interface SiteSet {
+  profile: string;
+  ids: string[];
+  covered: number[];
+  missing: number[];
+  need: number;
+  per_month: Record<string, number>;
+  relaxed?: boolean;
+}
+
+export interface AvoidPlant {
+  latin: string;
+  ru: string;
+  kk?: string;
+  why_tempting?: string;
+  sources: string[];
 }
 
 export interface Dataset {

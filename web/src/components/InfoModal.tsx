@@ -32,13 +32,13 @@ export function InfoModal({ kind, meta, isDemo, suitability, onClose }: Props) {
         <button type="button" className="icon-btn modal__close" onClick={onClose} aria-label={t('close')}>
           ×
         </button>
-        {kind === 'how' ? <How /> : <Data meta={meta} isDemo={isDemo} suitability={suitability} />}
+        {kind === 'how' ? <How suitability={suitability} /> : <Data meta={meta} isDemo={isDemo} suitability={suitability} />}
       </div>
     </div>
   );
 }
 
-function How() {
+function How({ suitability }: { suitability: SuitabilityFile | null }) {
   return (
     <div className="prose">
       <h2 id="modal-title">Как это работает</h2>
@@ -52,8 +52,9 @@ function How() {
           которыми можно перелететь по цепочке, образуют группу.
         </li>
         <li>
-          <strong>Индекс связности</strong> — шанс, что два случайных пятна лежат в одной группе. 1 — вся сеть связана, около 0 — всё
-          разорвано. Иле-Алатауский нацпарк в расчёт не входит: он огромный и скрыл бы разрывы внутри города.
+          <strong>Индекс связности (CCP)</strong> — вероятность, что два случайных пятна лежат в одной группе. 1 — вся сеть связана, около 0
+          — всё разорвано. Это метрика из экологии ландшафта (Pascual-Hortal & Saura, 2006). Переключатель «по площади» считает то же для
+          двух случайных квадратных метров зелени. Иле-Алатауский нацпарк в расчёт не входит: он огромный и скрыл бы разрывы внутри города.
         </li>
         <li>
           <strong>Где можно сажать.</strong> Только общественная земля из OpenStreetMap: школьные дворы, детсады, вузы, больницы и газоны.
@@ -68,9 +69,11 @@ function How() {
           <strong>Проверка.</strong> Сравниваем с тем же числом случайных площадок: если оптимизатор не лучше случайного выбора, он не
           нужен.
         </li>
+        {suitability && <SuitabilityItem s={suitability} />}
         <li>
-          <strong>Растения.</strong> Для места подбираем набор видов, который вместе цветёт с марта по октябрь без провалов. На эти месяцы
-          пришлось 590 из 606 наблюдений пчёл и журчалок в GBIF в нашей рамке (замер 30.11.2026).
+          <strong>Растения.</strong> Для места подбираем набор видов, который вместе цветёт с марта по октябрь без провалов — по возможности
+          по два вида в каждом месяце. Для школ и детсадов ядовитые виды не берём. Отдельно показываем, какие инвазивные виды сажать не надо (по «Чёрной книге Алматинской области»). На
+          март–октябрь пришлось 590 из 606 наблюдений пчёл и журчалок в GBIF в нашей рамке (замер 30.11.2026).
         </li>
       </ol>
       <p className="fineprint">Весь расчёт идёт в браузере, сервер не нужен. Код и данные — в репозитории проекта.</p>
@@ -99,13 +102,7 @@ function Data({ meta, isDemo, suitability }: { meta: Meta; isDemo: boolean; suit
         </li>
         <li>
           <strong>GBIF.org</strong> — наблюдения пчёл и журчалок для модели пригодности; у каждой записи своя лицензия.
-          {suitability && suitability.model !== 'synthetic' && (
-            <>
-              {' '}
-              Модель: {suitability.model}, AUC на пространственной кросс-валидации {fmt(suitability.auc_cv, 2)} против{' '}
-              {fmt(suitability.auc_baseline, 2)} у базовой модели «расстояние до парка» (прогон {date(suitability.run_at)}).
-            </>
-          )}
+          {suitability && suitability.model !== 'synthetic' && <> Прогон модели: {date(suitability.run_at)}.</>}
         </li>
         <li>
           <strong>Подложка</strong> — OpenFreeMap, OpenMapTiles, © участники OpenStreetMap. Без интернета карта работает без подложки.
@@ -128,5 +125,33 @@ function Data({ meta, isDemo, suitability }: { meta: Meta; isDemo: boolean; suit
         <li>Своя клумба соединяется с площадками по расстоянию до их центра — полигонов площадок в файлах нет.</li>
       </ul>
     </div>
+  );
+}
+
+/** Пригодность: цифры AUC — только из suitability.json, ничего не зашиваем в код. */
+function SuitabilityItem({ s }: { s: SuitabilityFile }) {
+  if (s.model === 'synthetic') return null;
+  const logreg = s.auc_mean?.logreg;
+  const base = s.auc_baseline;
+  const baseName = s.baseline?.replace(/^base:\s*/, '');
+  const cv = s.cv;
+  return (
+    <li>
+      <strong>Пригодность для опылителей.</strong>{' '}
+      {logreg !== undefined ? (
+        <>
+          Модель (логистическая регрессия) на наблюдениях GBIF проверена пространственной кросс-валидацией
+          {cv ? ` (${cv.folds} блоков по ${fmt(cv.block_m / 1000)} км)` : ''}: AUC {fmt(logreg, 3)} против {fmt(base, 3)} у простой базы
+          {baseName ? ` «${baseName}»` : ''}. Сигнал слабый, поэтому слой на карте считает{' '}
+          {s.model === 'expert' ? 'экспертная формула' : `модель ${s.model}`}
+          {s.model === 'expert' ? ` (AUC ${fmt(s.auc_cv, 3)})` : ''}.
+        </>
+      ) : (
+        <>
+          Модель {s.model}: AUC {fmt(s.auc_cv, 3)} против {fmt(base, 3)} у базы.
+        </>
+      )}{' '}
+      Слой — подсказка, в оптимизаторе он не участвует.
+    </li>
   );
 }

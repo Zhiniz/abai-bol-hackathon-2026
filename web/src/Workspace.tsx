@@ -22,6 +22,7 @@ import type { InfoKind } from './components/InfoModal';
 import { exportCsv } from './data/export';
 import { runDemo } from './demo';
 import type { SuitabilityFile } from './lib/types';
+import type { Weighting } from './lib/graph';
 
 const STEP_MS = 650;
 const ONB_KEY = 'aracity:onboarded';
@@ -50,8 +51,11 @@ interface Props {
   setLang: (l: Lang) => void;
 }
 
-export function Workspace({ model, initial, lang, setLang }: Props) {
+export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
   const { t } = useT();
+  // Вес пятна: по числу (по умолчанию) или по площади. Геометрия общая, меняется только граф.
+  const [weighting, setWeighting] = useState<Weighting>(initial.w ?? 'count');
+  const model = useMemo(() => baseModel.withWeighting(weighting), [baseModel, weighting]);
   const { meta, isDemo } = model.data;
   const [d, setD] = useState(initial.d ?? meta.default_d_m ?? 300);
   const [n, setN] = useState<5 | 10 | 20>(initial.n ?? 10);
@@ -93,16 +97,17 @@ export function Workspace({ model, initial, lang, setLang }: Props) {
   }, [isDemo]);
 
   useEffect(() => {
-    if (!layers.suit || suit) return;
+    // Файл нужен и для слоя, и для цифр AUC в «Как это работает».
+    if (!(layers.suit || info) || suit || suitAvail === false) return;
     loadSuitability(isDemo).then((s) => (s ? setSuit(s) : setSuitAvail(false)));
-  }, [layers.suit, suit, isDemo]);
+  }, [layers.suit, info, suit, suitAvail, isDemo]);
 
   // Состояние сцены — в адрес, чтобы можно было отправить ссылку.
   useEffect(() => {
     if (initial.demo) return;
-    const hash = buildHash({ d, n, opt: optOn, user, lang });
+    const hash = buildHash({ d, n, opt: optOn, user, lang, w: weighting });
     if (hash !== location.hash) history.replaceState(null, '', hash);
-  }, [d, n, optOn, user, lang, initial.demo]);
+  }, [d, n, optOn, user, lang, weighting, initial.demo]);
 
   const flash = useCallback((msg: string) => {
     setToast(msg);
@@ -265,7 +270,7 @@ export function Workspace({ model, initial, lang, setLang }: Props) {
   return (
     <div className={`app ${isDemo ? 'is-demo' : ''} ${whatIf ? 'is-whatif' : ''}`}>
       <MapView
-        model={model}
+        model={baseModel}
         patchClass={view.patchClass}
         edgesGeo={view.edgesGeo}
         linksGeo={view.linksGeo}
@@ -313,7 +318,14 @@ export function Workspace({ model, initial, lang, setLang }: Props) {
           <i />
         </button>
         <div className="panel__scroll">
-          <IndexCounter index={ev.index} base={state.index} groups={ev.nComp} isolated={ev.isolated} patches={model.net.totalWeight} />
+          <IndexCounter index={ev.index} base={state.index} groups={ev.nComp} isolated={ev.isolated} patches={model.net.nActive}
+            weighting={weighting}
+            onWeighting={(w) => {
+              setWeighting(w);
+              setRunning(false);
+              setRevealed(Infinity);
+            }}
+          />
 
           <section className="opt">
             <div className="seg seg--n" role="radiogroup" aria-label="N">

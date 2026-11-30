@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { fmt, kindLabel, patchesWord, useT } from '../i18n';
-import type { Key } from '../i18n';
-import { BloomCalendar } from './BloomCalendar';
-import type { LightCondition, LonLat, PlantsFile, SiteProps } from '../lib/types';
+import { PlantsBlock } from './PlantsBlock';
+import type { LonLat, PlantsFile, SiteProps } from '../lib/types';
 
 export interface CardInfo {
   key: string;
@@ -26,11 +24,8 @@ interface Props {
   onClose: () => void;
 }
 
-const LIGHTS: LightCondition[] = ['sun', 'partial', 'shade'];
-
 export function SiteCard({ info, plants, isDemo, onAdd, onRemove, onClose }: Props) {
   const { t, lang } = useT();
-  const [light, setLight] = useState<LightCondition>('sun');
   const { site, effect } = info;
   const title = site ? site.name || t('card.noName') : t('card.custom');
   const osmUrl = site
@@ -38,7 +33,6 @@ export function SiteCard({ info, plants, isDemo, onAdd, onRemove, onClose }: Pro
     : `https://www.openstreetmap.org/?mlat=${info.lonLat[1].toFixed(5)}&mlon=${info.lonLat[0].toFixed(5)}#map=18/${info.lonLat[1].toFixed(5)}/${info.lonLat[0].toFixed(5)}`;
   const others = effect.sizes.slice(1);
   const joinsSomething = effect.sizes.length >= 2;
-  const lights = LIGHTS.filter((l) => plants?.sets[l]?.length);
 
   return (
     <article className="card" aria-label={title}>
@@ -54,7 +48,9 @@ export function SiteCard({ info, plants, isDemo, onAdd, onRemove, onClose }: Pro
             {site && site.area_m2 > 0 && (
               <>
                 {' · '}
-                {t('card.area')} {fmt(site.area_m2)} м²
+                {site.part_m2 && site.part_m2 < site.area_m2
+                  ? t('card.part', { part: `${fmt(site.part_m2)} м²`, area: fmt(site.area_m2) })
+                  : `${t('card.area')} ${fmt(site.area_m2)} м²`}
               </>
             )}
           </div>
@@ -84,25 +80,7 @@ export function SiteCard({ info, plants, isDemo, onAdd, onRemove, onClose }: Pro
         {info.chainSize && info.chainSize > 1 ? <p className="card__chain">{t('card.chainOf', { k: info.chainSize })}</p> : null}
       </section>
 
-      <section className="card__plants">
-        <h3 className="section-title">{t('card.plants')}</h3>
-        {plants && lights.length ? (
-          <>
-            <div className="seg" role="tablist">
-              {lights.map((l) => (
-                <button key={l} type="button" role="tab" aria-selected={light === l} className={light === l ? 'is-on' : ''} onClick={() => setLight(l)}>
-                  {t(`card.light.${l}` as Key)}
-                </button>
-              ))}
-            </div>
-            <p className="fineprint">{t('card.light.note')}</p>
-            <BloomCalendar plants={plants} ids={plants.sets[lights.includes(light) ? light : lights[0]] ?? []} />
-            {isDemo && <p className="fineprint warn">{t('demo.note')}</p>}
-          </>
-        ) : (
-          <p className="card__line">{t('card.plants.none')}</p>
-        )}
-      </section>
+      <PlantsBlock plants={plants} kind={site ? site.kind : null} isDemo={isDemo} />
 
       <footer className="card__foot">
         {info.removable && (

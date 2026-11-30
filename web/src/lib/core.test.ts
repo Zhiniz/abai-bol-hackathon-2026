@@ -199,17 +199,22 @@ const DATA = new URL('../../public/data/', import.meta.url);
 const hasReal = ['results.json', 'edges.json', 'patches.geojson', 'sites.geojson'].every((f) => existsSync(new URL(f, DATA)));
 describe.skipIf(!hasReal)('optimizer: сверка с results.json (Python)', () => {
   const read = <T,>(f: string) => JSON.parse(readFileSync(new URL(f, DATA), 'utf8')) as T;
-  it('тот же выбор площадок и те же индексы по шагам', () => {
-    const results = read<ResultsFile>('results.json');
+  const results: ResultsFile = hasReal ? read<ResultsFile>('results.json') : { weight: 'count', exclude_np: true, scenarios: {} };
+  const variants = [
+    ['count', results.scenarios],
+    ['area', results.scenarios_area],
+  ] as const;
+  it.each(variants.filter(([, s]) => !!s))('вес %s: тот же выбор точек и те же индексы по шагам', (weighting, scenarios) => {
     const rp = read<FeatureCollection<PatchFeature>>('patches.geojson');
     const rs = read<FeatureCollection<SiteFeature>>('sites.geojson');
     const re = read<EdgesFile>('edges.json');
     const net = buildNetwork(rp.features.map((f) => f.properties), rs.features.length, re, {
-      weighting: results.weight,
+      weighting,
       excludeNp: results.exclude_np,
-      siteArea: rs.features.map((f) => f.properties.area_m2),
+      excludeNpParts: !!results.exclude_np_parts,
+      siteArea: rs.features.map((f) => f.properties.part_m2 ?? f.properties.area_m2),
     });
-    for (const [d, sc] of Object.entries(results.scenarios)) {
+    for (const [d, sc] of Object.entries(scenarios!)) {
       const st = patchComponents(net, Number(d));
       expect(st.index, `before, d=${d}`).toBeCloseTo(sc.before, 5);
       expect(st.nComp, `components, d=${d}`).toBe(sc.components);

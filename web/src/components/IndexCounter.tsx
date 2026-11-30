@@ -1,5 +1,6 @@
 import { fmt, useT } from '../i18n';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
+import type { Weighting } from '../lib/graph';
 
 interface Props {
   index: number;
@@ -7,10 +8,12 @@ interface Props {
   groups: number;
   isolated: number;
   patches: number;
+  weighting: Weighting;
+  onWeighting: (w: Weighting) => void;
 }
 
-/** Большой счётчик индекса связности; при посадках показывает прирост от исходного значения. */
-export function IndexCounter({ index, base, groups, isolated, patches }: Props) {
+/** Большой счётчик индекса связности (CCP); при посадках показывает прирост от исходного значения. */
+export function IndexCounter({ index, base, groups, isolated, patches, weighting, onWeighting }: Props) {
   const { t } = useT();
   const shown = useAnimatedNumber(index);
   const g = useAnimatedNumber(groups, 500);
@@ -18,8 +21,17 @@ export function IndexCounter({ index, base, groups, isolated, patches }: Props) 
   const delta = index - base;
   return (
     <section className="counter" aria-live="polite">
-      <div className="counter__label">
-        {t('index.title')} <span className="muted">· {t('index.noNp')}</span>
+      <div className="counter__top">
+        <div className="counter__label">
+          {t('index.title')} <span className="muted">· {t('index.noNp')}</span>
+        </div>
+        <div className="seg seg--tiny" role="radiogroup" aria-label={t('index.weight')}>
+          {(['count', 'area'] as const).map((w) => (
+            <button key={w} type="button" role="radio" aria-checked={weighting === w} className={weighting === w ? 'is-on' : ''} onClick={() => onWeighting(w)}>
+              {t(w === 'count' ? 'index.byCount' : 'index.byArea')}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="counter__row">
         <div className="counter__value">{fmt(shown, 3)}</div>
@@ -33,7 +45,9 @@ export function IndexCounter({ index, base, groups, isolated, patches }: Props) 
         <div className="counter__bar-base" style={{ width: `${base * 100}%` }} />
         <div className="counter__bar-gain" style={{ left: `${base * 100}%`, width: `${Math.max(0, shown - base) * 100}%` }} />
       </div>
-      <p className="counter__hint">{t('index.hint')}</p>
+      <p className="counter__hint">
+        {t(weighting === 'count' ? 'index.hint' : 'index.hintArea')} <cite>{t('index.cite')}</cite>
+      </p>
       <dl className="counter__stats">
         <div>
           <dt>{t('index.patches')}</dt>

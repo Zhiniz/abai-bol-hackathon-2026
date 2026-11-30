@@ -4,7 +4,7 @@
 import type { StyleSpecification } from 'maplibre-gl';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
-const TIMEOUT_MS = 5000;
+const TIMEOUT_MS = 8000;
 
 export const PAPER = '#F3EEE2';
 
