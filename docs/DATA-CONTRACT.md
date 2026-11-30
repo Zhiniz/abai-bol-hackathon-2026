@@ -179,28 +179,46 @@ FeatureCollection, геометрия — **Point**. `properties`:
 
 `build` читает только `cells`: `suit` пятна — оценка ближайшей к его центроиду клетки.
 
-### `plants.json` (пишет `pipeline/plants.py` из `data/plants.csv` и `data/plants_sources.csv`)
+### `plants.json` (пишет `pipeline/plants.py` из `data/plants.csv`, `data/plants_sources.csv` и `data/snapshot/inat_flowering.json`)
 ```json
 {
   "months": [3,4,5,6,7,8,9,10],
+  "phenology": {"rule": "...", "inat_region": "almaty", "inat_min_obs": 2, "source": "S13",
+                "species_total": 49, "species_confirmed": 21, "species_inat": 19,
+                "months_by_status": {"inat": 38, "local": 8, "between": 5, "unconfirmed": 104},
+                "months_from_sources": 145, "months_from_sources_confirmed": 41, "months_beyond_sources": 10},
   "species": [{
-    "id": "croala", "ru": "Шафран алатавский", "kk": "", "latin": "Crocus alatavicus", "type": "луковичное",
-    "bloom": [2, 3], "sun": "солнце", "light": ["солнце"], "water": "низкий", "native": true,
-    "pollinators": ["медоносная пчела", "журчалки"], "family": "", "bloom_region": "...", "ile_alatau": true,
-    "height_cm": null, "toxic": false, "toxic_note": "", "notes": "...",
-    "sources": ["PLT-croala", "S01"], "sources_by_field": {"ru": ["PLT-croala"], "bloom": ["PLF-croala"], ...}
+    "id": "cicint", "ru": "Цикорий обыкновенный", "kk": "Кәдімгі шашырақты", "latin": "Cichorium intybus",
+    "type": "многолетник", "bloom": [5,6,7,8,9,10], "sun": "солнце", "light": ["солнце"], "water": "средний",
+    "native": true, "pollinators": ["шмели", "..."],
+    "bloom_sources": [5,6,7,8,9,10], "bloom_unconfirmed": [],
+    "bloom_status": {"5": "inat", "6": "inat", "7": "between", "8": "inat", "9": "inat", "10": "inat"},
+    "inat_flowering": {"5": 2, "6": 3, "8": 2, "9": 6, "10": 2},
+    "family": "Asteraceae", "bloom_region": "Сент-Луис, США (MBG)", "ile_alatau": true, "height_cm": [60, 120],
+    "toxic": false, "toxic_note": "", "caution": "", "notes": "...",
+    "sources": ["PLT-cicint", "MBG-cicint", "...", "S13"], "sources_by_field": {"bloom": ["MBG-cicint"], "bloom_almaty": ["S13"], ...}
   }],
-  "sets": {"sun": ["pruarm", "cicint"], "partial": [...], "shade": [...]},
+  "sets": {"sun": ["croala", "cicint"], "partial": [...], "shade": []},
   "coverage": {"sun": {"candidates": 48, "covered": [3,...,10], "missing": [], "share": 1.0, "method": "exact",
-                       "greedy_size": 2, "greedy": ["cicint", "pruarm"], "per_month": {"3": 1, ...}}, ...},
-  "sets_need2": {"sun": [...], "partial": [...], "shade": [...]},
-  "coverage_need2": {"sun": {"covered": [...], "missing": [], "share": 1.0, "method": "exact", "per_month": {...}}, ...},
-  "site_sets": {"school": {"sun": {"profile": "school", "ids": [...], "covered": [...], "missing": [], "method": "exact",
-                                   "relaxed": false, "need": 2, "per_month": {...}}, "partial": {...}, "shade": {...}},
+                       "greedy_size": 2, "greedy": ["cicint", "croala"], "per_month": {"3": 1, ...}}, ...},
+  "sets_need2": {"sun": [...], "partial": [...], "shade": []},
+  "coverage_need2": {"sun": {"covered": [...], "missing": [3], "share": 0.875, "method": "exact", "per_month": {...}}, ...},
+  "sets_default": {"sun": ["croala", "pruarm", "cicint", "echvul", "tripra"], "partial": [...], "shade": []},
+  "coverage_default": {"sun": {"covered": [...], "missing": [3], "share": 0.875, "method": "exact+greedy", "need": 2,
+                               "per_month": {...}, "groups": 5, "month_groups": 37, "month_groups_max": 37,
+                               "water_need": "средний", "note": "Для солнца мало видов ..."}, ...},
+  "site_sets": {"school": {"sun": {"profile": "school", "ids": [...], "covered": [...], "missing": [3, 4],
+                                   "method": "exact+greedy", "relaxed": false, "need": 2, "per_month": {...},
+                                   "groups": 5, "month_groups": 34, "month_groups_max": 34,
+                                   "water_need": "средний", "caution_ids": [], "note": "Для солнца мало видов ...",
+                                   "minimum": {"ids": ["croala", "cicint"], "covered": [...], "missing": [], "need": 1}},
+                           "partial": {...}, "shade": {...}},
                 "lawn": {...}, "default": {...}},
   "site_profiles": {"school": "Школа или детский сад: ...", "lawn": "...", "default": "..."},
   "site_kind_profile": {"school": "school", "kindergarten": "school", "lawn": "lawn", "university": "default", ...},
-  "avoid": [{"latin": "Acer negundo", "ru": "...", "kk": "...", "why_tempting": "...", "sources": ["S07"]}],
+  "avoid": [{"latin": "Acer negundo", "ru": "...", "kk": "...",
+             "why_not": "чужеродный инвазивный вид, внесён в «Чёрную книгу Алматинской обл.» (2023), статус 1 — ...; ...",
+             "why_tempting": "широко сажают в озеленении городов", "status": 1, "pages": "6, 11, 145", "sources": ["S07"]}],
   "sources": {"S01": {"title": "...", "url": "...", "accessed": "2026-11-30", "publisher": "...", "what": "..."}},
   "data_as_of": "2026-11-30"
 }
@@ -208,25 +226,32 @@ FeatureCollection, геометрия — **Point**. `properties`:
 Поля вида (`species[]`):
 | Поле | Смысл |
 |---|---|
-| `id`, `ru`, `kk`, `latin`, `family` | код вида и названия; `kk` и `family` могут быть пустыми |
+| `id`, `ru`, `kk`, `latin`, `family` | код вида и названия; `kk` и `family` могут быть пустыми (`kk` заполнен у 20 видов) |
 | `type` | `однолетник`, `двулетник`, `многолетник`, `луковичное`, `кустарник`, `дерево` |
-| `bloom` | месяцы цветения (1..12) |
+| `bloom` | **месяцы цветения, подтверждённые для Алматы** (1..12) — по ним считаются все покрытия и `per_month`. Может быть пустым: у вида нет подтверждённых месяцев |
+| `bloom_sources` | сроки цветения по источникам (MBG — Сент-Луис, PFAF — Великобритания, фото Плантариума из Алматинской обл.). Раньше это поле называлось `bloom` |
+| `bloom_unconfirmed` | месяцы из `bloom_sources`, не подтверждённые для Алматы; в покрытие не входят. Показывать в календаре отдельно, например бледным цветом с подписью «не подтверждено для Алматы» |
+| `bloom_status` | статус каждого месяца из `bloom` и `bloom_unconfirmed`: `inat` — ≥ 2 наблюдений цветения iNaturalist; `local` — фото из Алматинской обл.; `between` — между двумя подтверждёнными месяцами; `unconfirmed` — не подтверждён |
+| `inat_flowering` | число наблюдений цветения iNaturalist по месяцам в рамке Алматы и предгорий (все, включая одиночные) |
 | `light` | при каком свете растёт: подмножество `солнце`, `полутень`, `тень`. `sun` — первый элемент `light` (оставлен для совместимости) |
 | `water` | потребность в поливе: `низкий`, `средний`, `высокий` |
 | `native` | местный для Казахстана (по WCVP) |
 | `pollinators` | группы опылителей: `шмели`, `медоносная пчела`, `одиночные пчёлы`, `журчалки`, `бабочки` |
-| `bloom_region` | откуда взяты сроки цветения (регион, источник) |
+| `bloom_region` | откуда взяты сроки `bloom_sources` (регион, источник) |
 | `ile_alatau` | встречается в Иле-Алатау |
 | `height_cm` | `[min, max]` высоты, см, или `null` |
-| `toxic`, `toxic_note` | есть ли пометка о токсичности и откуда |
+| `toxic`, `toxic_note` | ядовит (не сажаем у школ и детсадов) и почему |
+| `caution` | слабая токсичность или раздражение кожи (UC ANR, классы 2 и 4; семена *Prunus*/*Malus* — класс 1). Пустая строка — нет. У школ разрешено, показывать как предупреждение |
 | `notes` | заметки (охранный статус, находки в GBIF и т. п.) |
-| `sources`, `sources_by_field` | ключи источников из `sources`: все и по каждому полю |
+| `sources`, `sources_by_field` | ключи источников из `sources`: все и по каждому полю. `sources_by_field.bloom_almaty` — источники подтверждения для Алматы (`S13` — iNaturalist, `PLF-*` — фото) |
 
 Остальные поля:
-- `sets` — минимальный набор видов, который покрывает цветением все месяцы `months` при этом свете (хотя бы один вид в месяц). `coverage` — как он найден: сколько было кандидатов, какие месяцы покрыты и пропущены, доля покрытых, метод (`exact` — точный перебор), размер и состав жадного набора для сравнения, сколько видов цветёт в каждый месяц.
-- `sets_need2` и `coverage_need2` — то же, но в каждый месяц цветут хотя бы **два** вида (запас, если один не приживётся).
-- `site_sets[profile][свет]` — рекомендация для типа площадки (с запасом `need = 2`). `profile` — какой профиль применён. `relaxed: true` значит, что требование «только местные виды» пришлось снять, иначе месяцы не закрывались.
-- `site_profiles` — текст профиля. `site_kind_profile` — какой профиль у какого `kind` из `sites.geojson`.
-- `avoid` — растения, которые сажать не надо (инвазивные), и почему их хочется посадить.
+- `phenology` — правило подтверждения сроков для Алматы и сводка: сколько видов и видо-месяцев подтверждено и чем. `rule` можно показать сноской.
+- `sets` — **минимум**: наименьший набор видов, который покрывает цветением все месяцы `months` при этом свете (хотя бы один вид в месяц). `coverage` — как он найден: сколько было кандидатов, какие месяцы покрыты и пропущены, доля покрытых, метод (`exact` — точный перебор), размер и состав жадного набора для сравнения, сколько видов цветёт в каждый месяц.
+- `sets_need2` и `coverage_need2` — наименьший набор, в котором в каждый месяц цветут хотя бы **два** вида.
+- `sets_default` и `coverage_default` — **набор по умолчанию**: хотя бы два вида в месяц и как можно больше групп опылителей по месяцам, 5–7 видов. `month_groups` — сумма по месяцам числа групп опылителей, у которых есть цветущий вид набора (максимум 5 × 8 = 40). `month_groups_max` — то же для всех кандидатов вместе: если значения равны, по разнообразию лучше не бывает. `water_need` — полив самого требовательного вида. `note` — текст для карточки, если какие-то месяцы не закрыты (например, «Для тени мало видов…»); пустая строка, если всё закрыто.
+- `site_sets[profile][свет]` — **набор для карточки площадки**, тот же «по умолчанию», но из кандидатов профиля. `profile` — какой профиль применён. `relaxed: true` значит, что требование «только местные виды» пришлось снять, иначе месяцы не закрывались. `caution_ids` — виды набора с `caution`. `minimum` — минимальный набор этого профиля (`need = 1`), его можно показать как «минимум». `note`, `water_need`, `groups`, `month_groups`, `month_groups_max` — как в `coverage_default`. Состав `ids` может быть пустым (тень): тогда показывать `note`.
+- `site_profiles` — текст профиля. `site_kind_profile` — какой профиль у какого `kind` из `sites.geojson`. Газоны (`lawn`) при равном разнообразии предпочитают засухоустойчивые виды.
+- `avoid` — растения, которые сажать не надо (инвазивные). `why_not` — почему нет: статус по «Чёрной книге Алматинской обл.» (2023) и чем вредит. `why_tempting` — чем соблазняет (может быть пустым). `status` — статус агрессивности 1–4 по книге. `pages` — страницы книги, `sources` — `["S07"]`.
 - `sources` — источники: название, ссылка, дата обращения, издатель, что из источника взято.
 - `data_as_of` — дата данных: самая поздняя дата обращения к источникам. Не время сборки, поэтому повторный запуск `python -m pipeline.plants` не даёт диффа.

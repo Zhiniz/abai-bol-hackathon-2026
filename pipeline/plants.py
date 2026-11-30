@@ -123,7 +123,7 @@ STATUS_TEXT = {
 }
 AVOID: tuple[dict, ...] = (
     {"latin": "Acer negundo", "ru": "Клён американский (клён ясенелистный)", "kk": "Американдық үйеңкі", "status": 1,
-     "harm": "образует чистые куртины, почти полностью угнетая местную флору; в горах селится в местах обитания "
+     "harm": "в горах селится в местах обитания "
              "яблони Сиверса; аллерген",
      "why_tempting": "широко сажают в озеленении городов", "pages": "6, 11, 145"},
     {"latin": "Robinia pseudoacacia", "ru": "Робиния лжеакация", "kk": "Ақ робиния", "status": 2, "harm": "",
@@ -616,8 +616,11 @@ def gap_note(condition: str, missing: Sequence[int], need: int) -> str:
         return ""
     names = ["", "янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
     ms = ", ".join(names[m] for m in missing)
-    return (f"Для {CONDITION_RU[condition]} мало видов с подтверждённым цветением в Алматы: "
+    text = (f"Для {CONDITION_RU[condition]} мало видов с подтверждённым цветением в Алматы: "
             f"в месяцы {ms} цветёт меньше {need} видов набора.")
+    if condition == "shade":
+        text += " Если можно, выберите участок посветлее — в полутени видов больше."
+    return text
 
 
 def recommend(species: Sequence[Species], kind: str, condition: str = "sun",
@@ -695,6 +698,8 @@ def phenology_summary(species: Sequence[Species], months: Sequence[int] = MONTHS
         "species_inat": sum(1 for sp in species if any(s == "inat" for _, s in sp.status)),
         "months_by_status": by,
         "months_from_sources": sum(1 for sp in species for m in sp.bloom if m in months),
+        "months_from_sources_confirmed": sum(1 for sp in species for m in sp.bloom if m in months and m in sp.cover),
+        "months_beyond_sources": sum(1 for sp in species for m in sp.cover if m in months and m not in sp.bloom),
     }
 
 
@@ -787,7 +792,9 @@ def evaluate(species: Sequence[Species], months: Sequence[int] = MONTHS, runs: i
               f"| Видов хотя бы с одним подтверждённым месяцем 3–10 | {ph['species_confirmed']} |",
               f"| Видов с подтверждением iNaturalist (≥ {INAT_MIN} набл. в месяц) | {ph['species_inat']} |",
               f"| Видо-месяцев 3–10 по источникам | {ph['months_from_sources']} |",
-              f"| … подтверждено iNaturalist | {b['inat']} |",
+              f"| … из них подтверждено для Алматы | {ph['months_from_sources_confirmed']} |",
+              f"| Видо-месяцев 3–10, подтверждённых iNaturalist сверх сроков источников | {ph['months_beyond_sources']} |",
+              f"| Все подтверждённые видо-месяцы по способу: iNaturalist | {b['inat']} |",
               f"| … подтверждено фото из региона (Плантариум) | {b['local']} |",
               f"| … между подтверждёнными месяцами | {b['between']} |",
               f"| … не подтверждено для Алматы | {b['unconfirmed']} |", ""]
