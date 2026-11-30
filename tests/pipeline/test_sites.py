@@ -47,7 +47,7 @@ def test_institutions_come_before_lawns_and_ids_are_positions():
 
 def test_small_site_is_one_point_inside_it():
     from shapely.geometry import Polygon
-    corner = Polygon([(0, 0), (60, 0), (60, 10), (10, 10), (10, 60), (0, 60)])  # уголок: центр масс снаружи
+    corner = Polygon([(0, 0), (80, 0), (80, 20), (20, 20), (20, 80), (0, 80)])  # уголок: центр масс снаружи
     parts = S.site_parts(corner)
     assert len(parts) == 1
     point, area = parts[0]
@@ -65,7 +65,8 @@ def test_large_site_gets_a_point_per_100_m_cell():
 
 def test_slivers_smaller_than_a_flowerbed_are_skipped():
     from shapely.geometry import box
-    assert len(S.site_parts(box(0, 0, 205, 100))) == 3  # кусок 5×100 = 500 м² остаётся
+    assert len(S.site_parts(box(0, 0, 216, 100))) == 3  # кусок 16×100: вписанный круг 8 м ≥ 7 — остаётся
+    assert len(S.site_parts(box(0, 0, 205, 100))) == 2  # кусок 5×100 = 500 м², но полоса 5 м — клумба 10×10 нет
     assert len(S.site_parts(box(0, 0, 200.5, 100))) == 2  # кусок 0,5×100 = 50 м² — нет
 
 

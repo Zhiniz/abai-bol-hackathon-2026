@@ -18,9 +18,9 @@ def write_cache(folder):
         rect_way(0, 0, 100, 100, {**PARK, "name": "Сквер"}, 2),
         rect_way(150, 0, 100, 100, PARK, 3),
         rect_way(950, 0, 100, 100, PARK, 4),
-        rect_way(650, 40, 20, 20, GRASS, 5),  # газон 400 м², центр в 270 м от школы и в 290 м от дальнего парка
+        rect_way(650, 40, 20, 20, GRASS, 5),  # газон 400 м², в 275 м от точки школы и в 290 м от дальнего парка
     ]
-    sites = [rect_way(380, 40, 20, 20, {"amenity": "school", "name": "Школа", "addr:street": "Абая",
+    sites = [rect_way(370, 40, 30, 40, {"amenity": "school", "name": "Школа", "addr:street": "Абая",
                                          "addr:housenumber": "1"}, 6)]
     (folder / "osm_green.json").write_text(json.dumps({"osm3s": SNAPSHOT, "elements": green}), encoding="utf-8")
     (folder / "osm_sites.json").write_text(json.dumps({"osm3s": SNAPSHOT, "elements": sites}), encoding="utf-8")
@@ -79,7 +79,7 @@ def test_sites_are_points_with_address_and_osm_link(built):
     school, lawn = (f["properties"] for f in features)
     assert (school["kind"], school["address"], school["osm"]) == ("school", "Абая, 1", "way/6")
     assert (school["site"], school["part"], lawn["site"], lawn["part"]) == (0, 0, 1, 0)
-    assert school["area_m2"] == 400 and school["part_m2"] == pytest.approx(220, abs=2)  # 20 × 11 м к северу от улицы
+    assert school["area_m2"] == 1200 and school["part_m2"] == pytest.approx(930, abs=3)  # 30 × 31 м к северу от улицы
     assert (lawn["kind"], lawn["osm"]) == ("lawn", "way/5")
     assert school["address_src"] == "osm" and lawn["address"] is None and lawn["address_src"] is None
     _, y = geo.project(*features[0]["geometry"]["coordinates"], geo.BBOX)
@@ -224,6 +224,28 @@ def test_field_check_bad_point_is_not_a_candidate(tmp_path):
     assert s300["greedy"] == []  # без газона цепочки нет, а школа одна ничего не соединяет
     assert s300["random_pool"] == 1
     assert read(out, "meta.json")["field_check"] == {"ok": 0, "bad": 1, "unclear": 0}
+
+
+def test_unbridgeable_gap_is_reported_when_no_usable_point_closes_it(tmp_path):
+    cache, out = tmp_path / "cache", tmp_path / "out"
+    cache.mkdir()
+    write_cache(cache)
+    built = B.attach(B.build_network(cache), out, None)
+    net = built.network()
+    # группы: два парка (0..250 м) и дальний парк (950..1050 м), разрыв 700 м; при 350 м 2·d = 700
+    assert B.unbridgeable(built, net, 350, min_patches=1) == []  # школа + газон закрывают его цепочкой
+    lon, lat = B.to_lonlat(built.points[1].geom).coords[0]
+    check = tmp_path / "field_check.json"
+    check.write_text(json.dumps({f"{lat:.5f},{lon:.5f}": {"verdict": "bad"}}), encoding="utf-8")
+    built = B.attach(B.build_network(cache), out, check)
+    gaps = B.unbridgeable(built, built.network(), 350, min_patches=1)
+    assert len(gaps) == 1
+    gap = gaps[0]
+    assert (gap["patches"], gap["main_patches"], gap["gap_m"]) == (1, 2, 700)
+    assert gap["area_ha"] == 1.0 and len(gap["mid"]) == 2
+    x, _ = geo.project(*gap["mid"], geo.BBOX)
+    assert x == pytest.approx(600, abs=1)  # середина между краями 250 и 950 м
+    assert B.unbridgeable(built, built.network(), 300, min_patches=1) == []  # 700 > 2·300 — не «почти»
 
 
 def test_missing_field_check_file_means_no_checks(tmp_path):

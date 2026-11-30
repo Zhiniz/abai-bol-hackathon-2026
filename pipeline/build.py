@@ -39,7 +39,7 @@ from pipeline.config import (
     WEB_DATA_DIR,
 )
 from pipeline.patches import Patch, build_patches, np_part_ids
-from pipeline.sites import PlantPoint, Site, build_sites, planting_points
+from pipeline.sites import LAWN_KIND, PlantPoint, Site, build_sites, planting_points
 
 SIMPLIFY_M = 2.0
 COORD_DIGITS = 5
@@ -71,6 +71,9 @@ class Built:
     sites_snapshot: str
     obstacles_snapshot: str = ""
     obstacle_counts: dict | None = None
+    blockers_snapshot: str = ""
+    blocker_counts: dict | None = None
+    islands: dict[int, str] | None = None  # газоны-островки: id площадки → причина
     patch_suits: list[float | None] | None = None  # suit пятен (из suitability.json), None — модели нет
     point_suits: list[float | None] | None = None  # suit клетки каждой точки посадки
     checks: dict[int, dict] | None = None  # полевая проверка: id точки → {"verdict", "note", "img"}
@@ -104,7 +107,12 @@ def build_network(cache_dir: Path = SNAPSHOT_DIR, refresh: bool = False, max_m: 
     patches = build_patches(green["elements"])
     sites = build_sites(site_payload["elements"], green["elements"], patches)
     blocked_osm = obstacles.load_obstacles(cache_dir, [s.geom for s in sites], refresh)
-    points = planting_points(sites, patches, max_m, obstacles.obstacle_tree(blocked_osm))
+    blockers = obstacles.load_blockers(cache_dir, [s.geom for s in sites], refresh)
+    lawns = [s for s in sites if s.kind == LAWN_KIND]
+    islands = {s.id: why for s, why in zip(lawns, obstacles.island_lawns([s.geom for s in lawns], blocked_osm, blockers),
+                                          strict=True) if why}
+    points = planting_points(sites, patches, max_m, obstacles.obstacle_tree(blocked_osm, blockers=blockers),
+                             skip=islands)
     pg, sg = [p.geom for p in patches], [pt.geom for pt in points]
     full = {"pp": graph.edges_within(pg, max_m), "sp": graph.edges_between(sg, pg, max_m),
             "ss": graph.edges_within(sg, max_m)}
@@ -113,7 +121,8 @@ def build_network(cache_dir: Path = SNAPSHOT_DIR, refresh: bool = False, max_m: 
     sparse = {"pp": graph.sparse_pp(len(patches), full["pp"], park, parts), "sp": sparse_sp,
               "ss": graph.sparse_ss(len(patches), full["pp"], sparse_sp, full["ss"], park, parts)}
     return Built(patches, sites, points, full, sparse, osm.snapshot_time(green), osm.snapshot_time(site_payload),
-                 blocked_osm.get("osm_snapshot", ""), obstacles.counts(blocked_osm))
+                 blocked_osm.get("osm_snapshot", ""), obstacles.counts(blocked_osm),
+                 (blockers or {}).get("osm_snapshot", ""), obstacles.blocker_counts(blockers), islands)
 
 
 def to_lonlat(geom: BaseGeometry, bbox: geo.Bbox = BBOX, digits: int = COORD_DIGITS) -> BaseGeometry:
@@ -266,6 +275,55 @@ def stability(scenarios: Mapping[str, Mapping], points: Sequence[PlantPoint], ce
     return {str(s): sum(found(s, top[d]) for d in thresholds) for s in top[center]}
 
 
+UNBRIDGEABLE_MIN_PATCHES = 10
+
+
+def unbridgeable(built: Built, net: optimizer.Network, d: float,
+                 min_patches: int = UNBRIDGEABLE_MIN_PATCHES) -> list[dict]:
+    """Разрывы, которые нельзя закрыть клумбой: группы пятен (не меньше min_patches), которые не
+    присоединяются к главной группе, даже если засадить ВСЕ точки-кандидаты, хотя до главной группы
+    не дальше 2·d (одна посадка посередине закрыла бы разрыв, будь там пригодное место).
+
+    Главная группа — крупнейшая по числу пятен при пороге d (без нацпарка). Для каждой такой группы:
+    размер, площадь, длина разрыва (кратчайшее расстояние до пятна главной группы после посадки
+    всех точек, целые метры, по полным рёбрам pp), пара ближайших пятен и середина отрезка между ними.
+    """
+    state = optimizer.Placement(net, d)
+    sizes = {r: state.uf.size[r] for r in state.patch_roots()}
+    main = max(sizes, key=lambda r: (sizes[r], -r))
+    members: dict[int, list[int]] = {}
+    for i in state.counted:
+        members.setdefault(state.uf.find(i), []).append(i)
+    full = optimizer.Placement(net, d)
+    for s in range(len(net.site_area)):
+        if full.reach[s]:
+            full.add([s])
+    final_main = full.uf.find(main)
+    in_main = {i for i in full.counted if full.uf.find(i) == final_main}
+    skip = net.excluded()
+    gaps = []
+    for root, group in members.items():
+        if root == main or len(group) < min_patches or full.uf.find(root) == final_main:
+            continue
+        group_set = set(group)
+        best = None
+        for i, j, dist in built.full["pp"]:
+            if i in skip or j in skip:
+                continue
+            if (i in group_set and j in in_main) or (j in group_set and i in in_main):
+                pair = (j, i) if i in group_set else (i, j)  # (пятно главной группы, пятно этой группы)
+                if best is None or (dist, pair) < best:
+                    best = (dist, pair)
+        if best is None or best[0] > 2 * d:
+            continue
+        dist, (a, b) = best
+        line = shapely.shortest_line(built.patches[a].geom, built.patches[b].geom)
+        lon, lat = to_lonlat(line.interpolate(0.5, normalized=True)).coords[0]
+        gaps.append({"patches": len(group), "area_ha": round(sum(built.patches[i].area_m2 for i in group) / 1e4, 1),
+                     "main_patches": sizes[main], "gap_m": int(dist), "pair": [a, b], "mid": [lon, lat]})
+    return sorted(gaps, key=lambda g: (-g["patches"], g["gap_m"], g["pair"]))
+
+
 def results_json(net: optimizer.Network, points: Sequence[PlantPoint] | None = None,
                  scenarios_m: Sequence[int] = SCENARIOS_M, n: int = N_MAX, runs: int = RANDOM_RUNS,
                  seed: int = SEED) -> dict:
@@ -294,6 +352,7 @@ def meta_json(built: Built) -> dict:
         "osm_snapshot": built.green_snapshot,
         "osm_sites_snapshot": built.sites_snapshot,
         "osm_obstacles_snapshot": built.obstacles_snapshot,
+        "osm_blockers_snapshot": built.blockers_snapshot,
         "thresholds_m": list(THRESHOLDS_M),
         "default_d_m": DEFAULT_D_M,
         "max_edge_m": MAX_EDGE_M,
@@ -306,6 +365,9 @@ def meta_json(built: Built) -> dict:
                    **{f"{key}_pairs_full": len(built.full[key]) for key in ("pp", "sp", "ss")}},
         "field_check": {verdict: sum(1 for c in checks.values() if c["verdict"] == verdict)
                         for verdict in FIELD_VERDICTS},
+        "filters": {"island_lawns": {why: sum(1 for w in (built.islands or {}).values() if w == why)
+                                     for why in ("у магистрали", "в кольце", "среди дорог")},
+                    "blockers": built.blocker_counts or {}},
     }
 
 
@@ -321,7 +383,9 @@ def build(cache_dir: Path = SNAPSHOT_DIR, out_dir: Path = WEB_DATA_DIR, refresh:
     """Полная сборка. Возвращает размеры записанных файлов в байтах."""
     out_dir = Path(out_dir)
     built = attach(build_network(cache_dir, refresh), out_dir, field_check_path)
-    results = results_json(built.network(), built.points)
+    net = built.network()
+    results = results_json(net, built.points)
+    results["unbridgeable"] = {str(d): unbridgeable(built, net, d) for d in SCENARIOS_M}
     addresses = geocode.addresses(geocode.load_cache(cache_dir))
     return {
         "patches.geojson": write_json(out_dir / "patches.geojson", patches_geojson(built.patches, built.patch_suits)),

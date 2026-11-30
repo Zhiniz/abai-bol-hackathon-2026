@@ -88,20 +88,69 @@ def polygon_network(built) -> Network:
                    pp=built.sparse["pp"], sp=thin_sp, ss=graph.sparse_ss(len(pg), pp, thin_sp, ss, park), np_id=park)
 
 
-def unobstructed_network(built) -> tuple[Network, int]:
-    """Прежняя модель точек: точка в куске площадки без проверки зданий и дорог (для сравнения)."""
+def points_network(built, points, blocked: frozenset = frozenset()) -> Network:
+    """Сеть для другого набора точек посадки (те же пятна) — для сравнения моделей точек."""
     from pipeline import graph
     from pipeline.patches import np_part_ids
-    from pipeline.sites import planting_points
 
-    points = planting_points(built.sites, built.patches, 1000)
     pg, sg = [p.geom for p in built.patches], [pt.geom for pt in points]
     pp = built.full["pp"]
     park, parts = built.patches[0].id, np_part_ids(built.patches)
     sp = graph.sparse_sp(len(pg), pp, graph.edges_between(sg, pg, 1000), park, parts)
     ss = graph.sparse_ss(len(pg), pp, sp, graph.edges_within(sg, 1000), park, parts)
     return Network(patch_area=[p.area_m2 for p in built.patches], site_area=[pt.part_m2 for pt in points],
-                   pp=built.sparse["pp"], sp=sp, ss=ss, np_id=park), len(points)
+                   pp=built.sparse["pp"], sp=sp, ss=ss, np_id=park, blocked=blocked)
+
+
+def history_stages(built, cache_dir) -> list[tuple[str, Network, list]]:
+    """Модель точек по шагам: от «площадки целиком» до фильтров после полевой проверки.
+
+    Каждый шаг добавляет одно правило к предыдущему. Последний шаг — то, что сейчас в results.json.
+    """
+    from dataclasses import replace
+
+    from pipeline import obstacles as O
+    from pipeline.sites import planting_points
+
+    snap = O.load_snapshot(cache_dir)
+    blockers = O.load_blockers(cache_dir, [s.geom for s in built.sites])
+    old_tree = O.obstacle_tree(snap, half_width=O.HALF_WIDTH_BEFORE_FIELD_CHECK_M)
+    wide_tree = O.obstacle_tree(snap)
+    full_tree = O.obstacle_tree(snap, blockers=blockers)
+    pts = {
+        "grid": planting_points(built.sites, built.patches, 1000, min_radius_m=0.0),
+        "old": planting_points(built.sites, built.patches, 1000, old_tree, min_radius_m=0.0),
+        "wide": planting_points(built.sites, built.patches, 1000, wide_tree, min_radius_m=0.0),
+        "blockers": planting_points(built.sites, built.patches, 1000, full_tree, min_radius_m=0.0),
+        "radius": planting_points(built.sites, built.patches, 1000, full_tree),
+    }
+    stages = [("площадка целиком (коммит 8aede69)", polygon_network(built), built.sites)]
+    stages += [("точки по сетке 100 м, без препятствий (d4a6fad)", points_network(built, pts["grid"]), pts["grid"]),
+               ("+ здания (+3 м), дороги и ж/д (8de0368)", points_network(built, pts["old"]), pts["old"]),
+               ("+ магистрали шире: 15 м от оси", points_network(built, pts["wide"]), pts["wide"]),
+               ("+ спортплощадки, стоянки, гаражи", points_network(built, pts["blockers"]), pts["blockers"]),
+               ("+ вписанный круг ≥ 7 м (клумба 10×10)", points_network(built, pts["radius"]), pts["radius"]),
+               ("+ газоны-островки дорог", replace(built.network("sparse"), blocked=frozenset()), built.points),
+               ("+ bad полевой проверки (сейчас на карте)", built.network("sparse"), built.points)]
+    return stages
+
+
+def _history_table(built, cache_dir, n: int) -> list[str]:
+    from pipeline.build import FIELD_CHECK_PATH, geocode, load_field_check, to_lonlat
+
+    checks = load_field_check(FIELD_CHECK_PATH)
+    bad = {k for k, v in checks.items() if v["verdict"] == "bad"}
+    lines = ["| Шаг | Кандидатов | bad-точек полевой проверки на тех же местах | 300 м, N=10 | 300 м, N=20 "
+             "| 200 м, N=10 | 500 м, N=10 |", "|---|---|---|---|---|---|---|"]
+    for label, net, points in history_stages(built, cache_dir):
+        if points and points[0].geom.geom_type != "Point":
+            left = "—"  # площадки целиком: точек нет
+        else:
+            keys = {geocode.key_of(*to_lonlat(p.geom).coords[0]) for p in points}
+            left = f"{0 if net.blocked else len(bad & keys)} из {len(bad)}"
+        cells = [_f(budget_run(net, d, k)[1]) for d, k in ((300, 10), (300, 20), (200, 10), (500, 10))]
+        lines.append(f"| {label} | {len(points)} | {left} | " + " | ".join(cells) + " |")
+    return lines
 
 
 def _main_table(net: Network, weight: str, runs: int, seed: int, n: int,
@@ -165,14 +214,20 @@ def _stability_section(built, greedy_by: dict) -> tuple[list[str], dict[int, int
     lines = [f"Правило: точка из топ-20 при 300 м «найдена» при пороге d, если в топ-20 при d есть точка той же "
              f"площадки или точка ближе {STABLE_NEAR_M:.0f} м. stable — при скольких порогах из "
              f"{', '.join(map(str, STABILITY_D))} м она найдена (300 м считается всегда).", "",
-             "| № | Точка | Тип, участок м² | suit | 200 м | 250 м | 350 м | 500 м | stable |",
-             "|---|---|---|---|---|---|---|---|---|"]
+             "| № | Точка | Широта | Долгота | Тип, участок м² | Спутник | suit | 200 м | 250 м | 350 м | 500 м "
+             "| stable |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    from pipeline.build import to_lonlat
+
     suits = built.point_suits or [None] * len(built.points)
+    checks = built.checks or {}
     for number, s in enumerate(top[300], start=1):
         site = built.sites[built.points[s].site]
+        lon, lat = to_lonlat(built.points[s].geom).coords[0]
         marks = " | ".join("да" if _found(built, s, top[d]) else "—" for d in (200, 250, 350, 500))
         suit = "—" if suits[s] is None else _f(suits[s])
-        lines.append(f"| {number} | {s} | {site.kind} {site.area_m2} | {suit} | {marks} | {stable[s]} |")
+        verdict = checks[s]["verdict"] if s in checks else "не проверена"
+        lines.append(f"| {number} | {s} | {lat:.5f} | {lon:.5f} | {site.kind} {site.area_m2} | {verdict} | {suit} "
+                     f"| {marks} | {stable[s]} |")
     counts = {k: sum(1 for v in stable.values() if v == k) for k in (3, 2, 1)}
     first10 = top[300][:10]
     lines += ["", f"Из {len(top[300])} точек: stable = 3 — {counts[3]}, 2 — {counts[2]}, 1 — {counts[1]}. "
@@ -236,9 +291,13 @@ def _point_label(built, s: int) -> tuple:
     return point, site, lat, lon, parts
 
 
-def render_report(built, geocoded: dict | None = None, n: int = N_MAX, runs: int = 100, seed: int = 20261130) -> str:
+def render_report(built, geocoded: dict | None = None, n: int = N_MAX, runs: int = 100, seed: int = 20261130,
+                  cache_dir=None) -> str:
     from datetime import datetime, timedelta, timezone
 
+    from pipeline.config import SNAPSHOT_DIR
+
+    cache_dir = SNAPSHOT_DIR if cache_dir is None else cache_dir
     net = built.network("sparse")
     has_quality = built.has_quality()
     lines = [
@@ -260,26 +319,14 @@ def render_report(built, geocoded: dict | None = None, n: int = N_MAX, runs: int
     greedy_by = {("count", d): details[d][1] for d in ALL_D}
     greedy_by.update({("budget", "count", d): details[d][6] for d in ALL_D})
 
-    # Сравнение с прежней моделью «площадка целиком»
-    poly = polygon_network(built)
-    lines += ["## Точки посадки против модели «площадка целиком» (по числу пятен)",
-              "| d, м | N | Площадка целиком | Точки посадки | Разница |", "|---|---|---|---|---|"]
-    for d in REPORT_D:
-        before = details[d][0]
-        for k in REPORT_N:
-            a, b = budget_run(poly, d, k)[1], details[d][6][k][1]
-            lines.append(f"| {d} | {k} | {_f(a)} | {_f(b)} | {_f(b - a)} |")
-
-    loose, loose_count = unobstructed_network(built)
-    lines += ["", "## Точки на свободном месте против точек без проверки зданий и дорог (по числу пятен)",
-              f"Точек без проверки: {loose_count}, на свободном месте: {len(built.points)}. "
-              f"Препятствий в снимке: {built.obstacle_counts}.", "",
-              "| d, м | N | Без проверки | На свободном месте | Разница |", "|---|---|---|---|---|"]
-    for d in REPORT_D:
-        before = details[d][0]
-        for k in REPORT_N:
-            a, b = budget_run(loose, d, k)[1], details[d][6][k][1]
-            lines.append(f"| {d} | {k} | {_f(a)} | {_f(b)} | {_f(b - a)} |")
+    lines += ["## Как менялась модель точек (по числу пятен, бюджет N точек)",
+              "Каждая строка добавляет одно правило к предыдущей. Последняя — то, что сейчас в results.json "
+              "и на карте. «bad-точек на тех же местах» — сколько точек, признанных непригодными по спутнику "
+              "(data/field_check.json), всё ещё стоят ровно там же (ключ — координаты с 5 знаками) и не исключены.",
+              f"Блокеры у площадок: {built.blocker_counts}; газонов-островков: "
+              f"{ {w: sum(1 for v in (built.islands or {}).values() if v == w) for w in ('у магистрали', 'в кольце', 'среди дорог')} }; "
+              f"препятствия: {built.obstacle_counts}.", ""]
+    lines += _history_table(built, cache_dir, n)
 
     lines += ["", "## Вес по площади (без нацпарка)"]
     area_table, area_details = _main_table(net, "area", runs, seed, n)
@@ -309,6 +356,17 @@ def render_report(built, geocoded: dict | None = None, n: int = N_MAX, runs: int
 
     lines += ["", "## Пригодность клеток под выбранными точками (300 м)"]
     lines += _suit_section(built, greedy_by)
+
+    lines += ["", "## Разрывы, которые нельзя закрыть клумбой (results.json → unbridgeable)",
+              "Группа не меньше 10 пятен, до главной группы не дальше 2·d, но не присоединяется, даже если засадить "
+              "все точки-кандидаты: на разрыве нет пригодного места. Тут нужна не клумба, а озеленение улицы.", "",
+              "| d, м | Пятен в группе | Площадь, га | Разрыв, м | Середина (широта, долгота) |", "|---|---|---|---|---|"]
+    from pipeline.build import unbridgeable
+
+    for d in ALL_D:
+        for gap in unbridgeable(built, net, d):
+            lines.append(f"| {d} | {gap['patches']} | {gap['area_ha']:.1f} | {gap['gap_m']} "
+                         f"| {gap['mid'][1]:.5f}, {gap['mid'][0]:.5f} |")
 
     parts_net = built.network("sparse", all_np_parts=True)
     part_ids = sorted(parts_net.excluded())
@@ -432,7 +490,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     from pipeline import geocode
 
     cache_dir = Path(args.cache_dir)
-    print(render_report(attach(build_network(cache_dir)), geocode.addresses(geocode.load_cache(cache_dir))))
+    print(render_report(attach(build_network(cache_dir)), geocode.addresses(geocode.load_cache(cache_dir)),
+                        cache_dir=cache_dir))
     return 0
 
 
