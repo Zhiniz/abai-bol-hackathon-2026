@@ -1201,7 +1201,8 @@ input[type='range']::-moz-range-thumb {
     font-size: 11px;
     padding: 5px 12px;
   }
-  .maplibregl-ctrl-top-right {
+  /* CSS MapLibre подключается позже нашего — поднимаем специфичность, иначе кнопки зума уходят под шапку. */
+  .app .maplibregl-ctrl-top-right {
     top: 74px;
   }
   .toast {

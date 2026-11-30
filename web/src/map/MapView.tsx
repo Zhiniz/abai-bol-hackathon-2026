@@ -182,7 +182,7 @@ export function MapView(props: Props) {
           reveal: (ll, isMobile) => {
             const p = m.project(ll);
             const { clientWidth: w, clientHeight: hh } = m.getContainer();
-            const hidden = isMobile ? p.y > hh * 0.27 || p.y < 130 : p.x > w - 480 || p.x < 410 || p.y < 60 || p.y > hh - 60;
+            const hidden = isMobile ? p.y > hh * 0.27 || p.y < 130 : p.x > w - 480 || p.x < 410 || p.y < 90 || p.y > hh - 110;
             if (hidden)
               m.easeTo({ center: ll, padding: isMobile ? { top: 130, bottom: hh * 0.72, left: 0, right: 0 } : { left: 410, right: 460, top: 0, bottom: 0 }, duration: 600 });
           },

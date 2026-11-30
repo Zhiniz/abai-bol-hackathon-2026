@@ -155,7 +155,10 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
     setOptOn(true);
     setRevealed(0);
     setRunning(true);
-    if (mobile) setSheet(false);
+    if (mobile) {
+      setSheet(false);
+      panelRef.current?.scrollTo({ top: 0 });
+    }
   }, [mobile]);
 
   const reset = useCallback(() => {
@@ -191,14 +194,16 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
   }, []);
 
   const toggleWhatIf = useCallback(() => {
-    setWhatIf((w) => {
-      if (!w) {
-        flash(t('whatif.hint'));
-        if (mobile) setSheet(false);
+    if (!whatIf) {
+      flash(t('whatif.hint'));
+      // На телефоне шторка сворачивается, чтобы карта была видна для клика.
+      if (mobile) {
+        setSheet(false);
+        panelRef.current?.scrollTo({ top: 0 });
       }
-      return !w;
-    });
-  }, [flash, t, mobile]);
+    }
+    setWhatIf(!whatIf);
+  }, [whatIf, flash, t, mobile]);
 
   const toggleUserSite = useCallback((site: number) => {
     const key = `s${site}`;
