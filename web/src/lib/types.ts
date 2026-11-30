@@ -8,7 +8,10 @@ export interface Meta {
   bbox: { south: number; west: number; north: number; east: number };
   origin: { lat0: number; lon0: number };
   osm_snapshot: string;
-  built_at: string;
+  /** Убрано из файлов ради побайтной воспроизводимости; оставлено необязательным для старых файлов. */
+  built_at?: string;
+  scenarios_m?: number[];
+  field_check?: Record<string, number>;
   thresholds_m: number[];
   default_d_m: number;
   max_edge_m: number;
@@ -178,10 +181,10 @@ export interface SuitabilityFile {
   model: string;
   auc_cv: number;
   auc_baseline: number;
-  run_at: string;
+  run_at?: string;
   baseline?: string;
   auc_mean?: Record<string, number>;
-  cv?: { block_m: number; folds: number; seed: number };
+  cv?: { block_m: number; folds: number; seed: number; buffer_m?: number };
   expert_formula?: string;
   coefficients_note?: string;
   n_cells?: Record<string, number>;

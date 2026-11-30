@@ -30,7 +30,7 @@ export interface UrlState {
   demo: boolean;
 }
 
-const KEY_RE = /^(s\d+|c-?\d+(?:\.\d+)?_-?\d+(?:\.\d+)?)$/;
+const KEY_RE = /^(s\d+|g\d+|c-?\d+(?:\.\d+)?_-?\d+(?:\.\d+)?)$/;
 
 export function parseHash(hash: string): UrlState {
   const raw = hash.replace(/^#/, '');

@@ -13,6 +13,7 @@ import { ThresholdSlider } from './components/ThresholdSlider';
 import { Onboarding } from './components/Onboarding';
 import { InfoModal } from './components/InfoModal';
 import { PlantsBlock } from './components/PlantsBlock';
+import { GapCard } from './components/GapCard';
 import type { Meta, PlantsFile, SiteProps, SuitabilityFile } from './lib/types';
 import fxPlants from './fixtures/plants.json';
 import fxMeta from './fixtures/meta.json';
@@ -80,7 +81,8 @@ function screens(): ReactElement[] {
         n: 1,
       }}
     />,
-    <Layers key="l" layers={{ edges: true, suit: true, sites: true }} suitAvailable={false} hasPlacements onToggle={noop} onHow={noop} />,
+    <Layers key="l" layers={{ edges: true, suit: true, sites: true }} suitAvailable={false} hasPlacements hasGaps onToggle={noop} onHow={noop} />,
+    <GapCard key="g" gap={{ patches: 490, area_ha: 1167.3, main_patches: 2592, gap_m: 485, pair: [1, 2], mid: [76.9, 43.2] }} d={300} onClose={noop} />,
     ...[150, 400, 800].map((d) => <ThresholdSlider key={d} d={d} thresholds={[100, 300, 1000]} onChange={noop} />),
     <Onboarding key="o" onClose={noop} />,
     <InfoModal key="h" kind="how" meta={meta} isDemo suitability={suit} nActive={4463} hasQuality onClose={noop} />,

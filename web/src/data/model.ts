@@ -4,7 +4,7 @@ import { GridIndex, closestPointOnShape, distanceXY, project, projectGeometry, s
 import type { Origin, XY } from '../lib/geo';
 import { buildNetwork, evaluatePlacements, siteLinks } from '../lib/graph';
 import type { Evaluation, Network, PatchState, Weighting } from '../lib/graph';
-import type { Dataset, LonLat } from '../lib/types';
+import type { Dataset, GapJson, LonLat } from '../lib/types';
 
 /** Посадка: площадка из sites (id) или своя клумба в произвольной точке. */
 export type Placement =
@@ -154,6 +154,19 @@ export function placementEffect(m: Model, st: PatchState, placements: Placement[
     touchesMain: roots.has(mainRoot),
     joined: sizes.length >= 2 ? sizes.reduce((a, b) => a + b, 0) - sizes[0] : 0,
   };
+}
+
+/** Линия разрыва, который клумбой не закрыть: край пятна главной группы → середина → край пятна группы. */
+export function gapLine(m: Model, gap: GapJson): LonLat[] {
+  const [mx, my] = project(gap.mid[0], gap.mid[1], m.origin);
+  const shapes = m.grid().shapes;
+  const end = (patch: number): LonLat => {
+    const s = shapes[patch];
+    if (!s) return gap.mid;
+    const [x, y] = closestPointOnShape(mx, my, s);
+    return unproject(x, y, m.origin);
+  };
+  return [end(gap.pair[0]), gap.mid, end(gap.pair[1])];
 }
 
 /** Коридор: от посадки до ближайшего края каждой группы, до которой она достаёт при пороге d. */

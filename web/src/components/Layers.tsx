@@ -13,6 +13,8 @@ interface Props {
   suitAvailable: boolean | null;
   /** Есть ли на карте посадки — тогда в легенде коридоры и цепочки. */
   hasPlacements: boolean;
+  /** Есть ли на карте разрывы, которые клумбой не закрыть. */
+  hasGaps: boolean;
   onToggle: (k: keyof LayerState) => void;
   onHow: () => void;
 }
@@ -25,7 +27,7 @@ const LEGEND: [string, Key][] = [
   ['np', 'legend.np'],
 ];
 
-export function Layers({ layers, suitAvailable, hasPlacements, onToggle, onHow }: Props) {
+export function Layers({ layers, suitAvailable, hasPlacements, hasGaps, onToggle, onHow }: Props) {
   const { t } = useT();
   return (
     <section className="layers">
@@ -36,6 +38,12 @@ export function Layers({ layers, suitAvailable, hasPlacements, onToggle, onHow }
             {t(key)}
           </li>
         ))}
+        {hasGaps && (
+          <li className="legend__wide">
+            <i className="sw sw--gap" />
+            {t('legend.gap')}
+          </li>
+        )}
         {hasPlacements && (
           <>
             <li className="legend__wide">
