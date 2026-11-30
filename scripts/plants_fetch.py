@@ -256,13 +256,34 @@ def parse_plantarium(page: str) -> dict:
     return out
 
 
-def parse_plantarium_photo(page: str) -> dict:
-    """Страница фото Плантариума: подпись, место, дата съёмки."""
+def parse_plantarium_photo(page: str, refresh: bool = False) -> dict:
+    """Страница фото Плантариума: подпись, дата съёмки, место.
+
+    Подпись стоит после ссылок навигации («…к другому фото в географической точке»). Дата —
+    «6 августа 2007 г.» или «09.09.2009». Область берём со страницы географической точки
+    («Административное положение: Казахстан, Алматинская область, …»), высоту — из подписи.
+    """
     t = plain(page)
-    m = re.search(r"(\d{1,2}) (" + "|".join(MONTHS_RU_GEN) + r") (\d{4})", t)
-    month = MONTHS_RU_GEN[m.group(2)] if m else None
-    return {"month": month, "date_text": m.group(0) if m else None,
-            "almaty": "Алматинская" in t, "flowering": bool(re.search(r"[Цц]вет|[Сс]оцвет", t))}
+    i = t.find("в географической точке")
+    caption = t[i + len("в географической точке"):][:400] if i >= 0 else t
+    caption = caption.split("Место съёмки")[0].strip()
+    m = re.search(r"(\d{1,2}) (" + "|".join(MONTHS_RU_GEN) + r") (\d{4})", caption)
+    if m:
+        month, date_text = MONTHS_RU_GEN[m.group(2)], m.group(0)
+    else:
+        m = re.search(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b", caption)
+        month, date_text = (int(m.group(2)), m.group(0)) if m else (None, None)
+    alt = re.search(r"(\d[\d ]*)\s*м н\.у\.м", caption)
+    point = re.search(r"/page/landscapes/point/(\d+)\.html", page)
+    admin = ""
+    if point:
+        pt = plain(fetch(f"https://www.plantarium.ru/page/landscapes/point/{point.group(1)}.html", refresh))
+        a = re.search(r"Административное положение:\s*(.+?)\s*Физико-географическое", pt)
+        admin = a.group(1) if a else ""
+    return {"month": month, "date_text": date_text, "caption": caption[:200], "admin": admin,
+            "altitude_m": int(alt.group(1).replace(" ", "")) if alt else None,
+            "almaty": "Алматинская область" in admin,
+            "flowering": bool(re.search(r"[Цц]вет|[Сс]оцвет", caption))}
 
 
 # ---------- сверка со справочником ----------
@@ -305,7 +326,7 @@ def check(only: set[str] | None, refresh: bool) -> list[dict]:
         if f"PLF-{sid}" in sources:  # фото цветения из Алматинской обл.: id перечислены в поле what
             ids = re.findall(r"\d+", sources[f"PLF-{sid}"]["what"].split("id фото:")[-1])
             for pid in ids:
-                ph = parse_plantarium_photo(fetch(f"https://www.plantarium.ru/page/image/id/{pid}.html", refresh))
+                ph = parse_plantarium_photo(fetch(f"https://www.plantarium.ru/page/image/id/{pid}.html", refresh), refresh)
                 photos.append({"id": pid, **ph})
             got["bloom_local"] = sorted({p["month"] for p in photos if p["almaty"] and p["flowering"] and p["month"]})
         exp = {
