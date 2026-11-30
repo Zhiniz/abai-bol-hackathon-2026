@@ -418,7 +418,7 @@ def greedy_cover(cands: Sequence[Species], months: Sequence[int] = MONTHS, need:
     while any(counts[m] < target[m] for m in months):
         groups = {g for sp in chosen for g in sp.pollinators}
 
-        def step_key(sp: Species) -> tuple:
+        def step_key(sp: Species, groups: set[str] = groups) -> tuple:
             gain = sum(1 for m in sp.cover if m in counts and counts[m] < target[m])
             new_groups = len(set(sp.pollinators) - groups)
             length = sum(1 for m in sp.cover if m in counts)
@@ -539,7 +539,7 @@ def diverse_cover(cands: Sequence[Species], months: Sequence[int] = MONTHS, need
             break
         counts = month_counts(chosen, months)
 
-        def gain(sp: Species) -> tuple:
+        def gain(sp: Species, score: int = score, counts: dict[int, int] = counts) -> tuple:
             d = month_groups(chosen + [sp], months) - score
             weak = sum(1 for m in sp.cover if m in counts and counts[m] <= need)
             water = -WATERS.index(sp.water) if prefer_dry else 0
@@ -839,8 +839,8 @@ def evaluate(species: Sequence[Species], months: Sequence[int] = MONTHS, runs: i
             lines.append(f"| {name} | {ph_r['species_confirmed']} | {ph_r['months_by_status']['inat']} | " + " | ".join(cells) + " |")
         lines.append("")
 
-    lines += [f"Случайные подвыборки: {runs} раз по {subset} видов из кандидатов «солнце» "
-              f"(с подтверждёнными месяцами — для сроков «Алматы»), seed {seed}.", "",
+    lines += [(f"Случайные подвыборки: {runs} раз по {subset} видов из кандидатов «солнце» "
+               f"(с подтверждёнными месяцами — для сроков «Алматы»), seed {seed}."), "",
               "| Сроки | Кандидатов | Жадный = точный | Жадный взял больше | Средний размер: точный / жадный | Точный = полный перебор |",
               "|---|---|---|---|---|---|"]
     for label, sp_list in variants:
