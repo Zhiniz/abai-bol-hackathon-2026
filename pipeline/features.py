@@ -1,7 +1,7 @@
 """Признаки клеток сетки 250 м для модели пригодности.
 
 Город режем на квадраты 250×250 м в локальной проекции «метры от центра рамки»
-(та же формула, что project() в scripts/probe_green_network.py). Для каждой клетки считаем:
+(формула project() из pipeline/geo.py). Для каждой клетки считаем:
 
 | Признак | Что это |
 |---|---|
@@ -13,6 +13,8 @@
 | buildings_per_km2 | число зданий (центров полигонов building) на км² |
 | roads_km_per_km2 | длина автодорог на км² |
 | y_km | север–юг, км от центра рамки (прокси предгорий; используем только в отдельном варианте) |
+| comp_patches_300m | разведка: сколько пятен «Среды» в компоненте связности (порог 300 м, без нацпарка), куда входит ближайшее к центру клетки пятно |
+| dist_main_network_m | разведка: расстояние до ближайшего пятна главной компоненты (самой большой по числу пятен) при 300 м |
 
 Данные: data/snapshot/osm_green.json (зелень) и data/snapshot/osm_urban.json (здания и дороги).
 """
@@ -44,8 +46,9 @@ ROAD_TYPES = (
 )
 FEATURES = (
     "green_share", "grass_share", "dist_green_m", "dist_large_park_m", "green_ha_500m",
-    "buildings_per_km2", "roads_km_per_km2", "y_km",
+    "buildings_per_km2", "roads_km_per_km2", "y_km", "comp_patches_300m", "dist_main_network_m",
 )
+CONNECT_D_M = 300.0  # порог связности для разведочных признаков — порог по умолчанию на карте
 
 
 @dataclass
@@ -147,6 +150,42 @@ def neighbour_sum(grid: Grid, values: np.ndarray, radius_m: float = NEIGHBOUR_RA
     return total[grid.row, grid.col]
 
 
+def connectivity_features(grid: Grid, habitat: Sequence[Polygon], d_m: float = CONNECT_D_M) -> dict[str, np.ndarray]:
+    """Разведочные признаки связности (в карту не идут): компоненты пятен «Среды» при пороге d_m.
+
+    Нацпарк (крупнейшее пятно) исключаем, как и в индексе на карте. Возвращает:
+    comp_patches_300m — размер (в пятнах) компоненты ближайшего к центру клетки пятна;
+    dist_main_network_m — расстояние до главной компоненты (самой большой по числу пятен).
+    """
+    n = len(grid)
+    if len(habitat) < 2:
+        return {"comp_patches_300m": np.zeros(n), "dist_main_network_m": np.full(n, np.inf)}
+    areas = [p.area for p in habitat]
+    park = int(np.argmax(areas))
+    rest = [p for i, p in enumerate(habitat) if i != park]
+    parent = list(range(len(rest)))
+
+    def find(a: int) -> int:
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for a, b in geo.pairs_within(rest, d_m):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[max(ra, rb)] = min(ra, rb)
+    roots = np.array([find(i) for i in range(len(rest))])
+    sizes = np.bincount(roots, minlength=len(rest))
+    main = int(np.argmax(sizes))
+    points = shapely.points(grid.x, grid.y)
+    (cell_idx, patch_idx) = STRtree(np.asarray(rest, dtype=object)).query_nearest(points, all_matches=False)
+    comp = np.zeros(n)
+    comp[cell_idx] = sizes[roots[patch_idx]]
+    return {"comp_patches_300m": comp,
+            "dist_main_network_m": nearest_distance(grid, [p for i, p in enumerate(rest) if roots[i] == main])}
+
+
 def count_points(grid: Grid, x: np.ndarray, y: np.ndarray) -> np.ndarray:
     """Сколько точек попало в каждую клетку."""
     idx = grid.index_of(x, y)
@@ -240,6 +279,7 @@ def compute_features(
         "dist_large_park_m": nearest_distance(grid, large),
         "green_ha_500m": neighbour_sum(grid, green_share * grid.cell_m**2) / geo.M2_PER_HA,
         "y_km": grid.y / 1000.0,
+        **connectivity_features(grid, habitat),
     }
     cell_km2 = (grid.cell_m / 1000.0) ** 2
     if urban:

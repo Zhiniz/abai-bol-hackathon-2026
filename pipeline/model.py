@@ -33,6 +33,10 @@ from pipeline.config import BBOX, ROOT, SEED, WEB_DATA_DIR
 
 BLOCK_M = 2000.0
 N_FOLDS = 5
+# Буфер блочной проверки: клетки ближе BUFFER_M (центр к центру) к любой клетке тестового фолда
+# в обучение не идут. Признак green_ha_500m суммирует зелень в 500 м — без буфера он «подсматривает»
+# в тестовый блок через границу (замечание техаудитора, раунд 1).
+BUFFER_M = 500.0
 SUITABILITY_PATH = WEB_DATA_DIR / "suitability.json"
 FIGURE_PATH = ROOT / "docs" / "media" / "model-suitability.png"
 # Признаки основной модели. y_km (север–юг) сюда не входит: он может выучить «где ходят
@@ -42,9 +46,12 @@ MODEL_FEATURES = (
     "buildings_per_km2", "roads_km_per_km2",
 )
 # Эти признаки сильно скошены (много нулей и длинный хвост) — для логрега берём log(1 + x).
-LOG_FEATURES = ("dist_green_m", "dist_large_park_m", "green_ha_500m", "buildings_per_km2", "roads_km_per_km2")
+LOG_FEATURES = ("dist_green_m", "dist_large_park_m", "green_ha_500m", "buildings_per_km2", "roads_km_per_km2",
+                "comp_patches_300m", "dist_main_network_m")
 # Наибольшая возможная green_ha_500m: все 13 соседних клеток целиком зелёные (13 × 6,25 га).
 CIRCLE_500_HA = len(feat.neighbour_offsets()) * feat.CELL_M**2 / geo.M2_PER_HA
+# Разведка (на карту не влияет): есть ли в данных GBIF сигнал связности сети пятен.
+CONNECTIVITY_FEATURES = ("comp_patches_300m", "dist_main_network_m")
 EXPERT_WEIGHTS = {"green_share": 0.4, "green_500_share": 0.3, "near_large_park": 0.3}
 EXPERT_DIST_SCALE_M = 300.0
 
@@ -132,11 +139,26 @@ def _fold_auc(y: np.ndarray, score: np.ndarray) -> float:
     return float(roc_auc_score(y, score)) if len(np.unique(y)) == 2 else float("nan")
 
 
-def cv_model(name: str, make, X: np.ndarray, y: np.ndarray, folds: np.ndarray) -> CvResult:
-    """Блочная кросс-валидация: учим на 4 фолдах, AUC — на пятом."""
+def buffer_exclusions(grid: feat.Grid, folds_all: np.ndarray, used: np.ndarray,
+                      radius_m: float = BUFFER_M) -> list[np.ndarray]:
+    """Для каждого фолда k — какие размеченные клетки нельзя брать в обучение.
+
+    Это клетки, чей центр не дальше radius_m от центра хоть одной клетки фолда k (все клетки сетки
+    тестовых блоков, а не только размеченные). Сами клетки фолда k тоже сюда входят.
+    folds_all — фолд каждой клетки сетки, used — маска размеченных клеток.
+    """
+    return [(feat.neighbour_sum(grid, (folds_all == k).astype(float), radius_m) > 0)[used]
+            for k in range(int(folds_all.max()) + 1)]
+
+
+def cv_model(name: str, make, X: np.ndarray, y: np.ndarray, folds: np.ndarray,
+             exclude: Sequence[np.ndarray] | None = None) -> CvResult:
+    """Блочная кросс-валидация: учим на 4 фолдах (без буферной полосы exclude[k]), AUC — на пятом."""
     aucs = []
     for k in range(folds.max() + 1):
         train, test = folds != k, folds == k
+        if exclude is not None:
+            train = train & ~exclude[k]
         model = make().fit(X[train], y[train])
         aucs.append(_fold_auc(y[test], model.predict_proba(X[test])[:, 1]))
     return CvResult(name, aucs)
@@ -145,6 +167,18 @@ def cv_model(name: str, make, X: np.ndarray, y: np.ndarray, folds: np.ndarray) -
 def cv_score(name: str, score: np.ndarray, y: np.ndarray, folds: np.ndarray) -> CvResult:
     """База без обучения: AUC её оценки на тех же тестовых фолдах."""
     return CvResult(name, [_fold_auc(y[folds == k], score[folds == k]) for k in range(folds.max() + 1)])
+
+
+def nested_best_base(scores: Mapping[str, np.ndarray], y: np.ndarray, folds: np.ndarray) -> tuple[CvResult, list[str]]:
+    """Лучшая база, выбранная без тестового фолда: для фолда k берём базу с лучшим AUC на остальных
+    фолдах и записываем её AUC на фолде k. Возвращает результат и какую базу выбрали в каждом фолде."""
+    aucs, picked = [], []
+    for k in range(folds.max() + 1):
+        train, test = folds != k, folds == k
+        name = max(scores, key=lambda n: (_fold_auc(y[train], scores[n][train]), n))
+        picked.append(name)
+        aucs.append(_fold_auc(y[test], scores[name][test]))
+    return CvResult("база, выбранная на обучающих фолдах", aucs), picked
 
 
 def rank01(values: np.ndarray) -> np.ndarray:
@@ -170,7 +204,10 @@ def suitability_payload(
     grid: feat.Grid, score: np.ndarray, model_name: str, chosen: CvResult, best_base: CvResult,
     coefficients: Mapping[str, float], extra: Mapping, bbox: geo.Bbox = BBOX,
 ) -> dict:
-    """Формат docs/DATA-CONTRACT.md + поля сверх контракта (веб их игнорирует)."""
+    """Формат docs/DATA-CONTRACT.md + поля сверх контракта (веб их игнорирует).
+
+    Времени прогона в файле нет (печатаем его в stdout): повторный запуск даёт тот же файл.
+    """
     lon, lat = zip(*(geo.unproject(x, y, bbox) for x, y in zip(grid.x, grid.y)))
     cells = [[round(lo, 5), round(la, 5), round(float(s), 3)] for lo, la, s in zip(lon, lat, score)]
     return {
@@ -179,7 +216,6 @@ def suitability_payload(
         "model": model_name,
         "auc_cv": round(chosen.mean, 3),
         "auc_baseline": round(best_base.mean, 3),
-        "run_at": datetime.now(gbif.TZ_ALMATY).isoformat(timespec="seconds"),
         # --- сверх контракта ---
         "auc_cv_sd": round(chosen.sd, 3),
         "baseline": best_base.name,
@@ -220,16 +256,40 @@ def _row(r: CvResult) -> str:
 
 
 def robustness(grid: feat.Grid, table: Mapping[str, np.ndarray], labels: np.ndarray, tag: str) -> list[CvResult]:
-    """Та же проверка на другом определении presence: логрег против баз."""
+    """Та же проверка (с буфером) на другом определении presence: логрег против баз."""
     used = labels >= 0
-    folds = assign_folds(block_ids(grid))[used]
+    folds_all = assign_folds(block_ids(grid))
+    folds = folds_all[used]
     sub = {k: v[used] for k, v in table.items()}
     y = labels[used]
     return [
         cv_model(f"logreg ({tag}; клеток {int(y.sum())}/{int((y == 0).sum())})", make_logreg,
-                 design_matrix(sub, MODEL_FEATURES), y, folds),
+                 design_matrix(sub, MODEL_FEATURES), y, folds, buffer_exclusions(grid, folds_all, used)),
         *(cv_score(f"{name} ({tag})", fn(sub), y, folds) for name, fn in BASELINES.items()),
     ]
+
+
+def connectivity_signal(table: Mapping[str, np.ndarray], y: np.ndarray, folds: np.ndarray,
+                        exclude: Sequence[np.ndarray]) -> dict:
+    """Разведка: добавляет к логрегу признаки связности и сравнивает AUC на тех же фолдах с буфером.
+
+    Коэффициенты — логрег на всех размеченных клетках (стандартизованные, log1p), как у основной модели.
+    """
+    names = (*MODEL_FEATURES, *CONNECTIVITY_FEATURES)
+    plain = cv_model("logreg", make_logreg, design_matrix(table, MODEL_FEATURES), y, folds, exclude)
+    with_conn = cv_model("logreg + связность", make_logreg, design_matrix(table, names), y, folds, exclude)
+    alone = cv_model("логрег только на связности", make_logreg, design_matrix(table, CONNECTIVITY_FEATURES),
+                     y, folds, exclude)
+    singles = [cv_score(f"одна: {n}", sign * np.log1p(table[n]), y, folds)
+               for n, sign in (("comp_patches_300m", 1.0), ("dist_main_network_m", -1.0))]
+    full = make_logreg().fit(design_matrix(table, names), y)
+    only = make_logreg().fit(design_matrix(table, CONNECTIVITY_FEATURES), y)
+    return {
+        "results": [plain, with_conn, alone, *singles],
+        "wins": sum(a > b for a, b in zip(with_conn.folds, plain.folds, strict=True)),
+        "coefficients": dict(zip(names, full[-1].coef_[0].tolist(), strict=True)),
+        "coefficients_alone": dict(zip(CONNECTIVITY_FEATURES, only[-1].coef_[0].tolist(), strict=True)),
+    }
 
 
 def run(refresh: bool = False) -> dict:
@@ -244,21 +304,37 @@ def run(refresh: bool = False) -> dict:
     labels = make_labels(pres, bg)
     used = labels >= 0
     y = labels[used]
-    folds = assign_folds(block_ids(grid))[used]
+    folds_all = assign_folds(block_ids(grid))
+    folds = folds_all[used]
+    exclude = buffer_exclusions(grid, folds_all, used)
     sub = {k: v[used] for k, v in table.items()}
 
     X = design_matrix(sub, MODEL_FEATURES)
     X_lat = design_matrix(sub, (*MODEL_FEATURES, "y_km"))
     results = [
+        cv_model("logreg", make_logreg, X, y, folds, exclude),
+        cv_model("logreg + y_km (утечка?)", make_logreg, X_lat, y, folds, exclude),
+        cv_model("boosting (HGB)", make_boosting, X, y, folds, exclude),
+        *(cv_score(name, fn(sub), y, folds) for name, fn in BASELINES.items()),
+    ]
+    # Как в первом прогоне (без буфера) — для сравнения, на решение не влияет.
+    no_buffer = [
         cv_model("logreg", make_logreg, X, y, folds),
         cv_model("logreg + y_km (утечка?)", make_logreg, X_lat, y, folds),
         cv_model("boosting (HGB)", make_boosting, X, y, folds),
-        *(cv_score(name, fn(sub), y, folds) for name, fn in BASELINES.items()),
     ]
     by_name = {r.name: r for r in results}
     bases = [r for r in results if r.name.startswith("base:")]
+    # Правило из плана: лучшая база — по среднему AUC на тех же тестовых фолдах. Такой выбор завышает
+    # базу (берём максимум из двух на проверочных данных), то есть правило строже к логрегу.
     best_base = max(bases, key=lambda r: r.mean)
     logreg_ok = choose(by_name["logreg"], best_base)
+    # Проверка: база, выбранная без тестового фолда (вложенно).
+    base_scores = {name: fn(sub) for name, fn in BASELINES.items() if name.startswith("base:")}
+    nested, nested_picked = nested_best_base(base_scores, y, folds)
+    nested_ok = choose(by_name["logreg"], nested)
+    excluded_share = [float(e[folds != k].mean()) for k, e in enumerate(exclude)]
+    connect = connectivity_signal(sub, y, folds, exclude)
 
     # Устойчивость 1: только пчёлы и журчалки (без бабочек и молей).
     # Клетки только с бабочками — тоже «наблюдали, а пчёл нет», поэтому идут в фон.
@@ -297,7 +373,22 @@ def run(refresh: bool = False) -> dict:
         ),
         "auc_mean": {r.name: round(r.mean, 3) for r in results},
         "auc_folds": {r.name: [round(a, 3) for a in r.folds] for r in results},
-        "cv": {"block_m": int(BLOCK_M), "folds": N_FOLDS, "seed": SEED},
+        "auc_mean_no_buffer": {r.name: round(r.mean, 3) for r in no_buffer},
+        "auc_folds_no_buffer": {r.name: [round(a, 3) for a in r.folds] for r in no_buffer},
+        "best_base_rule": "лучшая база — по среднему AUC на тех же тестовых фолдах (как в плане; завышает базу)",
+        "nested_base": {"auc_mean": round(nested.mean, 3), "auc_folds": [round(a, 3) for a in nested.folds],
+                        "picked": nested_picked, "logreg_passes": nested_ok},
+        "cv": {"block_m": int(BLOCK_M), "folds": N_FOLDS, "seed": SEED, "buffer_m": int(BUFFER_M),
+               "train_cells_dropped_by_buffer": [round(x, 3) for x in excluded_share]},
+        "exploratory_connectivity": {
+            "features": list(CONNECTIVITY_FEATURES),
+            "auc_mean": {r.name: round(r.mean, 3) for r in connect["results"]},
+            "auc_folds": {r.name: [round(a, 3) for a in r.folds] for r in connect["results"]},
+            "wins_over_logreg": connect["wins"],
+            "coefficients": {k: round(v, 3) for k, v in connect["coefficients"].items()},
+            "coefficients_alone": {k: round(v, 3) for k, v in connect["coefficients_alone"].items()},
+            "note": "разведка: на карту и выбор мест не влияет",
+        },
         "n_cells": {"presence": int((labels == 1).sum()), "background": int((labels == 0).sum()), "all": len(grid)},
         "gbif_records": {"pollinators": len(pollinators), "background": len(background)},
         "score": "ранг 0..1 среди всех клеток рамки",
@@ -311,18 +402,36 @@ def run(refresh: bool = False) -> dict:
     plot(grid, score, pxy, bxy, f"Пригодность для опылителей ({model_name}), клетки 250 м")
 
     report = [
-        f"Прогон {payload['run_at']}: `python -m pipeline.model{' --refresh' if refresh else ''}`",
+        f"Прогон {datetime.now(gbif.TZ_ALMATY).isoformat(timespec='seconds')}: "
+        f"`python -m pipeline.model{' --refresh' if refresh else ''}`",
         f"OSM: {meta}",
         f"GBIF опылители: {len(pollinators)} записей; {dict(Counter(r['taxon'] for r in pollinators).most_common())}",
         f"GBIF фон: {len(background)} записей; {dict(Counter(r['taxon'] for r in background).most_common())}",
         f"Клеток: presence {extra['n_cells']['presence']}, background {extra['n_cells']['background']}, всего {len(grid)}",
         "",
-        "| Модель / база | AUC, среднее ± sd | По фолдам 1–5 |",
+        f"Буфер {BUFFER_M:g} м: доля клеток обучающих фолдов, выкинутых из обучения, по фолдам: "
+        + " · ".join(f"{x:.3f}" for x in excluded_share),
+        "",
+        "| Модель / база (с буфером) | AUC, среднее ± sd | По фолдам 1–5 |",
         "|---|---|---|",
         *(_row(r) for r in results),
         *(_row(r) for r in sensitivity),
+        _row(nested),
         "",
-        f"Лучшая база: {best_base.name}. Логрег проходит правило: {logreg_ok}. В файл: {model_name}.",
+        "| Без буфера (как в первом прогоне) | AUC, среднее ± sd | По фолдам 1–5 |",
+        "|---|---|---|",
+        *(_row(r) for r in no_buffer),
+        "",
+        "| Разведка: связность (с буфером) | AUC, среднее ± sd | По фолдам 1–5 |",
+        "|---|---|---|",
+        *(_row(r) for r in connect["results"]),
+        f"logreg + связность лучше logreg в {connect['wins']} фолдах из {N_FOLDS}.",
+        "Коэффициенты (логрег + связность): " + ", ".join(f"{k} {v:+.3f}" for k, v in connect["coefficients"].items()),
+        "Коэффициенты (только связность): "
+        + ", ".join(f"{k} {v:+.3f}" for k, v in connect["coefficients_alone"].items()),
+        "",
+        f"Лучшая база (правило): {best_base.name}. Логрег проходит правило: {logreg_ok}. В файл: {model_name}.",
+        f"Вложенный выбор базы по фолдам: {nested_picked}; логрег прошёл бы правило против неё: {nested_ok}.",
         "Коэффициенты логрега: " + ", ".join(f"{k} {v:+.3f}" for k, v in coefs.items()),
         f"Размер {SUITABILITY_PATH.relative_to(ROOT)}: {SUITABILITY_PATH.stat().st_size} байт",
     ]
@@ -332,7 +441,7 @@ def run(refresh: bool = False) -> dict:
 
 def seed_check(n_seeds: int) -> None:
     """Проверка после прогона (в правило выбора НЕ входит): зависит ли вывод от того,
-    как блоки случайно разложены по фолдам. Повторяем блочную проверку с seed 1..n."""
+    как блоки случайно разложены по фолдам. Повторяем блочную проверку (с буфером) с seed 1..n."""
     pol_snap, bg_snap = gbif.load_all(False)
     grid, table, _ = feat.build(False)
     labels = make_labels(cell_counts(grid, gbif.records_of(pol_snap)), cell_counts(grid, gbif.records_of(bg_snap)))
@@ -340,20 +449,27 @@ def seed_check(n_seeds: int) -> None:
     y = labels[used]
     sub = {k: v[used] for k, v in table.items()}
     X = design_matrix(sub, MODEL_FEATURES)
+    X_conn = design_matrix(sub, (*MODEL_FEATURES, *CONNECTIVITY_FEATURES))
     blocks = block_ids(grid)
     rows = []
     for seed in range(1, n_seeds + 1):
-        folds = assign_folds(blocks, N_FOLDS, seed)[used]
-        lr = cv_model("logreg", make_logreg, X, y, folds)
+        folds_all = assign_folds(blocks, N_FOLDS, seed)
+        folds = folds_all[used]
+        exclude = buffer_exclusions(grid, folds_all, used)
+        lr = cv_model("logreg", make_logreg, X, y, folds, exclude)
         green = cv_score("green", sub["green_share"], y, folds)
         expert = cv_score("expert", expert_score(sub), y, folds)
-        rows.append((lr.mean, green.mean, expert.mean, choose(lr, green)))
-    arr = np.array([r[:3] for r in rows])
+        conn = cv_model("logreg + связность", make_logreg, X_conn, y, folds, exclude)
+        rows.append((lr.mean, green.mean, expert.mean, conn.mean, choose(lr, green)))
+    arr = np.array([r[:4] for r in rows])
     diff = arr[:, 0] - arr[:, 1]
-    print(f"seed 1..{n_seeds}: средний AUC logreg {arr[:, 0].mean():.3f}, доля зелени {arr[:, 1].mean():.3f}, "
-          f"экспертная формула {arr[:, 2].mean():.3f}")
+    gain = arr[:, 3] - arr[:, 0]
+    print(f"seed 1..{n_seeds} (буфер {BUFFER_M:g} м): средний AUC logreg {arr[:, 0].mean():.3f}, "
+          f"доля зелени {arr[:, 1].mean():.3f}, экспертная формула {arr[:, 2].mean():.3f}")
     print(f"logreg − доля зелени: от {diff.min():+.3f} до {diff.max():+.3f}; "
-          f"правило выбора выполнено в {sum(r[3] for r in rows)} из {n_seeds}")
+          f"правило выбора выполнено в {sum(r[4] for r in rows)} из {n_seeds}")
+    print(f"разведка: logreg + связность {arr[:, 3].mean():.3f}; минус logreg — от {gain.min():+.3f} до "
+          f"{gain.max():+.3f}, выше logreg в {int((gain > 0).sum())} раскладках из {n_seeds}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:

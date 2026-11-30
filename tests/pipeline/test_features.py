@@ -74,6 +74,23 @@ def test_compute_features_excludes_national_park_from_large_parks():
     assert table["buildings_per_km2"].sum() == 0
 
 
+def test_connectivity_features_size_of_nearest_component_and_distance_to_main():
+    grid = feat.make_grid(SMALL, 250)
+    x0, y0 = grid.x0, grid.y0
+    park = box(x0 - 9000, y0 - 9000, x0 - 6000, y0 - 6000)  # нацпарк — не учитываем
+    # главная компонента: 3 пятна по 100 м через 50 м, первое накрывает центр клетки (375, 375)
+    main = [box(x0 + 300 + 150 * i, y0 + 300, x0 + 400 + 150 * i, y0 + 400) for i in range(3)]
+    lone = box(x0 - 700, y0, x0 - 680, y0 + 20)  # одиночное пятно в 680 м левее
+    table = feat.connectivity_features(grid, [park, *main, lone])
+    inner = int(np.flatnonzero((grid.x - x0 == 375) & (grid.y - y0 == 375))[0])
+    assert table["comp_patches_300m"][inner] == 3 and table["dist_main_network_m"][inner] == 0
+    assert table["dist_main_network_m"][0] == pytest.approx(175 * 2**0.5)  # от (125, 125) до угла (300, 300)
+    # одиночное пятно в 165 м от центра (125, 125) и дальше 300 м от главной компоненты — размер 1
+    lone_near = box(x0 - 60, y0 + 100, x0 - 40, y0 + 120)
+    table = feat.connectivity_features(grid, [park, *main, lone_near])
+    assert table["comp_patches_300m"][0] == 1
+
+
 def test_compact_urban_keeps_centres_and_lines():
     payload = {
         "osm3s": {"timestamp_osm_base": "t"},

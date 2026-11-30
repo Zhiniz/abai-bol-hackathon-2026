@@ -39,6 +39,33 @@ def test_cv_train_and_test_cells_do_not_overlap():
     assert len(seen) == len(grid)
 
 
+def test_buffer_keeps_training_cells_farther_than_500m_from_the_test_fold():
+    grid = feat.make_grid(BIG, 250)
+    folds_all = model.assign_folds(model.block_ids(grid), 5, seed=3)
+    used = np.ones(len(grid), dtype=bool)
+    exclude = model.buffer_exclusions(grid, folds_all, used)
+    for k, near in enumerate(exclude):
+        test = folds_all == k
+        assert near[test].all()  # тестовые клетки сами в обучение не идут
+        train = ~near
+        assert train.any() and (folds_all[train] != k).all()
+        tx, ty = grid.x[test], grid.y[test]
+        for i in np.flatnonzero(train)[:200]:
+            assert np.hypot(tx - grid.x[i], ty - grid.y[i]).min() > 500
+        # граница: клетка соседнего фолда ровно в 500 м (2 клетки) от тестовой выкинута
+        dist = np.array([np.hypot(tx - x, ty - y).min() for x, y in zip(grid.x, grid.y, strict=True)])
+        assert near[(dist > 0) & (dist <= 500)].all()
+
+
+def test_nested_best_base_picks_on_training_folds_only():
+    y = np.array([0, 1] * 10)
+    folds = np.repeat(np.arange(5), 4)
+    good = y + 0.0
+    noise = np.random.default_rng(0).random(20)
+    result, picked = model.nested_best_base({"good": good, "noise": noise}, y, folds)
+    assert picked == ["good"] * 5 and result.mean == 1.0
+
+
 def test_rank01_bounds_and_ties():
     r = model.rank01(np.array([5.0, 1.0, 1.0, 9.0]))
     assert r.min() >= 0 and r.max() == 1.0
@@ -78,8 +105,9 @@ def test_suitability_payload_matches_contract():
     assert len(payload["cells"]) == len(grid)
     lon, lat, s = payload["cells"][0]
     assert 76.9 < lon < 77 and 43.2 < lat < 43.3 and 0 <= s <= 1
-    for key in ("auc_cv", "auc_baseline", "run_at", "coefficients"):
+    for key in ("auc_cv", "auc_baseline", "coefficients"):
         assert key in payload
+    assert "run_at" not in payload  # время прогона — только в stdout, файл воспроизводим
 
 
 SUIT = ROOT / "web" / "public" / "data" / "suitability.json"
