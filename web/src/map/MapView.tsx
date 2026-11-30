@@ -110,8 +110,11 @@ export function MapView(props: Props) {
       m.touchZoomRotate.disableRotation();
       m.addControl(
         new AttributionControl({
-          compact: true,
-          customAttribution: online ? undefined : '© участники OpenStreetMap',
+          // На телефоне — свёрнутая кнопка «i», на десктопе подпись видна целиком.
+          compact: matchMedia('(max-width: 760px)').matches,
+          customAttribution: online
+            ? undefined
+            : '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">участники OpenStreetMap</a>, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noreferrer">ODbL</a>',
         }),
         'bottom-right',
       );
@@ -185,7 +188,11 @@ export function MapView(props: Props) {
     const map = mapRef.current;
     if (!ready || !map) return;
     if (props.suitability && !map.getSource('suit')) {
-      map.addSource('suit', { type: 'geojson', data: suitabilityGeo(props.suitability) });
+      map.addSource('suit', {
+        type: 'geojson',
+        data: suitabilityGeo(props.suitability),
+        attribution: 'Пригодность: данные <a href="https://www.gbif.org" target="_blank" rel="noreferrer">GBIF.org</a>',
+      });
       map.addLayer(
         {
           id: 'suit',
