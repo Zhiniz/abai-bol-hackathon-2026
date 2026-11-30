@@ -74,6 +74,22 @@ def polygon_network(built) -> Network:
                    pp=built.sparse["pp"], sp=thin_sp, ss=graph.sparse_ss(len(pg), pp, thin_sp, ss, park), np_id=park)
 
 
+def unobstructed_network(built) -> tuple[Network, int]:
+    """Прежняя модель точек: точка в куске площадки без проверки зданий и дорог (для сравнения)."""
+    from pipeline import graph
+    from pipeline.patches import np_part_ids
+    from pipeline.sites import planting_points
+
+    points = planting_points(built.sites, built.patches, 1000)
+    pg, sg = [p.geom for p in built.patches], [pt.geom for pt in points]
+    pp = built.full["pp"]
+    park, parts = built.patches[0].id, np_part_ids(built.patches)
+    sp = graph.sparse_sp(len(pg), pp, graph.edges_between(sg, pg, 1000), park, parts)
+    ss = graph.sparse_ss(len(pg), pp, sp, graph.edges_within(sg, 1000), park, parts)
+    return Network(patch_area=[p.area_m2 for p in built.patches], site_area=[pt.part_m2 for pt in points],
+                   pp=built.sparse["pp"], sp=sp, ss=ss, np_id=park), len(points)
+
+
 def _main_table(net: Network, weight: str, runs: int, seed: int, n: int) -> tuple[list[str], dict]:
     lines = ["| d, м | Компонент | N | До | Жадный с цепочками | Жадный без цепочек | Сортировка | "
              "Случайный: медиана [p10; p90] |", "|---|---|---|---|---|---|---|---|"]
@@ -94,17 +110,22 @@ def _main_table(net: Network, weight: str, runs: int, seed: int, n: int) -> tupl
     return lines, details
 
 
+def _key(lat: float, lon: float) -> str:
+    from pipeline.geocode import key_of
+    return key_of(lon, lat)
+
+
 def _point_label(built, s: int) -> tuple:
-    from pipeline.config import BBOX, base
+    from pipeline.build import to_lonlat
 
     point = built.points[s]
     site = built.sites[point.site]
-    lon, lat = base.unproject(point.geom.x, point.geom.y, BBOX)
+    lon, lat = to_lonlat(point.geom).coords[0]  # те же округлённые координаты, что в sites.geojson
     parts = sum(1 for p in built.points if p.site == point.site)
     return point, site, lat, lon, parts
 
 
-def render_report(built, n: int = N_MAX, runs: int = 100, seed: int = 20261130) -> str:
+def render_report(built, geocoded: dict | None = None, n: int = N_MAX, runs: int = 100, seed: int = 20261130) -> str:
     import time
     from datetime import datetime, timedelta, timezone
 
@@ -113,7 +134,8 @@ def render_report(built, n: int = N_MAX, runs: int = 100, seed: int = 20261130) 
     lines = [
         "<!-- сгенерировано: python -m pipeline.report_optimizer --cache-dir data/snapshot -->",
         f"Прогон: {datetime.now(timezone(timedelta(hours=5))):%Y-%m-%d %H:%M} UTC+5. "
-        f"Снимки OSM: зелёные зоны {built.green_snapshot}, площадки {built.sites_snapshot}. "
+        f"Снимки OSM: зелёные зоны {built.green_snapshot}, площадки {built.sites_snapshot}, "
+        f"здания и дороги {built.obstacles_snapshot}. "
         f"Пятен {len(built.patches)}, площадок {len(built.sites)}, точек посадки {len(built.points)}. "
         f"Случайная база — {runs} прогонов, зерно {seed}.",
         "", "## Индекс при N точках посадки (вес по числу пятен, без нацпарка)",
@@ -130,6 +152,18 @@ def render_report(built, n: int = N_MAX, runs: int = 100, seed: int = 20261130) 
     for d in REPORT_D:
         before = details[d][0]
         old = greedy(poly, d, n)
+        for k in REPORT_N:
+            a, b = index_after(old, k, before), index_after(details[d][1], k, before)
+            lines.append(f"| {d} | {k} | {_f(a)} | {_f(b)} | {_f(b - a)} |")
+
+    loose, loose_count = unobstructed_network(built)
+    lines += ["", "## Точки на свободном месте против точек без проверки зданий и дорог (по числу пятен)",
+              f"Точек без проверки: {loose_count}, на свободном месте: {len(built.points)}. "
+              f"Препятствий в снимке: {built.obstacle_counts}.", "",
+              "| d, м | N | Без проверки | На свободном месте | Разница |", "|---|---|---|---|---|"]
+    for d in REPORT_D:
+        before = details[d][0]
+        old = greedy(loose, d, n)
         for k in REPORT_N:
             a, b = index_after(old, k, before), index_after(details[d][1], k, before)
             lines.append(f"| {d} | {k} | {_f(a)} | {_f(b)} | {_f(b - a)} |")
@@ -186,7 +220,9 @@ def render_report(built, n: int = N_MAX, runs: int = 100, seed: int = 20261130) 
     rows = [(step.step, s) for step in details[300][1] for s in step.sites][:10]
     for number, (step_no, s) in enumerate(rows, start=1):
         point, site, lat, lon, parts = _point_label(built, s)
-        lines.append(f"| {number} | {step_no} | {site.kind} | {site.name or '—'} | {site.address or '—'} "
+        address = site.address or (geocoded or {}).get(_key(lat, lon))
+        source = "OSM" if site.address else ("Nominatim" if address else "")
+        lines.append(f"| {number} | {step_no} | {site.kind} | {site.name or '—'} | {address or '—'} {source} "
                      f"| {point.part + 1} из {parts} | {site.area_m2} | {lat:.5f} | {lon:.5f} "
                      f"| [{site.osm}](https://www.openstreetmap.org/{site.osm}) |")
 
@@ -251,7 +287,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    print(render_report(build_network(Path(args.cache_dir))))
+    from pipeline import geocode
+
+    cache_dir = Path(args.cache_dir)
+    print(render_report(build_network(cache_dir), geocode.addresses(geocode.load_cache(cache_dir))))
     return 0
 
 
