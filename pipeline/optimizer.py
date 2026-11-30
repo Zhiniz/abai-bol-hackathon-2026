@@ -29,13 +29,24 @@ N_MAX = 20
 
 @dataclass(frozen=True)
 class Network:
-    """Всё, что нужно оптимизатору: площади и рёбра (те же, что в edges.json)."""
+    """Всё, что нужно оптимизатору: площади и рёбра (те же, что в edges.json).
+
+    «Площадка» s здесь — точка посадки из sites.geojson (pipeline/sites.py: planting_points),
+    site_area — площадь куска участка, который она представляет (для ничьих).
+    """
     patch_area: Sequence[int]
     site_area: Sequence[int]
     pp: Sequence[Edge]
     sp: Sequence[Edge]
     ss: Sequence[Edge]
     np_id: int | None = 0
+    skip: tuple[int, ...] | None = None  # что исключать вместо нацпарка (например, все его части)
+
+    def excluded(self) -> set[int]:
+        """Пятна, которые не учитываем при exclude_np=True: по умолчанию только главное пятно нацпарка."""
+        if self.skip is not None:
+            return set(self.skip)
+        return set() if self.np_id is None else {self.np_id}
 
 
 @dataclass(frozen=True)
@@ -62,7 +73,7 @@ class Placement:
     def __init__(self, net: Network, d: float, weight: str = "count", exclude_np: bool = True):
         self.net, self.d = net, d
         self.n_patches = len(net.patch_area)
-        skip = {net.np_id} if exclude_np and net.np_id is not None else set()
+        skip = net.excluded() if exclude_np else set()
         weights = patch_weights(net.patch_area, weight, skip) + [0.0] * len(net.site_area)
         sizes = [0 if i in skip else 1 for i in range(self.n_patches)] + [0] * len(net.site_area)
         self.uf = UnionFind(weights, sizes)
@@ -207,7 +218,7 @@ def index_after(steps: Sequence[StepResult], n_sites: int, before: float) -> flo
 
 def touching_sites(net: Network, d: float, exclude_np: bool = True) -> list[int]:
     """Площадки, у которых есть хотя бы одно пятно в пределах d: из них берёт случайная база."""
-    skip = {net.np_id} if exclude_np else set()
+    skip = net.excluded() if exclude_np else set()
     return sorted({s for s, i, dist in net.sp if dist <= d and i not in skip})
 
 
@@ -240,16 +251,17 @@ def summarize_random(curves: Sequence[Sequence[float]]) -> dict[int, dict[str, f
 
 def sort_baseline(net: Network, d: float, n: int = N_MAX, weight: str = "count",
                   exclude_np: bool = True) -> tuple[list[StepResult], int]:
-    """База «сортировка»: соседние группы по убыванию размера, к каждой — одна площадка-мост до главной.
+    """База «сортировка»: соседние группы по убыванию веса, к каждой — одна площадка-мост до главной.
 
-    Для каждой компоненты берём площадку, которая достаёт и до неё, и до крупнейшей компоненты
-    (из таких — самую большую по площади). Ставим их по убыванию размера компоненты.
+    Для каждой компоненты берём площадку, которая достаёт и до неё, и до крупнейшей (по весу) компоненты
+    (из таких — самую большую по площади). Ставим их по убыванию веса компоненты
+    (вес count — число пятен, area — площадь).
     Возвращает шаги и сколько компонент вообще можно так присоединить.
     """
     state = Placement(net, d, weight, exclude_np)
     roots = {s: state.roots([s]) for s in range(len(net.site_area))}
-    sizes = {r: state.uf.size[r] for sig in roots.values() for r in sig}
-    main = max(state.patch_roots(), key=lambda r: (state.uf.size[r], -r))
+    sizes = {r: state.uf.weight[r] for sig in roots.values() for r in sig}
+    main = max(state.patch_roots(), key=lambda r: (state.uf.weight[r], -r))
     bridge: dict[int, int] = {}
     for s, sig in roots.items():
         if main not in sig:
@@ -275,12 +287,13 @@ def before_stats(net: Network, d: float, weight: str = "count", exclude_np: bool
     return state.index(), state.components()
 
 
-def scenario(net: Network, d: float, n: int = N_MAX, runs: int = 100, seed: int = 20261130) -> dict:
+def scenario(net: Network, d: float, n: int = N_MAX, runs: int = 100, seed: int = 20261130,
+             weight: str = "count") -> dict:
     """Один сценарий для results.json: до, жадный, случайная база, сортировка."""
-    before, components = before_stats(net, d)
-    steps = greedy(net, d, n)
-    random_summary = summarize_random(random_runs(net, d, n, runs, seed))
-    sort_steps, sortable = sort_baseline(net, d, n)
+    before, components = before_stats(net, d, weight)
+    steps = greedy(net, d, n, weight)
+    random_summary = summarize_random(random_runs(net, d, n, runs, seed, weight))
+    sort_steps, sortable = sort_baseline(net, d, n, weight)
     return {
         "before": before,
         "components": components,
