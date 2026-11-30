@@ -186,7 +186,11 @@ for (const seg of plan) {
   seg.parts.forEach((p) => inputs.push('-i', p.aiff));
   seg.parts.forEach((p) => inputs.push('-i', p.png));
   const n = seg.parts.length;
-  let f = `[0:v]scale=${W}:${H},fps=${FPS},tpad=stop_mode=clone:stop_duration=${seg.dur},trim=duration=${seg.dur},setpts=PTS-STARTPTS[v0];`;
+  // Слайд уменьшаем до 82% на фоне цвета бумаги, чтобы субтитры не закрывали его низ.
+  const fit = seg.kind === 'slide'
+    ? `scale=${Math.round(W * 0.82)}:${Math.round(H * 0.82)},pad=${W}:${H}:${Math.round((W * 0.18) / 2)}:10:color=0xF3EEE2`
+    : `scale=${W}:${H}`;
+  let f = `[0:v]${fit},fps=${FPS},tpad=stop_mode=clone:stop_duration=${seg.dur},trim=duration=${seg.dur},setpts=PTS-STARTPTS[v0];`;
   seg.parts.forEach((p, i) => {
     f += `[v${i}][${2 + n + i}:v]overlay=0:0:enable='between(t,${p.start.toFixed(2)},${(p.end - 0.05).toFixed(2)})'[v${i + 1}];`;
   });
