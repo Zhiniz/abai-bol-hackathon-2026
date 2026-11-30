@@ -9,6 +9,8 @@ data/field_check.json. Скрипт эти вердикты не трогает:
 Что проверяем (docs/evals/field-check.md):
 - точки: все точки жадного выбора при d=300 (20 точек) и первые шаги при d=200 и 500, пока
   не набрано 10 точек (цепочку не рвём, поэтому при 200 м их 11); без дублей;
+- следующие раунды: если в data/field_check.json уже есть bad-точки, жадный при d=300
+  пересчитывается без них, и его новые точки (метка d300-clean) тоже идут на проверку;
 - разрывы: первые 10 шагов жадного выбора при d=300. Для шага берём две крупнейшие из
   соединяемых групп, среди их пятен в пределах d от точек шага — ближайшую пару, и середину
   кратчайшего отрезка между ними.
@@ -17,6 +19,8 @@ data/field_check.json. Скрипт эти вердикты не трогает:
     python scripts/field_check.py                 # скачать тайлы (с кешем) и нарисовать картинки
     python scripts/field_check.py --update-json   # плюс добавить новые ключи в data/field_check.json
     python scripts/field_check.py --list          # только список точек и разрывов, без сети
+    python scripts/field_check.py --recompute     # индекс жадного без bad-точек, без сети
+    python scripts/field_check.py --zoom-dir DIR  # плюс крупные планы z19 точек в DIR (не коммитим)
 
 Тайлы: https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}
 Кеш тайлов — data/raw/esri_tiles/ (в .gitignore). Пауза между запросами — 0,5 с.
@@ -367,9 +371,9 @@ def render_zoom(p: dict, out_dir: Path, z: int = 19, size: int = 400) -> Path:
 def update_json(points: list[dict], gaps: list[dict]) -> None:
     """Добавляет новые ключи с verdict "todo"; существующие вердикты и заметки не трогает."""
     old = json.loads(JSON_PATH.read_text()) if JSON_PATH.exists() else {}
-    out = {"checked": old.get("checked", time.strftime("%Y-%m-%d")), "imagery": "Esri World Imagery",
-           "method": old.get("method", "визуальная разметка по снимку, см. docs/evals/field-check.md"),
-           "points": dict(old.get("points", {})), "gaps": []}
+    out = {"checked": time.strftime("%Y-%m-%d"), "imagery": "Esri World Imagery",
+           "method": "визуальная разметка по снимку, см. docs/evals/field-check.md",
+           **old, "points": dict(old.get("points", {})), "gaps": []}
     for p in points:
         k = key(p["lat"], p["lon"])
         rec = out["points"].get(k, {"verdict": "todo", "note": ""})
