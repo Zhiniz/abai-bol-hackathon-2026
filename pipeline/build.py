@@ -21,7 +21,7 @@ from shapely import STRtree
 from shapely.geometry import Point, mapping
 from shapely.geometry.base import BaseGeometry
 
-from pipeline import graph, optimizer, osm
+from pipeline import geocode, graph, obstacles, optimizer, osm
 from pipeline.config import BBOX, DEFAULT_D_M, MAX_EDGE_M, RANDOM_RUNS, RAW_DIR, SEED, THRESHOLDS_M, WEB_DATA_DIR, base
 from pipeline.patches import Patch, build_patches, np_part_ids
 from pipeline.sites import PlantPoint, Site, build_sites, planting_points
@@ -47,6 +47,8 @@ class Built:
     sparse: dict  # то же, без лишних рёбер — это уходит в edges.json и в оптимизатор
     green_snapshot: str
     sites_snapshot: str
+    obstacles_snapshot: str = ""
+    obstacle_counts: dict | None = None
 
     def network(self, kind: str = "sparse", all_np_parts: bool = False) -> optimizer.Network:
         """Сеть для оптимизатора. all_np_parts=True — исключить все части нацпарка, а не только главную."""
@@ -67,7 +69,8 @@ def build_network(cache_dir: Path = RAW_DIR, refresh: bool = False, max_m: float
     site_payload = osm.load_sites(cache_dir, refresh)
     patches = build_patches(green["elements"])
     sites = build_sites(site_payload["elements"], green["elements"], patches)
-    points = planting_points(sites, patches, max_m)
+    blocked_osm = obstacles.load_obstacles(cache_dir, [s.geom for s in sites], refresh)
+    points = planting_points(sites, patches, max_m, obstacles.obstacle_tree(blocked_osm))
     pg, sg = [p.geom for p in patches], [pt.geom for pt in points]
     full = {"pp": graph.edges_within(pg, max_m), "sp": graph.edges_between(sg, pg, max_m),
             "ss": graph.edges_within(sg, max_m)}
@@ -75,7 +78,8 @@ def build_network(cache_dir: Path = RAW_DIR, refresh: bool = False, max_m: float
     sparse_sp = graph.sparse_sp(len(patches), full["pp"], full["sp"], park, parts)
     sparse = {"pp": graph.sparse_pp(len(patches), full["pp"], park, parts), "sp": sparse_sp,
               "ss": graph.sparse_ss(len(patches), full["pp"], sparse_sp, full["ss"], park, parts)}
-    return Built(patches, sites, points, full, sparse, osm.snapshot_time(green), osm.snapshot_time(site_payload))
+    return Built(patches, sites, points, full, sparse, osm.snapshot_time(green), osm.snapshot_time(site_payload),
+                 blocked_osm.get("osm_snapshot", ""), obstacles.counts(blocked_osm))
 
 
 def to_lonlat(geom: BaseGeometry, bbox: base.Bbox = BBOX, digits: int = COORD_DIGITS) -> BaseGeometry:
@@ -122,15 +126,25 @@ def patches_geojson(patches: Sequence[Patch], suits: Sequence[float | None]) -> 
         for p, suit in zip(patches, suits)]}
 
 
-def sites_geojson(points: Sequence[PlantPoint], sites: Sequence[Site]) -> dict:
-    """Точки посадки. Тип, имя, адрес, площадь участка и ссылка OSM — от исходной площадки."""
+def sites_geojson(points: Sequence[PlantPoint], sites: Sequence[Site],
+                  geocoded: Mapping[str, str] | None = None) -> dict:
+    """Точки посадки. Тип, имя, площадь участка и ссылка OSM — от исходной площадки.
+
+    Адрес: из OSM (addr:* площадки), иначе из кеша Nominatim по координатам точки, иначе null.
+    """
+    geocoded = geocoded or {}
     features = []
     for pt in points:
         s = sites[pt.site]
-        features.append({"type": "Feature", "geometry": mapping(to_lonlat(pt.geom)),
+        geometry = mapping(to_lonlat(pt.geom))
+        address, source = s.address, "osm" if s.address else None
+        if address is None:
+            address = geocoded.get(geocode.key_of(*geometry["coordinates"]))
+            source = "nominatim" if address else None
+        features.append({"type": "Feature", "geometry": geometry,
                          "properties": {"id": pt.id, "site": pt.site, "part": pt.part, "kind": s.kind,
-                                        "name": s.name, "address": s.address, "area_m2": s.area_m2,
-                                        "part_m2": pt.part_m2, "osm": s.osm}})
+                                        "name": s.name, "address": address, "address_src": source,
+                                        "area_m2": s.area_m2, "part_m2": pt.part_m2, "osm": s.osm}})
     return {"type": "FeatureCollection", "features": features}
 
 
@@ -162,6 +176,7 @@ def meta_json(built: Built, seconds: float, built_at: datetime) -> dict:
         "origin": {"lat0": BBOX.lat0, "lon0": BBOX.lon0},
         "osm_snapshot": built.green_snapshot,
         "osm_sites_snapshot": built.sites_snapshot,
+        "osm_obstacles_snapshot": built.obstacles_snapshot,
         "built_at": built_at.isoformat(timespec="seconds"),
         "build_seconds": round(seconds, 1),
         "thresholds_m": list(THRESHOLDS_M),
@@ -192,7 +207,8 @@ def build(cache_dir: Path = RAW_DIR, out_dir: Path = WEB_DATA_DIR, refresh: bool
     results = results_json(built.network())
     sizes = {
         "patches.geojson": write_json(out_dir / "patches.geojson", patches_geojson(built.patches, suits)),
-        "sites.geojson": write_json(out_dir / "sites.geojson", sites_geojson(built.points, built.sites)),
+        "sites.geojson": write_json(out_dir / "sites.geojson",
+                                    sites_geojson(built.points, built.sites, geocode.addresses(geocode.load_cache(cache_dir)))),
         "edges.json": write_json(out_dir / "edges.json", edges_json(built.sparse)),
         "results.json": write_json(out_dir / "results.json", results),
     }

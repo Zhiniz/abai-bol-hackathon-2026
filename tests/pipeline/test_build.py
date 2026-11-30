@@ -24,6 +24,15 @@ def write_cache(folder):
                                          "addr:housenumber": "1"}, 6)]
     (folder / "osm_green.json").write_text(json.dumps({"osm3s": SNAPSHOT, "elements": green}), encoding="utf-8")
     (folder / "osm_sites.json").write_text(json.dumps({"osm3s": SNAPSHOT, "elements": sites}), encoding="utf-8")
+    # Улица (residential, полоса ±4 м) по школьному двору на высоте y = 45: клумба должна уйти севернее.
+    street = [[round(c["lon"], 6), round(c["lat"], 6)] for c in (lonlat_of(300, 45), lonlat_of(500, 45))]
+    obstacles = {"osm_snapshot": "2026-11-30T00:00:00Z", "buildings": [], "lines": [["residential", street]]}
+    (folder / "osm_obstacles.json").write_text(json.dumps(obstacles), encoding="utf-8")
+
+
+def lonlat_of(x, y):
+    lon, lat = base.unproject(x, y, base.BBOX)
+    return {"lon": lon, "lat": lat}
 
 
 @pytest.fixture()
@@ -70,8 +79,27 @@ def test_sites_are_points_with_address_and_osm_link(built):
     school, lawn = (f["properties"] for f in features)
     assert (school["kind"], school["address"], school["osm"]) == ("school", "Абая, 1", "way/6")
     assert (school["site"], school["part"], lawn["site"], lawn["part"]) == (0, 0, 1, 0)
-    assert school["area_m2"] == school["part_m2"] == 400
+    assert school["area_m2"] == 400 and school["part_m2"] == pytest.approx(220, abs=2)  # 20 × 11 м к северу от улицы
     assert (lawn["kind"], lawn["osm"]) == ("lawn", "way/5")
+    assert school["address_src"] == "osm" and lawn["address"] is None and lawn["address_src"] is None
+    _, y = base.project(*features[0]["geometry"]["coordinates"], base.BBOX)
+    assert y > 49  # точка вне полосы улицы
+
+
+def test_address_comes_from_the_nominatim_cache_when_osm_has_none(tmp_path):
+    from pipeline import geocode
+
+    cache, out = tmp_path / "cache", tmp_path / "out"
+    cache.mkdir()
+    write_cache(cache)
+    B.build(cache, out)
+    lon, lat = read(out, "sites.geojson")["features"][1]["geometry"]["coordinates"]
+    response = {"address": {"road": "улица Жандосова", "house_number": "5"}}
+    entry = {"fetched_at": "2026-11-30T14:00:00+05:00", "response": response}
+    geocode.save_cache(cache, {**geocode.load_cache(cache), "entries": {geocode.key_of(lon, lat): entry}})
+    B.build(cache, out)
+    lawn = read(out, "sites.geojson")["features"][1]["properties"]
+    assert (lawn["address"], lawn["address_src"]) == ("улица Жандосова, 5", "nominatim")
 
 
 def test_edges_are_integer_triples_within_max(built):
