@@ -1,6 +1,7 @@
 import { useT } from '../i18n';
 import type { Key } from '../i18n';
 import type { PlantSpecies, PlantsFile } from '../lib/types';
+import { linkable } from '../lib/links';
 
 interface Props {
   plants: PlantsFile;
@@ -9,8 +10,6 @@ interface Props {
   need?: number;
 }
 
-/** URL источника годится для ссылки, только если это не шаблон API вида {key}. */
-const linkable = (url: string) => /^https?:\/\//.test(url) && !url.includes('{');
 
 /** Календарь цветения: строка на вид, клетка на месяц; внизу — сколько видов цветёт в каждом месяце. */
 export function BloomCalendar({ plants, ids, need = 1 }: Props) {
@@ -35,7 +34,7 @@ export function BloomCalendar({ plants, ids, need = 1 }: Props) {
         </thead>
         <tbody>
           {list.map((s) => (
-            <tr key={s.id} title={s.notes || undefined}>
+            <tr key={s.id} title={(lang === 'ru' && s.notes) || undefined}>
               <th scope="row">
                 <span className="bloom__name">{(lang === 'kk' && s.kk) || s.ru}</span>
                 <span className="bloom__latin">{s.latin}</span>
@@ -83,4 +82,3 @@ export function BloomCalendar({ plants, ids, need = 1 }: Props) {
   );
 }
 
-export { linkable };
