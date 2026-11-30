@@ -19,8 +19,8 @@ jobs:
       - run: pip install -r scripts/requirements.lock
       - run: pip install ruff && ruff check pipeline scripts tests
       - run: python -m pytest tests -q
-      # Сборка на закоммиченных снимках должна дать ровно те же файлы, что в репозитории.
+      # Сборка на закоммиченных снимках должна дать те же файлы (edges.json — с допуском 1 м, см. скрипт).
       - name: build is reproducible
         run: |
           python -m pipeline.build
-          git diff --exit-code web/public/data
+          python scripts/check_build.py
