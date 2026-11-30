@@ -36,7 +36,11 @@ export function buildModel(data: Dataset): Model {
   props.forEach((p, i) => {
     if (p.id !== i) throw new Error(`patches.geojson: id ${p.id} на позиции ${i}`);
   });
-  const net = buildNetwork(props, data.sites.features.length, data.edges, { weighting: 'count', excludeNp: true });
+  const net = buildNetwork(props, data.sites.features.length, data.edges, {
+    weighting: 'count',
+    excludeNp: true,
+    siteArea: data.sites.features.map((f) => f.properties.area_m2 ?? 0),
+  });
   let grid: GridIndex | null = null;
   return {
     data,

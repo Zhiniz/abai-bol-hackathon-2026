@@ -6,4 +6,19 @@ import { defineConfig } from 'vite'
 export default defineConfig(({ command }) => ({
   base: process.env.VITE_BASE ?? (command === 'build' ? '/abai-bol-hackathon-2026/' : '/'),
   plugins: [react()],
+  worker: { format: 'es' },
+  build: {
+    // MapLibre — около 1 МБ сам по себе; держим его отдельным файлом, чтобы он кешировался между версиями.
+    chunkSizeWarningLimit: 1100,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'maplibre', test: /node_modules[\\/]maplibre-gl/ },
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 }))

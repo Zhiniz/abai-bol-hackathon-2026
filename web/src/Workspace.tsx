@@ -191,6 +191,13 @@ export function Workspace({ model, initial, lang, setLang }: Props) {
     [whatIf, placements, selected],
   );
 
+  // Для выбора оптимизатора «почему здесь» — как на его шаге: какие группы он слил тогда и какой дал прирост.
+  const stepEffect = (k: number | undefined) => {
+    const s = k ? steps?.[k - 1] : undefined;
+    if (!s) return null;
+    return { gain: s.gain, sizes: s.groupSizes, joined: s.joined, touchesMain: s.groupSizes[0] >= state.compSize[state.largest] };
+  };
+
   const card = useMemo<CardInfo | null>(() => {
     if (!selected) return null;
     let list = placements;
@@ -213,10 +220,15 @@ export function Workspace({ model, initial, lang, setLang }: Props) {
       removable: placed && p.by === 'user',
       step: view.stepOf.get(selected),
       chainSize: view.chainOf.get(selected),
-      effect: placementEffect(model, state, list, k),
+      effect: stepEffect(view.stepOf.get(selected)) ?? placementEffect(model, state, list, k),
       d,
     };
-  }, [selected, placements, model, state, d, view.stepOf, view.chainOf]);
+  }, [selected, placements, model, state, d, view.stepOf, view.chainOf, steps]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Открыли карточку — если место под ней, сдвигаем карту.
+  useEffect(() => {
+    if (card && api) api.reveal(card.lonLat, mobile);
+  }, [card?.key, api]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Режим #demo: автоматический проигрыш сценария для записи видео.
   useEffect(() => {
@@ -321,6 +333,8 @@ export function Workspace({ model, initial, lang, setLang }: Props) {
             )}
           </section>
 
+          {view.chart && <CompareChart data={view.chart} />}
+
           <ThresholdSlider d={d} thresholds={meta.thresholds_m ?? [100, 200, 300, 500, 1000]} onChange={changeD} />
 
           <section className="whatif">
@@ -333,8 +347,6 @@ export function Workspace({ model, initial, lang, setLang }: Props) {
             </button>
             <p className="fineprint">{t('whatif.hint')}</p>
           </section>
-
-          {view.chart && <CompareChart data={view.chart} />}
 
           <Layers layers={layers} suitAvailable={suitAvail} onToggle={(k) => setLayers((l) => ({ ...l, [k]: !l[k] }))} />
 

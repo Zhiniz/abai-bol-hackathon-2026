@@ -1,10 +1,10 @@
 // Всё, что выводится из (данные, d, N, посадки): компоненты, сцена, раскраска, линии, график.
 // Тяжёлое — в useMemo, чтобы ползунок не пересчитывал лишнего.
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { patchComponents, prefixLength } from '../lib/graph';
 import type { PatchState } from '../lib/graph';
-import { buildCandidates, greedy, randomBaseline } from '../lib/optimizer';
+import { greedy, randomCurves } from '../lib/optimizer';
 import type { GreedyStep } from '../lib/optimizer';
 import { evaluateScene, placementKey, placementLonLat, placementPatches } from '../data/model';
 import type { Model, Placement, Scene } from '../data/model';
@@ -36,8 +36,7 @@ export function useScene(
   showEdges: boolean,
 ): SceneView {
   const state = useMemo(() => patchComponents(model.net, d), [model, d]);
-  const pool = useMemo(() => (optOn ? buildCandidates(model.net, state) : null), [model, state, optOn]);
-  const steps = useMemo(() => (pool ? greedy(model.net, state, n, { pool }) : null), [model, state, n, pool]);
+  const steps = useMemo(() => (optOn ? greedy(model.net, state, n) : null), [model, state, n, optOn]);
 
   const { placements, stepOf, chainOf } = useMemo(() => {
     const stepOf = new Map<string, number>();
@@ -111,26 +110,39 @@ export function useScene(
     return { type: 'FeatureCollection', features } as Geo;
   }, [model, d, state, placements, scene]);
 
-  // Случайная база не зависит от анимации — считаем отдельно, один раз на порог.
+  // Случайная база не зависит от анимации — считаем отдельно и только когда ползунок остановился.
+  const settledD = useSettled(d, 350);
   const random = useMemo(() => {
-    if (!pool) return null;
+    if (!optOn) return null;
     const res = model.data.results;
-    const sc = res && res.weight === 'count' && res.exclude_np ? res.scenarios[String(d)] : undefined;
+    const sc = res && res.weight === 'count' && res.exclude_np ? res.scenarios[String(settledD)] : undefined;
     if (sc && Object.keys(sc.random).length) {
       const list = Object.entries(sc.random).map(([k, v]) => ({ n: Number(k), ...v })).sort((x, y) => x.n - y.n);
-      return { list, runs: sc.random_runs, source: 'py' as const };
+      const sort = (sc.sort ?? []).map((s) => ({ sites: s.n_sites, index: s.index }));
+      return { d: settledD, list, runs: sc.random_runs, source: 'py' as const, sort };
     }
-    const list = [5, 10, 20].map((k) => ({ n: k, ...randomBaseline(model.net, state, k, 100, 20261130, pool) }));
-    return { list, runs: 100, source: 'web' as const };
-  }, [model, d, state, pool]);
+    const st = patchComponents(model.net, settledD);
+    const list = randomCurves(model.net, st, 20, 100).map((r, i) => ({ n: i + 1, ...r }));
+    return { d: settledD, list, runs: 100, source: 'web' as const, sort: [] };
+  }, [model, settledD, optOn]);
 
   const chart = useMemo<ChartData | null>(() => {
-    if (!steps || !random) return null;
+    if (!steps || !random || random.d !== d) return null;
     let cum = 0;
     const g = steps.map((s) => ({ sites: (cum += s.sites.length), index: s.index }));
     const revealedSites = steps.slice(0, revealed).reduce((acc, s) => acc + s.sites.length, 0);
-    return { before: state.index, greedy: g, random: random.list, runs: random.runs, source: random.source, revealedSites };
+    return { before: state.index, greedy: g, random: random.list, sort: random.sort, runs: random.runs, source: random.source, revealedSites };
   }, [state, steps, random, revealed]);
 
   return { state, steps, placements, stepOf, chainOf, scene, patchClass, edgesGeo, linksGeo, chart };
+}
+
+/** Значение, которое перестало меняться delay мс назад. */
+function useSettled<T>(value: T, delay: number): T {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setV(value), delay);
+    return () => clearTimeout(id);
+  }, [value, delay]);
+  return v;
 }

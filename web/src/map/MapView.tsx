@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import maplibregl from 'maplibre-gl';
-import type { GeoJSONSource, Map as MlMap, Marker, StyleSpecification } from 'maplibre-gl';
+import { AttributionControl, Map as MlMap, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { firstSymbolLayer, loadBasemap } from './basemap';
 import { CLS, COLORS } from '../theme';
@@ -8,9 +9,14 @@ import type { Model, Placement } from '../data/model';
 import { placementKey, placementLonLat } from '../data/model';
 import type { LonLat, SuitabilityFile } from '../lib/types';
 
+// Воркер MapLibre собираем через Vite: путь по умолчанию (рядом с модулем) ломается после сборки.
+setWorkerUrl(workerUrl);
+
 export interface MapApi {
   flyTo: (ll: LonLat, zoom?: number) => void;
   fitAll: () => void;
+  /** Сдвинуть карту, если точка спрятана под карточкой. */
+  reveal: (ll: LonLat, mobile: boolean) => void;
 }
 
 type Geo = GeoJSON.FeatureCollection;
@@ -56,14 +62,19 @@ function suitabilityGeo(s: SuitabilityFile): Geo {
   };
 }
 
-function bedElement(p: Placement, step: number | undefined): HTMLElement {
+/** Обёртку двигает MapLibre (transform), а анимируем внутреннюю кнопку — иначе маркер «прыгает» в угол. */
+function bedElement(p: Placement, step: number | undefined): { wrap: HTMLElement; el: HTMLElement } {
+  const wrap = document.createElement('div');
+  wrap.className = 'bed-wrap';
   const el = document.createElement('button');
   el.type = 'button';
+  el.setAttribute('aria-label', step ? `Место ${step}` : 'Клумба');
+  wrap.append(el);
   el.className = `bed ${p.by === 'opt' ? 'bed--opt' : 'bed--user'} bed--pop`;
   if (p.by === 'opt' && step) el.innerHTML = `<span>${step}</span>`;
   else el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="6.5" r="3.6"/><circle cx="17.2" cy="10.3" r="3.6"/><circle cx="15.2" cy="16.4" r="3.6"/><circle cx="8.8" cy="16.4" r="3.6"/><circle cx="6.8" cy="10.3" r="3.6"/></g><circle cx="12" cy="12" r="3" fill="#FFF3C9"/></svg>';
   el.addEventListener('animationend', () => el.classList.remove('bed--pop'), { once: true });
-  return el;
+  return { wrap, el };
 }
 
 export function MapView(props: Props) {
@@ -71,7 +82,7 @@ export function MapView(props: Props) {
   const mapRef = useRef<MlMap | null>(null);
   const [ready, setReady] = useState(false);
   const prevClass = useRef<Uint8Array | null>(null);
-  const markers = useRef(new Map<string, { marker: Marker; el: HTMLElement }>());
+  const markers = useRef(new globalThis.Map<string, { marker: Marker; el: HTMLElement }>());
   // Обработчики кликов меняются при каждом рендере — держим последние в ref.
   const handlers = useRef(props);
   handlers.current = props;
@@ -84,7 +95,7 @@ export function MapView(props: Props) {
     loadBasemap().then(({ style, online }) => {
       if (cancelled || !box.current) return;
       handlers.current.onBasemap(online);
-      map = new maplibregl.Map({
+      const m = new MlMap({
         container: box.current,
         style,
         attributionControl: false,
@@ -93,35 +104,43 @@ export function MapView(props: Props) {
         maxZoom: 18,
         minZoom: 9,
       });
-      mapRef.current = map;
-      map.touchZoomRotate.disableRotation();
-      map.addControl(
-        new maplibregl.AttributionControl({
+      map = m;
+      mapRef.current = m;
+      if (import.meta.env.DEV) (window as unknown as { __map: MlMap }).__map = m;
+      m.touchZoomRotate.disableRotation();
+      m.addControl(
+        new AttributionControl({
           compact: true,
           customAttribution: online ? undefined : '© участники OpenStreetMap',
         }),
         'bottom-right',
       );
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
       // Если тайлы перестали грузиться — не роняем карту, наши слои остаются.
-      map.on('error', () => {});
-      map.on('load', () => {
-        if (cancelled || !map) return;
-        addLayers(map, model, style);
-        fit(map, model, handlers.current.padding, false);
+      m.on('error', () => {});
+      m.on('load', () => {
+        if (cancelled) return;
+        addLayers(m, model, style);
+        fit(m, model, handlers.current.padding, false);
         setReady(true);
         handlers.current.onReady({
-          flyTo: (ll, zoom = 15) => map!.flyTo({ center: ll, zoom, padding: handlers.current.padding, speed: 1.2 }),
-          fitAll: () => fit(map!, model, handlers.current.padding, true),
+          flyTo: (ll, zoom = 15) => m.flyTo({ center: ll, zoom, padding: handlers.current.padding, speed: 1.2 }),
+          fitAll: () => fit(m, model, handlers.current.padding, true),
+          reveal: (ll, mobile) => {
+            const p = m.project(ll);
+            const { clientWidth: w, clientHeight: h } = m.getContainer();
+            const hidden = mobile ? p.y > h * 0.3 : p.x > w - 480 || p.x < 410;
+            if (hidden) m.easeTo({ center: ll, padding: mobile ? { top: 70, bottom: h * 0.7, left: 0, right: 0 } : { left: 410, right: 460, top: 0, bottom: 0 }, duration: 600 });
+          },
         });
       });
-      map.on('click', (e) => {
-        const hit = map!.queryRenderedFeatures(e.point, { layers: ['sites'] });
+      m.on('click', (e) => {
+        const hit = m.queryRenderedFeatures(e.point, { layers: ['sites'] });
         if (hit.length && hit[0].properties) handlers.current.onSiteClick(Number(hit[0].properties.id));
         else handlers.current.onMapClick([e.lngLat.lng, e.lngLat.lat]);
       });
-      map.on('mouseenter', 'sites', () => (map!.getCanvas().style.cursor = 'pointer'));
-      map.on('mouseleave', 'sites', () => (map!.getCanvas().style.cursor = ''));
+      m.on('mouseenter', 'sites', () => (m.getCanvas().style.cursor = 'pointer'));
+      m.on('mouseleave', 'sites', () => (m.getCanvas().style.cursor = ''));
     });
     return () => {
       cancelled = true;
@@ -194,7 +213,7 @@ export function MapView(props: Props) {
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    const want = new Map(props.placements.map((p) => [placementKey(p), p]));
+    const want = new globalThis.Map(props.placements.map((p) => [placementKey(p), p]));
     for (const [key, m] of markers.current) {
       if (!want.has(key)) {
         m.marker.remove();
@@ -203,12 +222,12 @@ export function MapView(props: Props) {
     }
     for (const [key, p] of want) {
       if (markers.current.has(key)) continue;
-      const el = bedElement(p, props.stepOf.get(key));
+      const { wrap, el } = bedElement(p, props.stepOf.get(key));
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         handlers.current.onPlacementClick(key);
       });
-      const marker = new maplibregl.Marker({ element: el }).setLngLat(placementLonLat(model, p)).addTo(map);
+      const marker = new Marker({ element: wrap }).setLngLat(placementLonLat(model, p)).addTo(map);
       markers.current.set(key, { marker, el });
     }
     for (const [key, m] of markers.current) m.el.classList.toggle('bed--selected', key === props.selectedKey);
@@ -218,14 +237,26 @@ export function MapView(props: Props) {
 }
 
 function fit(map: MlMap, model: Model, padding: Props['padding'], animate: boolean) {
-  let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+  // Рамка по 2–98-му процентилю центров пятен: город крупнее, редкие окраинные пятна не растягивают вид.
+  const lons: number[] = [];
+  const lats: number[] = [];
   model.data.patches.features.forEach((f, i) => {
     if (f.properties.np) return;
-    const [lon, lat] = model.centroids[i];
-    w = Math.min(w, lon); e = Math.max(e, lon); s = Math.min(s, lat); n = Math.max(n, lat);
+    lons.push(model.centroids[i][0]);
+    lats.push(model.centroids[i][1]);
   });
-  if (!Number.isFinite(w)) return;
-  map.fitBounds([[w, s], [e, n]], { padding, animate, duration: animate ? 900 : 0 });
+  if (!lons.length) return;
+  lons.sort((a, b) => a - b);
+  lats.sort((a, b) => a - b);
+  const q = (arr: number[], p: number) => arr[Math.min(arr.length - 1, Math.max(0, Math.round((arr.length - 1) * p)))];
+  const lo = lons.length > 50 ? 0.02 : 0;
+  map.fitBounds(
+    [
+      [q(lons, lo), q(lats, lo)],
+      [q(lons, 1 - lo), q(lats, 1 - lo)],
+    ],
+    { padding, animate, duration: animate ? 900 : 0 },
+  );
 }
 
 function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
@@ -281,11 +312,13 @@ function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
       paint: {
         'line-color': byClass('#1F5636', '#B87508', '#5F8B78', '#A33A22', '#B5BCA9'),
         'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.3, 15, 1],
+        // На мелком масштабе контуры крошечных пятен выглядят как кольца — прячем их.
+        'line-opacity': ['interpolate', ['linear'], ['zoom'], 11.5, 0, 13, 1],
       },
     },
     before,
   );
-  // Ореолы: одиночки и присоединённые пятна видны даже на мелком масштабе, где пятна — точки.
+  // Ореолы: одиночки видны даже на мелком масштабе, где пятна — точки.
   map.addLayer(
     {
       id: 'halo',
@@ -296,7 +329,7 @@ function addLayers(map: MlMap, model: Model, style: StyleSpecification) {
         'circle-color': 'rgba(0,0,0,0)',
         'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, 1.2, 15, 2],
         'circle-stroke-color': byClass('rgba(0,0,0,0)', COLORS.joined, 'rgba(0,0,0,0)', COLORS.iso, 'rgba(0,0,0,0)'),
-        'circle-stroke-opacity': ['match', cls, CLS.iso, 0.9, CLS.joined, 0.9, 0] as never,
+        'circle-stroke-opacity': ['match', cls, CLS.iso, 0.9, 0] as never,
         'circle-stroke-opacity-transition': { duration: 500 },
       },
     },

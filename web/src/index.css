@@ -80,7 +80,8 @@ h3 {
   height: 100%;
   width: 100%;
 }
-.map {
+.app > .map {
+  /* сильнее правила .maplibregl-map { position: relative } из CSS MapLibre */
   position: absolute;
   inset: 0;
   background: var(--paper);
@@ -600,10 +601,15 @@ input[type='range']::-moz-range-thumb {
   background: var(--leaf-deep);
 }
 .sw--rand {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--muted);
+  height: 8px;
+  border-radius: 2px;
+  background: #ddd3bd;
+  border-top: 2px dashed var(--muted);
+}
+.sw--sort {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sage);
 }
 
 /* ——— График ——— */
@@ -639,15 +645,19 @@ input[type='range']::-moz-range-thumb {
   stroke-width: 1;
 }
 .chart__band {
-  stroke: #b5ad97;
-  stroke-width: 6;
-  stroke-linecap: round;
-  opacity: 0.5;
+  fill: #ddd3bd;
+  opacity: 0.7;
 }
 .chart__rand {
-  fill: var(--muted);
-  stroke: var(--card);
-  stroke-width: 1.2;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.chart__sort {
+  fill: none;
+  stroke: var(--sage);
+  stroke-width: 2;
 }
 .chart__legend {
   list-style: none;
@@ -676,6 +686,9 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* ——— Маркеры клумб ——— */
+.bed-wrap {
+  line-height: 0;
+}
 .bed {
   border: 0;
   padding: 0;
