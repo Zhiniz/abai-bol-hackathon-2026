@@ -134,16 +134,95 @@ FeatureCollection, геометрия — **Point**. `properties`:
 
 ### `suitability.json` (пишет модель, `pipeline/model.py`)
 ```json
-{"cell_m": 250, "cells": [[lon, lat, score], ...], "model": "logreg", "auc_cv": 0.0, "auc_baseline": 0.0, "run_at": "..."}
+{
+  "cell_m": 250,
+  "cells": [[76.75154, 43.15112, 0.166], ...],
+  "model": "expert",
+  "auc_cv": 0.607,
+  "auc_baseline": 0.606,
+  "run_at": "2026-11-30T13:49:37+05:00",
+  "auc_cv_sd": 0.065,
+  "baseline": "base: доля зелени",
+  "coefficients": {"green_share": 0.341, "grass_share": 0.22, ...},
+  "coefficients_note": "...",
+  "features": ["green_share", ...],
+  "log_features": ["dist_green_m", ...],
+  "expert_formula": "0.4·green_share + 0.3·(green_ha_500m/81.25) + 0.3·exp(−dist_large_park_m/300)",
+  "auc_mean": {"logreg": 0.631, "base: доля зелени": 0.606, ...},
+  "auc_folds": {"logreg": [0.625, ...], ...},
+  "cv": {"block_m": 2000, "folds": 5, "seed": 20261130},
+  "n_cells": {"presence": 593, "background": 1780, "all": 10146},
+  "gbif_records": {"pollinators": 1401, "background": 15578},
+  "score": "ранг 0..1 среди всех клеток рамки"
+}
 ```
+| Поле | Смысл |
+|---|---|
+| `cell_m` | сторона клетки сетки, м |
+| `cells` | `[lon, lat, score]` — центр клетки (5 знаков) и оценка пригодности 0..1 |
+| `model` | какая оценка лежит в `cells`: `logreg` или `expert` (экспертная формула, если логрег не прошёл правило выбора) |
+| `auc_cv`, `auc_cv_sd` | средний AUC выбранной оценки на пространственной блочной кросс-валидации и его стандартное отклонение по фолдам |
+| `auc_baseline`, `baseline` | AUC и имя лучшей базовой модели |
+| `run_at` | время прогона модели. Меняется только при новом запуске `python -m pipeline.model`, сборка карты (`pipeline.build`) файл не трогает |
+| `coefficients`, `coefficients_note` | стандартизованные коэффициенты логистической регрессии и как их читать |
+| `features`, `log_features` | признаки модели; `log_features` — те, что взяты через log1p |
+| `expert_formula` | формула экспертной оценки (текстом) |
+| `auc_mean`, `auc_folds` | AUC всех сравнённых моделей и баз: среднее и по каждому фолду |
+| `cv` | параметры кросс-валидации: размер блока, число фолдов, зерно |
+| `n_cells` | клеток с наблюдениями опылителей, фоновых и всего |
+| `gbif_records` | записей GBIF после очистки: опылители и фон |
+| `score` | что означает число в `cells` |
 
-### `plants.json` (пишет `pipeline/plants.py` из `data/plants.csv`)
+`build` читает только `cells`: `suit` пятна — оценка ближайшей к его центроиду клетки.
+
+### `plants.json` (пишет `pipeline/plants.py` из `data/plants.csv` и `data/plants_sources.csv`)
 ```json
 {
   "months": [3,4,5,6,7,8,9,10],
-  "species": [{"id": "...", "ru": "...", "kk": "...", "latin": "...", "type": "многолетник", "bloom": [5,6,7], "sun": "солнце", "water": "низкий", "native": true, "pollinators": ["пчёлы", "шмели"], "sources": ["S12"]}],
-  "sets": {"sun": ["id", ...], "partial": [...], "shade": [...]},
-  "sources": {"S12": {"title": "...", "url": "...", "accessed": "2026-11-30"}}
+  "species": [{
+    "id": "croala", "ru": "Шафран алатавский", "kk": "", "latin": "Crocus alatavicus", "type": "луковичное",
+    "bloom": [2, 3], "sun": "солнце", "light": ["солнце"], "water": "низкий", "native": true,
+    "pollinators": ["медоносная пчела", "журчалки"], "family": "", "bloom_region": "...", "ile_alatau": true,
+    "height_cm": null, "toxic": false, "toxic_note": "", "notes": "...",
+    "sources": ["PLT-croala", "S01"], "sources_by_field": {"ru": ["PLT-croala"], "bloom": ["PLF-croala"], ...}
+  }],
+  "sets": {"sun": ["pruarm", "cicint"], "partial": [...], "shade": [...]},
+  "coverage": {"sun": {"candidates": 48, "covered": [3,...,10], "missing": [], "share": 1.0, "method": "exact",
+                       "greedy_size": 2, "greedy": ["cicint", "pruarm"], "per_month": {"3": 1, ...}}, ...},
+  "sets_need2": {"sun": [...], "partial": [...], "shade": [...]},
+  "coverage_need2": {"sun": {"covered": [...], "missing": [], "share": 1.0, "method": "exact", "per_month": {...}}, ...},
+  "site_sets": {"school": {"sun": {"profile": "school", "ids": [...], "covered": [...], "missing": [], "method": "exact",
+                                   "relaxed": false, "need": 2, "per_month": {...}}, "partial": {...}, "shade": {...}},
+                "lawn": {...}, "default": {...}},
+  "site_profiles": {"school": "Школа или детский сад: ...", "lawn": "...", "default": "..."},
+  "site_kind_profile": {"school": "school", "kindergarten": "school", "lawn": "lawn", "university": "default", ...},
+  "avoid": [{"latin": "Acer negundo", "ru": "...", "kk": "...", "why_tempting": "...", "sources": ["S07"]}],
+  "sources": {"S01": {"title": "...", "url": "...", "accessed": "2026-11-30", "publisher": "...", "what": "..."}},
+  "data_as_of": "2026-11-30"
 }
 ```
-`sets` — минимальный набор видов, который покрывает цветением все месяцы `months` для условий площадки.
+Поля вида (`species[]`):
+| Поле | Смысл |
+|---|---|
+| `id`, `ru`, `kk`, `latin`, `family` | код вида и названия; `kk` и `family` могут быть пустыми |
+| `type` | `однолетник`, `двулетник`, `многолетник`, `луковичное`, `кустарник`, `дерево` |
+| `bloom` | месяцы цветения (1..12) |
+| `light` | при каком свете растёт: подмножество `солнце`, `полутень`, `тень`. `sun` — первый элемент `light` (оставлен для совместимости) |
+| `water` | потребность в поливе: `низкий`, `средний`, `высокий` |
+| `native` | местный для Казахстана (по WCVP) |
+| `pollinators` | группы опылителей: `шмели`, `медоносная пчела`, `одиночные пчёлы`, `журчалки`, `бабочки` |
+| `bloom_region` | откуда взяты сроки цветения (регион, источник) |
+| `ile_alatau` | встречается в Иле-Алатау |
+| `height_cm` | `[min, max]` высоты, см, или `null` |
+| `toxic`, `toxic_note` | есть ли пометка о токсичности и откуда |
+| `notes` | заметки (охранный статус, находки в GBIF и т. п.) |
+| `sources`, `sources_by_field` | ключи источников из `sources`: все и по каждому полю |
+
+Остальные поля:
+- `sets` — минимальный набор видов, который покрывает цветением все месяцы `months` при этом свете (хотя бы один вид в месяц). `coverage` — как он найден: сколько было кандидатов, какие месяцы покрыты и пропущены, доля покрытых, метод (`exact` — точный перебор), размер и состав жадного набора для сравнения, сколько видов цветёт в каждый месяц.
+- `sets_need2` и `coverage_need2` — то же, но в каждый месяц цветут хотя бы **два** вида (запас, если один не приживётся).
+- `site_sets[profile][свет]` — рекомендация для типа площадки (с запасом `need = 2`). `profile` — какой профиль применён. `relaxed: true` значит, что требование «только местные виды» пришлось снять, иначе месяцы не закрывались.
+- `site_profiles` — текст профиля. `site_kind_profile` — какой профиль у какого `kind` из `sites.geojson`.
+- `avoid` — растения, которые сажать не надо (инвазивные), и почему их хочется посадить.
+- `sources` — источники: название, ссылка, дата обращения, издатель, что из источника взято.
+- `data_as_of` — дата данных: самая поздняя дата обращения к источникам. Не время сборки, поэтому повторный запуск `python -m pipeline.plants` не даёт диффа.
