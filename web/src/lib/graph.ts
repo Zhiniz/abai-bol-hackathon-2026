@@ -103,6 +103,9 @@ export interface Network {
   siteToPatches: [number, number][][];
   /** Соседи площадки по ss: [площадка, расстояние]. */
   siteToSites: [number, number][][];
+  /** 1 — точка может быть выбрана оптимизатором; 0 — отбракована полевой проверкой (verdict "bad").
+   *  Рёбра у такой точки остаются: своя клумба пользователя там возможна. */
+  candidate: Uint8Array;
 }
 
 export interface NetworkOptions {
@@ -111,6 +114,8 @@ export interface NetworkOptions {
   /** Исключать все части нацпарка (np_part), а не только главное пятно. */
   excludeNpParts?: boolean;
   siteArea?: number[];
+  /** Точки, которые не кандидаты (полевая проверка «bad»). */
+  badSites?: boolean[];
 }
 
 export function buildNetwork(
@@ -144,7 +149,12 @@ export function buildNetwork(
     siteToSites[ss.a[i]].push([ss.b[i], ss.dist[i]]);
     siteToSites[ss.b[i]].push([ss.a[i], ss.dist[i]]);
   }
+  const candidate = new Uint8Array(nSites).fill(1);
+  opts.badSites?.forEach((bad, s) => {
+    if (bad && s < nSites) candidate[s] = 0;
+  });
   return {
+    candidate,
     nPatches: n,
     nActive: active.reduce((a, b) => a + b, 0),
     nSites,

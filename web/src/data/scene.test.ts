@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { buildModel, evaluateScene, hotSites, placementEffect, placementKey, corridors } from './model';
 import type { Model, Placement } from './model';
-import { buildLedger, previewEffect, round3 } from './ledger';
+import { buildLedger, ecHa, previewEffect, round3 } from './ledger';
 import { csvRows } from './export';
 import { patchComponents } from '../lib/graph';
-import { greedy } from '../lib/optimizer';
+import { greedy, touchingSites } from '../lib/optimizer';
 import type { GreedyStep } from '../lib/optimizer';
 import { toCsv } from '../lib/csv';
 import type { Dataset, EdgesFile, FeatureCollection, Meta, PatchFeature, PlantsFile, ResultsFile, SiteFeature } from '../lib/types';
@@ -187,5 +187,25 @@ describe('реальные данные Алматы', () => {
       expect(new Set(labels).size, w).toBe(labels.length);
       expect(labels.every((l) => /^\d+[а-в]?$/.test(l ?? '')), w).toBe(true);
     }
+    // EC (связная площадь, га) после каждого шага — как ec_ha в results.json.
+    const m = base.withWeighting('count');
+    const st = patchComponents(m.net, 300);
+    const sc = data.results!.scenarios['300'];
+    expect(ecHa(m, st, evaluateScene(m, st, []).evaluation)).toBeCloseTo(sc.ec_ha_before!, 2);
+    const steps = greedy(m.net, st, 20);
+    steps.forEach((_, i) => {
+      const ev = evaluateScene(m, st, fromSteps(steps.slice(0, i + 1))).evaluation;
+      if (sc.greedy[i].ec_ha !== undefined) expect(ecHa(m, st, ev), `ec_ha step ${i + 1}`).toBeCloseTo(sc.greedy[i].ec_ha!, 2);
+    });
+    // Отбракованные снимком точки: не в случайной базе, не в «горячих» местах; своя клумба там возможна.
+    const bad = data.sites.features.filter((f) => f.properties.check?.verdict === 'bad').map((f) => f.properties.id);
+    expect(bad.length).toBeGreaterThan(0);
+    const pool = new Set(touchingSites(m.net, 300));
+    const hot = new Set(hotSites(m, st, [], evaluateScene(m, st, []).evaluation, 5000, false).map(([s]) => s));
+    for (const s of bad) {
+      expect(pool.has(s)).toBe(false);
+      expect(hot.has(s)).toBe(false);
+    }
+    expect(pool.size).toBe(sc.random_pool);
   }, 60_000);
 });

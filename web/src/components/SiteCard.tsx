@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { fmt, ha, kindLabel, patchesWord, useT } from '../i18n';
 import { PlantsBlock } from './PlantsBlock';
-import { isStable, siteAddress, siteTitle } from '../data/describe';
+import { fieldImage, siteAddress, siteTitle } from '../data/describe';
 import type { MoveEffect } from '../data/ledger';
 import type { LonLat, PlantsFile, SiteProps } from '../lib/types';
 
@@ -19,8 +19,8 @@ export interface CardInfo {
   effect: MoveEffect;
   /** Расстояния до ближайших краёв групп, которые место соединяет (коридоры), м. */
   corridors: number[];
-  /** Эквивалентная связная площадь после шага, га — из пайплайна, если есть. */
-  ecHa?: number;
+  /** Устойчивость к порогу: при скольких порогах из 250, 300, 350 м место (или соседнее) в топ-20. */
+  stability?: number;
   d: number;
 }
 
@@ -43,6 +43,8 @@ export function SiteCard({ info, plants, isDemo, onAdd, onRemove, onClose }: Pro
     : `https://www.openstreetmap.org/?mlat=${info.lonLat[1].toFixed(5)}&mlon=${info.lonLat[0].toFixed(5)}#map=18/${info.lonLat[1].toFixed(5)}/${info.lonLat[0].toFixed(5)}`;
   const joins = effect.sizes.length >= 2;
   const check = site?.check;
+  const img = fieldImage(check?.img);
+  const stable = info.stability;
 
   // Esc закрывает карточку.
   useEffect(() => {
@@ -74,24 +76,21 @@ export function SiteCard({ info, plants, isDemo, onAdd, onRemove, onClose }: Pro
             {!site && <span>{`${info.lonLat[1].toFixed(5)}, ${info.lonLat[0].toFixed(5)}`}</span>}
           </div>
           {addr?.note && <div className="card__src">{addr.note}</div>}
-          {(isStable(site) || check) && (
+          {(stable !== undefined || check) && (
             <div className="card__badges">
-              {isStable(site) && (
+              {stable === 3 && (
                 <span className="badge badge--leaf" title={t('card.stable.note')}>
                   {t('card.stable')}
                 </span>
               )}
-              {check?.verdict === 'ok' && (
-                <span className="badge badge--leaf" title={check.note || undefined}>
-                  ✓ {t('card.check.ok')}
+              {stable !== undefined && stable < 3 && (
+                <span className="badge badge--muted" title={t('card.stable.note')}>
+                  {t('card.stablePart', { k: stable })}
                 </span>
               )}
-              {check && check.verdict !== 'ok' && (
-                <span className={`badge ${check.verdict === 'bad' ? 'badge--warn' : 'badge--muted'}`}>
-                  {check.verdict === 'bad' ? t('card.check.bad') : t('card.check.unclear')}
-                  {check.note ? `: ${check.note}` : ''}
-                </span>
-              )}
+              {check?.verdict === 'ok' && <span className="badge badge--leaf">✓ {t('card.check.ok')}</span>}
+              {check?.verdict === 'unclear' && <span className="badge badge--muted">{t('card.check.unclear')}</span>}
+              {check?.verdict === 'bad' && <span className="badge badge--warn">{t('card.check.bad')}</span>}
             </div>
           )}
         </div>
@@ -99,6 +98,20 @@ export function SiteCard({ info, plants, isDemo, onAdd, onRemove, onClose }: Pro
           ×
         </button>
       </header>
+
+      {check && (img || check.note) && (
+        <figure className="card__check">
+          {img && (
+            <a href={img} target="_blank" rel="noreferrer">
+              <img src={img} alt={t('card.check.alt')} loading="lazy" />
+            </a>
+          )}
+          <figcaption>
+            {lang === 'ru' && check.note ? `${check.note} ` : ''}
+            <span className="muted">{t('card.check.src')}</span>
+          </figcaption>
+        </figure>
+      )}
 
       <section className="card__why">
         <h3 className="section-title">{info.placed ? t('card.why') : t('card.whyIf')}</h3>
@@ -112,7 +125,12 @@ export function SiteCard({ info, plants, isDemo, onAdd, onRemove, onClose }: Pro
             <p className="card__line">
               {info.chain && info.chain.length > 1 ? t('card.gainChain', { list: info.chain.join('–') }) : t('card.gain')}{' '}
               <strong className="gain">+{fmt(effect.gain, 3)}</strong>
-              {info.ecHa !== undefined && <span className="muted"> · {t('card.ec', { ha: fmt(info.ecHa, 1) })}</span>}
+              {effect.ecGain > 0.05 && (
+                <span>
+                  {' '}
+                  · {t('card.ec', { ha: fmt(effect.ecGain, 1) })}
+                </span>
+              )}
             </p>
           </>
         ) : (

@@ -34,17 +34,16 @@ const site: SiteProps = {
   part_m2: 500,
   osm: 'way/1',
   suit: 0.62,
-  stability: true,
-  check: { verdict: 'unclear' },
+  check: { verdict: 'unclear', note: 'не видно', img: 'docs/media/field/site-1.jpg' },
 };
-const effect = { gain: 0.128, sizes: [2592, 490], areas: [1e7, 2e5], touchesMain: true, joined: 490, joinedArea: 2e5 };
+const effect = { gain: 0.128, sizes: [2592, 490], areas: [1e7, 2e5], touchesMain: true, joined: 490, joinedArea: 2e5, ecGain: 7.6 };
 const noop = () => {};
 
 /** Все экраны, где есть текст из словаря. */
 function screens(): ReactElement[] {
   const card = (s: SiteProps | null, placed: boolean) => (
     <SiteCard
-      info={{ key: 'k', site: s, lonLat: [76.9, 43.2], placed, removable: placed, label: '3а', chain: ['3а', '3б'], effect, corridors: [120, 240], ecHa: 12.3, d: 300 }}
+      info={{ key: 'k', site: s, lonLat: [76.9, 43.2], placed, removable: placed, label: '3а', chain: ['3а', '3б'], effect, corridors: [120, 240], stability: 3, d: 300 }}
       plants={plants}
       isDemo
       onAdd={noop}
@@ -55,6 +54,7 @@ function screens(): ReactElement[] {
   return [
     card(site, true),
     card({ ...site, kind: 'school', name: null, check: { verdict: 'bad', note: '' } }, false),
+    card({ ...site, check: { verdict: 'ok', note: null, img: null } }, true),
     card(null, true),
     <SiteCard
       key="nothing"

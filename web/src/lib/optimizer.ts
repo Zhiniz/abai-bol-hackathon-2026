@@ -12,6 +12,7 @@
 // 4. Ничья: меньше площадок → больше суммарная площадь → меньшие номера.
 // 5. N считается в площадках: ход длиннее остатка бюджета не рассматривается.
 //    Стоп, когда ни один ход ничего не соединяет.
+// 6. Точки, отбракованные полевой проверкой (net.candidate = 0), не участвуют ни в каком ходе.
 
 import { UnionFind, evaluatePlacements, siteLinks } from './graph';
 import type { Network, PatchState } from './graph';
@@ -108,6 +109,7 @@ export function greedy(net: Network, state: PatchState, n: number, opts: GreedyO
   for (let c = 0; c < nc; c++) size[c] = state.compSize[c];
   let sumSq = state.sumSq;
   const chosen = new Uint8Array(M);
+  const cand = net.candidate;
 
   const rootsOf = (s: number): number[] => {
     const set = new Set<number>();
@@ -115,6 +117,8 @@ export function greedy(net: Network, state: PatchState, n: number, opts: GreedyO
     for (const t of near[s]) if (chosen[t]) set.add(uf.find(nc + t));
     return [...set].sort((x, y) => x - y);
   };
+  // Прирост (Σw)² − Σw² по корням в порядке возрастания номера: с дробными весами порядок сложения
+  // влияет на последние биты, а одинаковые наборы групп должны давать одинаковый прирост (как в Python).
   const gainOf = (roots: number[]) => {
     let sum = 0;
     let sq = 0;
@@ -136,14 +140,14 @@ export function greedy(net: Network, state: PatchState, n: number, opts: GreedyO
   while (used < n) {
     const chainCap = Math.min(maxChain, n - used);
     // Группы, до которых достаёт каждая свободная площадка, — пересчитываем на каждом шаге.
-    const reach: number[][] = Array.from({ length: M }, (_, s) => (chosen[s] ? [] : rootsOf(s)));
+    const reach: number[][] = Array.from({ length: M }, (_, s) => (chosen[s] || !cand[s] ? [] : rootsOf(s)));
     let best: Move | null = null;
     let bestPerSite = 0; // лучший прирост на площадку — для точного отсечения троек
     const offer = (m: Move) => {
       if (m.gain > 0 && (!best || better(m, best))) best = m;
     };
     for (let s = 0; s < M; s++) {
-      if (chosen[s] || reach[s].length < 2) continue;
+      if (chosen[s] || !cand[s] || reach[s].length < 2) continue;
       const g = gainOf(reach[s]);
       bestPerSite = Math.max(bestPerSite, g);
       offer(makeMove([s], g));
@@ -151,9 +155,9 @@ export function greedy(net: Network, state: PatchState, n: number, opts: GreedyO
     if (chainCap >= 2) {
       for (let s = 0; s < M; s++) {
         const a = reach[s];
-        if (chosen[s] || !a.length) continue;
+        if (chosen[s] || !cand[s] || !a.length) continue;
         for (const t of near[s]) {
-          if (t <= s || chosen[t]) continue;
+          if (t <= s || chosen[t] || !cand[t]) continue;
           const b = reach[t];
           if (!b.length || subset(a, b) || subset(b, a)) continue; // иначе хватит одной площадки
           const g = gainOf(union(a, b));
@@ -164,12 +168,12 @@ export function greedy(net: Network, state: PatchState, n: number, opts: GreedyO
     }
     if (chainCap >= 3) {
       for (let m = 0; m < M; m++) {
-        if (chosen[m]) continue;
+        if (chosen[m] || !cand[m]) continue;
         // Для каждого набора групп соседа — один представитель: с большей площадью, затем с меньшим id.
         // Прирост зависит только от групп, поэтому остальные соседи с тем же набором не нужны.
         const reps = new Map<string, number>();
         for (const t of near[m]) {
-          if (chosen[t] || !reach[t].length) continue;
+          if (chosen[t] || !cand[t] || !reach[t].length) continue;
           const key = reach[t].join(',');
           const cur = reps.get(key);
           if (cur === undefined || area[t] > area[cur] || (area[t] === area[cur] && t < cur)) reps.set(key, t);
@@ -191,7 +195,7 @@ export function greedy(net: Network, state: PatchState, n: number, opts: GreedyO
     // Применяем ход: сливаем все группы, до которых он достаёт, и сами площадки.
     const rootSet = new Set<number>();
     for (const s of move.sites) for (const r of reach[s]) rootSet.add(r);
-    const roots = [...rootSet];
+    const roots = [...rootSet].sort((x, y) => x - y);
     const sizes = roots.map((r) => size[r]).sort((x, y) => y - x);
     sumSq += gainOf(roots);
     let mw = 0;
@@ -266,10 +270,10 @@ export interface RandomBaseline {
   runs: number;
 }
 
-/** Площадки, у которых есть хотя бы одно пятно (не нацпарк) ближе d, — из них берёт случайная база. */
+/** Площадки-кандидаты, у которых есть хотя бы одно пятно (не нацпарк) ближе d, — из них берёт случайная база. */
 export function touchingSites(net: Network, d: number): number[] {
   const out: number[] = [];
-  for (let s = 0; s < net.nSites; s++) if (net.siteToPatches[s].some(([, dist]) => dist <= d)) out.push(s);
+  for (let s = 0; s < net.nSites; s++) if (net.candidate[s] && net.siteToPatches[s].some(([, dist]) => dist <= d)) out.push(s);
   return out;
 }
 

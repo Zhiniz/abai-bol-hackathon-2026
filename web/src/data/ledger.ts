@@ -26,6 +26,8 @@ export interface MoveEffect {
   joined: number;
   /** Их площадь, м². */
   joinedArea: number;
+  /** Прирост связной площади EC, га (docs/DATA-CONTRACT.md: √(Σ Aᶜ²) / 10 000, всегда по площадям). */
+  ecGain: number;
 }
 
 export interface Move {
@@ -69,6 +71,16 @@ export function componentAreas(m: Model, st: PatchState): Float64Array {
   return a;
 }
 
+/** EC (equivalent connected area), га: √(Σ Aᶜ²) / 10 000 по группам сцены, без главного пятна нацпарка. */
+export function ecHa(m: Model, st: PatchState, ev: Evaluation): number {
+  const areas = componentAreas(m, st);
+  const byGroup = new Map<number, number>();
+  for (let c = 0; c < st.nComp; c++) byGroup.set(ev.groupOf[c], (byGroup.get(ev.groupOf[c]) ?? 0) + areas[c]);
+  let sq = 0;
+  for (const a of byGroup.values()) sq += a * a;
+  return Math.sqrt(sq) / 10_000;
+}
+
 /**
  * Какие группы «до» слились в группу, где оказались посадки хода (индексы in after.placements).
  * before и after — оценки одной сцены без хода и с ним.
@@ -89,7 +101,8 @@ export function mergeEffect(m: Model, st: PatchState, before: Evaluation, after:
   // Слились только группы, которые хотя бы с одной другой оказались в одной группе после хода.
   const list = [...roots.entries()].sort((a, b) => b[1].weight - a[1].weight || a[0] - b[0]);
   const touchesMain = roots.has(before.largestGroup) && list.length >= 2;
-  if (list.length < 2) return { gain, sizes: [], areas: [], touchesMain: false, joined: 0, joinedArea: 0 };
+  if (list.length < 2) return { gain, sizes: [], areas: [], touchesMain: false, joined: 0, joinedArea: 0, ecGain: 0 };
+  const ecGain = ecHa(m, st, after) - ecHa(m, st, before);
   const head = touchesMain ? before.largestGroup : list[0][0];
   const rest = list.filter(([r]) => r !== head);
   const ordered = [list.find(([r]) => r === head)!, ...rest];
@@ -100,6 +113,7 @@ export function mergeEffect(m: Model, st: PatchState, before: Evaluation, after:
     touchesMain,
     joined: rest.reduce((s, [, v]) => s + v.size, 0),
     joinedArea: rest.reduce((s, [, v]) => s + v.area, 0),
+    ecGain,
   };
 }
 

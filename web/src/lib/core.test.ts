@@ -227,7 +227,9 @@ describe('optimizer: сверка с results.json (Python)', () => {
       excludeNp: results.exclude_np,
       excludeNpParts: !!results.exclude_np_parts,
       siteArea: rs.features.map((f) => f.properties.part_m2 ?? f.properties.area_m2),
+      badSites: rs.features.map((f) => f.properties.check?.verdict === 'bad'),
     });
+    const bad = new Set(rs.features.filter((f) => f.properties.check?.verdict === 'bad').map((f) => f.properties.id));
     expect(Object.keys(scenarios!).length).toBeGreaterThan(0);
     for (const [d, sc] of Object.entries(scenarios!)) {
       const st = patchComponents(net, Number(d));
@@ -241,7 +243,17 @@ describe('optimizer: сверка с results.json (Python)', () => {
         expect(s.nSites).toBe(g.n_sites);
         expect(s.joined).toBe(g.joined);
         if (g.groups) expect(s.groupSizes).toEqual(g.groups);
+        // Отбракованные снимком точки не выбираются никогда.
+        for (const site of s.sites) expect(bad.has(site), `bad site ${site}, d=${d}`).toBe(false);
       });
+      // N — бюджет: отдельный прогон с бюджетом ровно N даёт ровно budget[N].
+      for (const [n, b] of Object.entries(sc.budget ?? {})) {
+        const run = greedy(net, st, Number(n));
+        expect(run.flatMap((s) => s.sites), `budget ${n} sites, d=${d}`).toEqual(b.sites);
+        expect(run.at(-1)?.index ?? st.index, `budget ${n} index, d=${d}`).toBeCloseTo(b.index, 5);
+        expect(run.at(-1)?.nSites ?? 0).toBe(b.n_sites);
+      }
     }
+    if (weighting === 'count') expect(Object.keys(scenarios!['300'].budget ?? {}).sort()).toEqual(['10', '20', '5']);
   }, 120_000);
 });

@@ -42,10 +42,12 @@ export function buildModel(data: Dataset): Model {
   // Ничьи в оптимизаторе решает площадь куска участка (part_m2), у старых файлов — площадь площадки.
   const siteArea = data.sites.features.map((f) => f.properties.part_m2 ?? f.properties.area_m2 ?? 0);
   const excludeNpParts = !!data.results?.exclude_np_parts;
+  // Точки, которые полевая проверка забраковала, не кандидаты (docs/DATA-CONTRACT.md, sites.geojson).
+  const badSites = data.sites.features.map((f) => f.properties.check?.verdict === 'bad');
   const nets = new Map<Weighting, Network>();
   const netFor = (w: Weighting) => {
     let n = nets.get(w);
-    if (!n) nets.set(w, (n = buildNetwork(props, data.sites.features.length, data.edges, { weighting: w, excludeNp: true, excludeNpParts, siteArea })));
+    if (!n) nets.set(w, (n = buildNetwork(props, data.sites.features.length, data.edges, { weighting: w, excludeNp: true, excludeNpParts, siteArea, badSites })));
     return n;
   };
   let grid: GridIndex | null = null;
@@ -203,7 +205,7 @@ export function hotSites(m: Model, st: PatchState, placements: Placement[], ev: 
   const sets: string[] = [];
   const roots = new Set<number>();
   for (let s = 0; s < m.net.nSites; s++) {
-    if (taken.has(s)) continue;
+    if (taken.has(s) || !m.net.candidate[s]) continue;
     roots.clear();
     for (const [patch, dist] of m.net.siteToPatches[s]) {
       if (dist > st.d) break;

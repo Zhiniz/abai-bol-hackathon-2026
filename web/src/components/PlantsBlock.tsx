@@ -43,15 +43,38 @@ export function PlantsBlock({ plants, kind, isDemo }: Props) {
   const monthNames = (ms: number[]) => ms.map((m) => t(`month.${m}` as Key)).join(', ');
 
   // Текст под календарём — по тому, что реально цветёт в выбранном наборе на этой вкладке.
-  let summary: { text: string; warn: boolean } | null = null;
+  // Если пайплайн дал готовые фразы (claim, note) — по-русски показываем их, по-казахски собираем из тех же чисел.
+  const lines: { text: string; warn: boolean }[] = [];
   if (choice) {
     const counts = perMonth(plants, choice.ids);
-    const gaps = [...counts].filter(([, c]) => c === 0).map(([m]) => m);
-    const thin = [...counts].filter(([, c]) => c > 0 && c < choice.need).map(([m]) => m);
-    if (gaps.length)
-      summary = { text: current === 'shade' ? t('card.gaps.shade', { months: monthNames(gaps) }) : t('card.gaps', { months: monthNames(gaps) }), warn: true };
-    else if (thin.length) summary = { text: t('card.thin', { months: monthNames(thin) }), warn: false };
-    else summary = { text: t(choice.need > 1 ? 'card.coverageNeed' : 'card.coverageOne', { need: choice.need }), warn: false };
+    const all = [...counts];
+    const gaps = all.filter(([, c]) => c.all < choice.need).map(([m]) => m);
+    const refOnly = all.filter(([, c]) => c.all >= choice.need && c.confirmed < choice.need).map(([m]) => m);
+    const set = choice.set;
+    if (!choice.ids.length) {
+      lines.push({ text: lang === 'ru' && set?.note ? set.note : t('card.emptySet'), warn: true });
+    } else if (set?.claim !== undefined) {
+      const covered = all.filter(([, c]) => c.all >= choice.need).map(([m]) => m);
+      const confirmed = all.filter(([, c]) => c.confirmed >= choice.need).length;
+      if (lang === 'ru' && set.claim) lines.push({ text: set.claim, warn: false });
+      else if (covered.length)
+        lines.push({
+          text: t('card.claim', { from: t(`month.${covered[0]}` as Key), to: t(`month.${covered[covered.length - 1]}` as Key), n: confirmed, total: plants.months.length }),
+          warn: false,
+        });
+      if (lang === 'ru' && set.note) lines.push({ text: set.note, warn: gaps.length > 0 });
+      else {
+        if (gaps.length) lines.push({ text: t(current === 'shade' ? 'card.gaps.shade' : 'card.gaps', { months: monthNames(gaps) }), warn: true });
+        if (refOnly.length) lines.push({ text: t('card.refMonths', { months: monthNames(refOnly) }), warn: false });
+      }
+    } else {
+      // Старый формат plants.json без подтверждения для Алматы.
+      const thin = all.filter(([, c]) => c.all > 0 && c.all < choice.need).map(([m]) => m);
+      const zero = all.filter(([, c]) => c.all === 0).map(([m]) => m);
+      if (zero.length) lines.push({ text: t(current === 'shade' ? 'card.gaps.shade' : 'card.gaps', { months: monthNames(zero) }), warn: true });
+      else if (thin.length) lines.push({ text: t('card.thin', { months: monthNames(thin) }), warn: false });
+      else lines.push({ text: t(choice.need > 1 ? 'card.coverageNeed' : 'card.coverageOne', { need: choice.need }), warn: false });
+    }
   }
 
   // Причина «почему нет»: своя у вида (why_not), иначе — по источнику. Общую для всех причину пишем один раз.
@@ -77,8 +100,12 @@ export function PlantsBlock({ plants, kind, isDemo }: Props) {
               ))}
             </div>
             <p className="fineprint">{t('card.light.note')}</p>
-            <BloomCalendar plants={plants} ids={choice.ids} need={choice.need} />
-            {summary && <p className={`fineprint ${summary.warn ? 'warn' : ''}`}>{summary.text}</p>}
+            {choice.ids.length > 0 && <BloomCalendar plants={plants} ids={choice.ids} need={choice.need} />}
+            {lines.map((l) => (
+              <p key={l.text} className={`fineprint ${l.warn ? 'warn' : ''}`}>
+                {l.text}
+              </p>
+            ))}
             {choice.profile === 'school' && <p className="fineprint">{t('card.toxicHidden')}</p>}
             {isDemo && <p className="fineprint warn">{t('demo.note')}</p>}
           </>

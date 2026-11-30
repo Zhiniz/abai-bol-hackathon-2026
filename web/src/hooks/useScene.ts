@@ -37,7 +37,7 @@ export function scenariosFor(model: Model): Record<string, ScenarioJson> | undef
   const res = model.data.results;
   if (!res || !res.exclude_np) return undefined;
   if (model.weighting === 'area') return res.scenarios_area;
-  if (model.weighting === 'quality') return res.scenarios_quality;
+  if (model.weighting === 'quality') return res.scenarios_quality ?? undefined;
   return res.weight === 'count' ? res.scenarios : undefined;
 }
 

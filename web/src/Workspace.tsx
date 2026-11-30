@@ -5,6 +5,7 @@ import { loadSuitability } from './data/loader';
 import { corridors, placementKey, placementLonLat } from './data/model';
 import type { Model, Placement } from './data/model';
 import { previewEffect, round3 } from './data/ledger';
+import { stabilityOf } from './data/describe';
 import { buildHash } from './state/url';
 import type { LayerKey, MapView as MapViewState, UrlState } from './state/url';
 import { MapView } from './map/MapView';
@@ -252,7 +253,6 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
     let effect;
     let label: string | undefined;
     let chain: string[] | undefined;
-    let ecHa: number | undefined;
     if (k >= 0) {
       p = placements[k];
       const move = ledger.moves[ledger.moveOf.get(selected) ?? -1];
@@ -260,9 +260,6 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
       effect = move.effect;
       label = ledger.labelOf.get(selected) || undefined;
       chain = move.keys.length > 1 ? move.labels : undefined;
-      // EC в гектарах — из сценария пайплайна, если там тот же шаг с теми же точками.
-      const sc = view.scenario?.greedy.find((g) => g.step === move.step);
-      if (move.by === 'opt' && sc?.ec_ha !== undefined && p.kind === 'site' && sc.sites.includes(p.site)) ecHa = sc.ec_ha;
     } else {
       if (!selected.startsWith('s')) return null;
       const site = Number(selected.slice(1));
@@ -270,9 +267,10 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
       p = { kind: 'site', site, by: 'user' };
       effect = previewEffect(model, state, placements, p);
     }
+    const site = p.kind === 'site' ? model.data.sites.features[p.site].properties : null;
     return {
       key: selected,
-      site: p.kind === 'site' ? model.data.sites.features[p.site].properties : null,
+      site,
       lonLat: placementLonLat(model, p),
       placed: k >= 0,
       removable: k >= 0 && p.by === 'user',
@@ -280,10 +278,10 @@ export function Workspace({ model: baseModel, initial, lang, setLang }: Props) {
       chain,
       effect,
       corridors: corridors(model, state, p).map((c) => c.dist),
-      ecHa,
+      stability: stabilityOf(model.data.results, site),
       d,
     };
-  }, [selected, placements, model, state, d, ledger, view.scenario]);
+  }, [selected, placements, model, state, d, ledger]);
 
   // Открыли карточку — если место под ней, сдвигаем карту.
   const cardKey = card?.key;

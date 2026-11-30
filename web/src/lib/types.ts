@@ -65,20 +65,17 @@ export interface SiteProps {
   address_src?: string | null;
   area_m2: number;
   osm: string;
-  /** Пригодность места для опылителей 0..1 (ранг клетки модели), если пайплайн её добавил. */
+  /** Пригодность клетки модели, где стоит точка, 0..1 (ранг среди клеток рамки). */
   suit?: number | null;
-  /** Устойчивость выбора к порогу 250–350 м, если пайплайн её добавил: true / доля порогов, при которых точка выбрана. */
-  stability?: boolean | number | null;
-  /** Проверка точки на спутниковом снимке, если была. */
+  /** Полевая проверка по спутниковому снимку; «bad» — точка не кандидат. */
   check?: SiteCheck | null;
 }
 
 export interface SiteCheck {
   verdict: 'ok' | 'bad' | 'unclear' | string;
-  note?: string;
-  /** Откуда снимок или когда проверено — если пайплайн указал. */
-  source?: string;
-  date?: string;
+  note?: string | null;
+  /** Путь к снимку в репозитории: docs/media/field/site-N.jpg. */
+  img?: string | null;
 }
 
 export interface SiteFeature {
@@ -133,6 +130,29 @@ export interface ScenarioJson {
   seed: number;
   sort?: GreedyStepJson[];
   sort_bridgeable?: number;
+  /** EC до посадок, га. */
+  ec_ha_before?: number;
+  /** Итог отдельного жадного прогона с бюджетом ровно N точек (N = 5, 10, 20). */
+  budget?: Record<string, BudgetJson>;
+}
+
+export interface BudgetJson {
+  index: number;
+  n_sites: number;
+  sites: number[];
+  suit?: (number | null)[];
+  ec_ha?: number;
+}
+
+/** Разрыв, который клумбой не закрыть (results.json → unbridgeable[d]). */
+export interface GapJson {
+  patches: number;
+  area_ha: number;
+  main_patches: number;
+  gap_m: number;
+  /** [пятно главной группы, пятно этой группы] на концах разрыва. */
+  pair: [number, number];
+  mid: LonLat;
 }
 
 export interface ResultsFile {
@@ -144,8 +164,12 @@ export interface ResultsFile {
   scenarios: Record<string, ScenarioJson>;
   /** Те же сценарии с весом пятна по площади. */
   scenarios_area?: Record<string, ScenarioJson>;
-  /** Те же сценарии с весом «площадь × пригодность» (если пайплайн их посчитал). */
-  scenarios_quality?: Record<string, ScenarioJson>;
+  /** Те же сценарии с весом «площадь × пригодность»; null, если модели нет. */
+  scenarios_quality?: Record<string, ScenarioJson> | null;
+  /** Устойчивость к порогу: stability["300"][id точки] = при скольких порогах из {250, 300, 350} м точка (или соседняя) в топ-20. */
+  stability?: Record<string, Record<string, number>>;
+  /** Разрывы, которые клумбой не закрыть, по порогам. */
+  unbridgeable?: Record<string, GapJson[]>;
 }
 
 export interface SuitabilityFile {
@@ -169,7 +193,15 @@ export interface PlantSpecies {
   kk?: string;
   latin: string;
   type: string;
+  /** Месяцы цветения, подтверждённые для Алматы. */
   bloom: number[];
+  /** Сроки по источникам (Сент-Луис, Великобритания, фото области). */
+  bloom_sources?: number[];
+  /** Месяцы из источников, не подтверждённые для Алматы: бледные клетки календаря. */
+  bloom_unconfirmed?: number[];
+  bloom_status?: Record<string, string>;
+  /** Слабая токсичность или раздражение кожи — мягкое предупреждение. */
+  caution?: string;
   sun: string;
   water: string;
   native: boolean;
@@ -192,16 +224,31 @@ export interface PlantsFile {
   site_profiles?: Record<string, string>;
   site_kind_profile?: Record<string, string>;
   avoid?: AvoidPlant[];
+  /** Набор по умолчанию: ≥ 2 видов в месяц и больше групп опылителей. */
+  sets_default?: Partial<Record<LightCondition, string[]>>;
+  phenology?: { rule?: string; source?: string };
 }
 
 export interface SiteSet {
   profile: string;
   ids: string[];
+  /** По объединению «подтверждено ∪ справочники» (для тени — строго). */
   covered: number[];
   missing: number[];
   need: number;
   per_month: Record<string, number>;
   relaxed?: boolean;
+  covered_confirmed?: number;
+  covered_reference?: number;
+  covered_confirmed_months?: number[];
+  per_month_confirmed?: Record<string, number>;
+  reference_used?: boolean;
+  caution_ids?: string[];
+  /** Готовая честная фраза для карточки. */
+  claim?: string;
+  /** Что не так: месяцы только по справочникам или не закрытые вовсе. */
+  note?: string;
+  minimum?: { ids: string[]; covered: number[]; missing: number[]; need: number };
 }
 
 export interface AvoidPlant {
@@ -209,9 +256,11 @@ export interface AvoidPlant {
   ru: string;
   kk?: string;
   why_tempting?: string;
-  /** Почему нельзя (если пайплайн указал). */
+  /** Почему нельзя: статус по «Чёрной книге» и чем вредит. */
   why_not?: string;
-  status?: string;
+  /** Статус агрессивности 1–4 по книге. */
+  status?: number | string;
+  pages?: string;
   sources: string[];
 }
 

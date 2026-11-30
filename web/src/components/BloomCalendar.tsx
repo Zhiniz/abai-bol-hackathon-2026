@@ -2,6 +2,7 @@ import { useT } from '../i18n';
 import type { Key } from '../i18n';
 import type { PlantSpecies, PlantsFile } from '../lib/types';
 import { linkable } from '../lib/links';
+import { perMonth } from '../data/plants';
 
 interface Props {
   plants: PlantsFile;
@@ -10,14 +11,18 @@ interface Props {
   need?: number;
 }
 
-
-/** Календарь цветения: строка на вид, клетка на месяц; внизу — сколько видов цветёт в каждом месяце. */
+/**
+ * Календарь цветения: строка на вид, клетка на месяц. Месяц, подтверждённый для Алматы, — обычная клетка;
+ * месяц только по справочникам — бледная, с подписью «не подтверждено для Алматы».
+ * Внизу — сколько видов цветёт в месяц: всего и сколько из них подтверждено.
+ */
 export function BloomCalendar({ plants, ids, need = 1 }: Props) {
   const { t, lang } = useT();
   const byId = new Map(plants.species.map((s) => [s.id, s]));
   const list = ids.map((id) => byId.get(id)).filter((s): s is PlantSpecies => !!s);
   const months = plants.months;
-  const count = (m: number) => list.filter((s) => s.bloom.includes(m)).length;
+  const counts = perMonth(plants, ids);
+  const anyPale = list.some((s) => s.bloom_unconfirmed?.some((m) => months.includes(m)));
   const used = [...new Set(list.flatMap((s) => s.sources))].filter((k) => plants.sources[k]);
   return (
     <div className="bloom">
@@ -45,26 +50,39 @@ export function BloomCalendar({ plants, ids, need = 1 }: Props) {
                       {t('card.toxic')}
                     </span>
                   )}
+                  {!s.toxic && s.caution && (
+                    <span className="bloom__tag bloom__tag--caution" title={s.caution}>
+                      {t('card.caution')}
+                    </span>
+                  )}
                 </span>
               </th>
-              {months.map((m) => (
-                <td key={m} className={s.bloom.includes(m) ? 'on' : ''} />
-              ))}
+              {months.map((m) => {
+                const on = s.bloom.includes(m);
+                const pale = !on && !!s.bloom_unconfirmed?.includes(m);
+                return <td key={m} className={on ? 'on' : pale ? 'pale' : ''} title={pale ? t('card.unconfirmed') : undefined} />;
+              })}
             </tr>
           ))}
           <tr className="bloom__total">
             <th scope="row">{t('card.coverage')}</th>
             {months.map((m) => {
-              const c = count(m);
+              const c = counts.get(m) ?? { all: 0, confirmed: 0 };
+              const cls = c.confirmed >= need ? 'on' : c.all >= need ? 'ref' : c.all > 0 ? 'part' : 'gap';
               return (
-                <td key={m} className={c >= need ? 'on' : c > 0 ? 'part' : 'gap'}>
-                  {c}
+                <td key={m} className={cls} title={t('card.coverageCell', { all: c.all, confirmed: c.confirmed })}>
+                  {c.all}
                 </td>
               );
             })}
           </tr>
         </tbody>
       </table>
+      {anyPale && (
+        <p className="bloom__legend">
+          <i className="bloom__sw" /> {t('card.unconfirmed')} · <i className="bloom__sw bloom__sw--ref" /> {t('card.refOnly', { need })}
+        </p>
+      )}
       {used.length > 0 && (
         <details className="sources">
           <summary>
@@ -81,4 +99,3 @@ export function BloomCalendar({ plants, ids, need = 1 }: Props) {
     </div>
   );
 }
-
