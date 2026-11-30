@@ -20,7 +20,7 @@ import argparse
 import csv
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta, timezone
 from itertools import combinations
 from pathlib import Path
 from typing import Iterable, Sequence
@@ -480,7 +480,8 @@ def build(species: Sequence[Species], sources: dict[str, dict], months: Sequence
         "sources": {sid: {"title": s["title"], "url": s["url"], "accessed": s["accessed"],
                           "publisher": s["publisher"], "what": s["what"]}
                     for sid, s in sources.items() if sid in used},
-        "built_at": datetime.now(UTC5).replace(microsecond=0).isoformat(),
+        # Дата данных, а не время сборки: повторная сборка не даёт диффа.
+        "data_as_of": max(s["accessed"] for sid, s in sources.items() if sid in used),
     }
 
 

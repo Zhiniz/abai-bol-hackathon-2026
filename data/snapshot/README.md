@@ -28,6 +28,25 @@ python -m pipeline.build --cache-dir data/snapshot
 
 `osm_urban.json` — ужатый ответ Overpass на запрос `urban_query()` из `pipeline/features.py`: центры всех полигонов `building` (214 329) и линии автодорог `highway` = motorway … service (42 744) в той же рамке. Снимок базы OSM — 2026-11-30T08:22:19Z. Координаты округлены до 5 знаков. Полный ответ (92 МБ) кешируется в `data/raw/` и в git не попадает. Лицензия та же — ODbL 1.0, © участники OpenStreetMap.
 
+## Препятствия для клумб: `osm_obstacles.json`
+
+В `osm_urban.json` у зданий есть только центры, а у дорог нет типа и нет железной дороги. Точкам посадки нужны контуры, поэтому сделан отдельный запрос `tile_query()` из `pipeline/obstacles.py`:
+- way `building` с геометрией;
+- way `highway` = motorway … service с тегами;
+- way `railway` = rail, light_rail, narrow_gauge, tram.
+
+Рамка разрезана на 4 × 4 плитки, всего 259 586 элементов. Скачано 2026-11-30 13:54–14:00 UTC+5, снимки базы OSM по плиткам — от 2026-11-30T08:53:51Z до 09:00:00Z, в файле указан самый ранний. Сырые ответы (152 МБ) лежат в `data/raw/osm_obstacles_NN.json`, в git они не попадают.
+
+В снимок попало только то, что лежит ближе 30 м к какой-нибудь площадке, без тоннелей и без `building=no`: 10 087 контуров зданий и 11 330 линий. Среди линий 6559 `service`, 1662 `residential`, 1018 `secondary`, 917 `tertiary`, 586 `primary`, 18 `rail` и др. Трамвайных путей рядом с площадками нет. Координаты — 6 знаков. Лицензия — ODbL 1.0, © участники OpenStreetMap.
+
+## Адреса точек посадки: `nominatim.json`
+
+Это кеш обратного геокодирования Nominatim (`https://nominatim.openstreetmap.org/reverse`, `format=jsonv2`, `accept-language=ru`, `zoom=18`). Его пишет `python -m pipeline.geocode --cache-dir data/snapshot`.
+
+Запрашивали только точки, которые попали в жадный выбор или сортировку хоть в одном сценарии `results.json`: 75 точек, из них у 73 нет адреса в OSM. Запросов было 73, по одному не чаще раза в 1,1 с, User-Agent `aracity-hackathon-pipeline/0.1`. Время запросов — 2026-11-30 14:04–14:06 UTC+5. Адрес нашёлся у 72 точек, номер дома — у 20.
+
+Ключ записи — координаты точки с 5 знаками (`"широта,долгота"`). Из ответа храним только `address`, `display_name`, `osm_type`, `osm_id` и `licence`. Сборка карты читает адреса только из этого файла и в сеть не ходит. Данные — © участники OpenStreetMap, ODbL 1.0.
+
 # Снимок данных GBIF
 
 Выгрузка через GBIF occurrence search API (`https://api.gbif.org/v1/occurrence/search`, страницы по 300 записей) кодом `pipeline/gbif.py`. Фильтры: рамка 43.15–43.35° с. ш., 76.75–77.10° в. д., `hasCoordinate=true`, `hasGeospatialIssue=false`. После выгрузки отброшены записи с погрешностью координат больше 1000 м и дубликаты «та же точка + та же дата». Записи хранятся строками в порядке поля `fields`: `key, taxon, lat, lon, date, basisOfRecord, coordinateUncertaintyInMeters, license, datasetKey`. `key` — номер записи GBIF: запись открывается по адресу `https://www.gbif.org/occurrence/<key>`.
