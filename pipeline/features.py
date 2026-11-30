@@ -1,7 +1,7 @@
 """Признаки клеток сетки 250 м для модели пригодности.
 
 Город режем на квадраты 250×250 м в локальной проекции «метры от центра рамки»
-(та же формула, что project() в scripts/probe_green_network.py). Для каждой клетки считаем:
+(формула project() из pipeline/geo.py). Для каждой клетки считаем:
 
 | Признак | Что это |
 |---|---|
@@ -13,6 +13,8 @@
 | buildings_per_km2 | число зданий (центров полигонов building) на км² |
 | roads_km_per_km2 | длина автодорог на км² |
 | y_km | север–юг, км от центра рамки (прокси предгорий; используем только в отдельном варианте) |
+| comp_patches_300m | разведка: сколько пятен «Среды» в компоненте связности (порог 300 м, без нацпарка), куда входит ближайшее к центру клетки пятно |
+| dist_main_network_m | разведка: расстояние до ближайшего пятна главной компоненты (самой большой по числу пятен) при 300 м |
 
 Данные: data/snapshot/osm_green.json (зелень) и data/snapshot/osm_urban.json (здания и дороги).
 """
@@ -29,7 +31,8 @@ import shapely
 from shapely import STRtree
 from shapely.geometry import LineString, Polygon
 
-from pipeline.config import BBOX, RAW_DIR, SNAPSHOT_DIR, base
+from pipeline import geo
+from pipeline.config import BBOX, RAW_DIR, SNAPSHOT_DIR
 
 CELL_M = 250.0
 LARGE_PARK_M2 = 50_000.0  # 5 га
@@ -43,8 +46,9 @@ ROAD_TYPES = (
 )
 FEATURES = (
     "green_share", "grass_share", "dist_green_m", "dist_large_park_m", "green_ha_500m",
-    "buildings_per_km2", "roads_km_per_km2", "y_km",
+    "buildings_per_km2", "roads_km_per_km2", "y_km", "comp_patches_300m", "dist_main_network_m",
 )
+CONNECT_D_M = 300.0  # порог связности для разведочных признаков — порог по умолчанию на карте
 
 
 @dataclass
@@ -76,10 +80,10 @@ class Grid:
         return np.where(inside, row * ncols + col, -1)
 
 
-def make_grid(bbox: base.Bbox = BBOX, cell_m: float = CELL_M) -> Grid:
+def make_grid(bbox: geo.Bbox = BBOX, cell_m: float = CELL_M) -> Grid:
     """Покрывает рамку клетками cell_m × cell_m, начиная с юго-западного угла."""
-    x0, y0 = base.project(bbox.west, bbox.south, bbox)
-    x1, y1 = base.project(bbox.east, bbox.north, bbox)
+    x0, y0 = geo.project(bbox.west, bbox.south, bbox)
+    x1, y1 = geo.project(bbox.east, bbox.north, bbox)
     ncols = int(math.ceil((x1 - x0) / cell_m))
     nrows = int(math.ceil((y1 - y0) / cell_m))
     row, col = np.divmod(np.arange(nrows * ncols), ncols)
@@ -146,6 +150,42 @@ def neighbour_sum(grid: Grid, values: np.ndarray, radius_m: float = NEIGHBOUR_RA
     return total[grid.row, grid.col]
 
 
+def connectivity_features(grid: Grid, habitat: Sequence[Polygon], d_m: float = CONNECT_D_M) -> dict[str, np.ndarray]:
+    """Разведочные признаки связности (в карту не идут): компоненты пятен «Среды» при пороге d_m.
+
+    Нацпарк (крупнейшее пятно) исключаем, как и в индексе на карте. Возвращает:
+    comp_patches_300m — размер (в пятнах) компоненты ближайшего к центру клетки пятна;
+    dist_main_network_m — расстояние до главной компоненты (самой большой по числу пятен).
+    """
+    n = len(grid)
+    if len(habitat) < 2:
+        return {"comp_patches_300m": np.zeros(n), "dist_main_network_m": np.full(n, np.inf)}
+    areas = [p.area for p in habitat]
+    park = int(np.argmax(areas))
+    rest = [p for i, p in enumerate(habitat) if i != park]
+    parent = list(range(len(rest)))
+
+    def find(a: int) -> int:
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for a, b in geo.pairs_within(rest, d_m):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[max(ra, rb)] = min(ra, rb)
+    roots = np.array([find(i) for i in range(len(rest))])
+    sizes = np.bincount(roots, minlength=len(rest))
+    main = int(np.argmax(sizes))
+    points = shapely.points(grid.x, grid.y)
+    (cell_idx, patch_idx) = STRtree(np.asarray(rest, dtype=object)).query_nearest(points, all_matches=False)
+    comp = np.zeros(n)
+    comp[cell_idx] = sizes[roots[patch_idx]]
+    return {"comp_patches_300m": comp,
+            "dist_main_network_m": nearest_distance(grid, [p for i, p in enumerate(rest) if roots[i] == main])}
+
+
 def count_points(grid: Grid, x: np.ndarray, y: np.ndarray) -> np.ndarray:
     """Сколько точек попало в каждую клетку."""
     idx = grid.index_of(x, y)
@@ -168,12 +208,12 @@ def line_length(grid: Grid, lines: Sequence[LineString]) -> np.ndarray:
 
 # ---------- OSM: здания и дороги ----------
 
-def urban_query(bbox: base.Bbox = BBOX) -> str:
+def urban_query(bbox: geo.Bbox = BBOX) -> str:
     """Запрос Overpass: центры зданий и линии автодорог."""
     area = f"({bbox.south},{bbox.west},{bbox.north},{bbox.east})"
     roads = "|".join(ROAD_TYPES)
     return (
-        f"[out:json][timeout:{base.OVERPASS_TIMEOUT_S}];"
+        f"[out:json][timeout:{geo.OVERPASS_TIMEOUT_S}];"
         f'way["building"]{area};out center qt;'
         f'way["highway"~"^({roads})$"]{area};out geom qt;'
     )
@@ -205,7 +245,7 @@ def load_urban(refresh: bool = False) -> dict | None:
     if URBAN_SNAPSHOT.exists() and not refresh:
         return json.loads(URBAN_SNAPSHOT.read_text(encoding="utf-8"))
     try:
-        payload = base.fetch_overpass(urban_query(), URBAN_RAW, refresh)
+        payload = geo.fetch_overpass(urban_query(), URBAN_RAW, refresh)
     except RuntimeError as error:
         print(f"Здания и дороги не загружены ({error}); признаки застройки будут нулевыми.")
         return None
@@ -215,7 +255,7 @@ def load_urban(refresh: bool = False) -> dict | None:
 
 
 def load_green(cache_dir: Path = SNAPSHOT_DIR) -> dict:
-    return json.loads((cache_dir / base.CACHE_NAME).read_text(encoding="utf-8"))
+    return json.loads((cache_dir / geo.CACHE_NAME).read_text(encoding="utf-8"))
 
 
 # ---------- Сборка таблицы признаков ----------
@@ -225,9 +265,9 @@ def compute_features(
     habitat: Sequence[Polygon],
     grass: Sequence[Polygon],
     urban: Mapping | None,
-    bbox: base.Bbox = BBOX,
+    bbox: geo.Bbox = BBOX,
 ) -> dict[str, np.ndarray]:
-    """Все признаки для всех клеток. habitat/grass — пятна в метрах (из base.collect_patches)."""
+    """Все признаки для всех клеток. habitat/grass — пятна в метрах (из geo.collect_patches)."""
     green_share = area_share(grid, habitat)
     areas = [p.area for p in habitat]
     np_index = int(np.argmax(areas)) if areas else -1  # нацпарк = крупнейшее пятно
@@ -237,8 +277,9 @@ def compute_features(
         "grass_share": area_share(grid, grass),
         "dist_green_m": nearest_distance(grid, habitat),
         "dist_large_park_m": nearest_distance(grid, large),
-        "green_ha_500m": neighbour_sum(grid, green_share * grid.cell_m**2) / base.M2_PER_HA,
+        "green_ha_500m": neighbour_sum(grid, green_share * grid.cell_m**2) / geo.M2_PER_HA,
         "y_km": grid.y / 1000.0,
+        **connectivity_features(grid, habitat),
     }
     cell_km2 = (grid.cell_m / 1000.0) ** 2
     if urban:
@@ -252,23 +293,23 @@ def compute_features(
     return {name: features[name] for name in FEATURES}
 
 
-def _project_many(lonlat: Sequence[Sequence[float]], bbox: base.Bbox) -> tuple[np.ndarray, np.ndarray]:
-    """Векторная версия base.project: массив [lon, lat] → (x, y) в метрах."""
+def _project_many(lonlat: Sequence[Sequence[float]], bbox: geo.Bbox) -> tuple[np.ndarray, np.ndarray]:
+    """Векторная версия geo.project: массив [lon, lat] → (x, y) в метрах."""
     arr = np.asarray(lonlat, dtype=float).reshape(-1, 2)
-    x = base.EARTH_RADIUS_M * math.cos(math.radians(bbox.lat0)) * np.radians(arr[:, 0] - bbox.lon0)
-    y = base.EARTH_RADIUS_M * np.radians(arr[:, 1] - bbox.lat0)
+    x = geo.EARTH_RADIUS_M * math.cos(math.radians(bbox.lat0)) * np.radians(arr[:, 0] - bbox.lon0)
+    y = geo.EARTH_RADIUS_M * np.radians(arr[:, 1] - bbox.lat0)
     return x, y
 
 
-def project_points(lon: Sequence[float], lat: Sequence[float], bbox: base.Bbox = BBOX) -> tuple[np.ndarray, np.ndarray]:
+def project_points(lon: Sequence[float], lat: Sequence[float], bbox: geo.Bbox = BBOX) -> tuple[np.ndarray, np.ndarray]:
     return _project_many(np.column_stack([lon, lat]), bbox)
 
 
-def build(refresh: bool = False, bbox: base.Bbox = BBOX) -> tuple[Grid, dict[str, np.ndarray], dict]:
+def build(refresh: bool = False, bbox: geo.Bbox = BBOX) -> tuple[Grid, dict[str, np.ndarray], dict]:
     """Сетка + признаки из снимков OSM. Возвращает и метаданные для отчёта."""
     payload = load_green()
-    habitat = base.collect_patches(payload["elements"], (base.HABITAT_TAGS,), bbox)
-    grass = base.collect_patches(payload["elements"], (base.GRASS_TAGS,), bbox)
+    habitat = geo.collect_patches(payload["elements"], (geo.HABITAT_TAGS,), bbox)
+    grass = geo.collect_patches(payload["elements"], (geo.GRASS_TAGS,), bbox)
     urban = load_urban(refresh)
     grid = make_grid(bbox)
     features = compute_features(grid, habitat, grass, urban, bbox)

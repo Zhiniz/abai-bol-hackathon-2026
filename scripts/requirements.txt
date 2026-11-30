@@ -9,3 +9,5 @@ pytest-cov>=5.0
 # Модель пригодности
 numpy>=1.26
 scikit-learn>=1.5
+# Линтер: ruff check pipeline tests/pipeline
+ruff>=0.6

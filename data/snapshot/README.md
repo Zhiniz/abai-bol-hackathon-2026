@@ -39,6 +39,12 @@ python -m pipeline.build --cache-dir data/snapshot
 
 В снимок попало только то, что лежит ближе 30 м к какой-нибудь площадке, без тоннелей и без `building=no`: 10 087 контуров зданий и 11 330 линий. Среди линий 6559 `service`, 1662 `residential`, 1018 `secondary`, 917 `tertiary`, 586 `primary`, 18 `rail` и др. Трамвайных путей рядом с площадками нет. Координаты — 6 знаков. Лицензия — ODbL 1.0, © участники OpenStreetMap.
 
+## Спортплощадки, стоянки, гаражи и кольца: `osm_blockers.json`
+
+После полевой проверки по спутнику (`docs/evals/field-check.md`) оказалось, что точки посадки попадают на спортплощадки, стоянки и островки развязок: их нет в `osm_obstacles.json`. Отдельный запрос `blockers_query()` из `pipeline/obstacles.py` по всей рамке: way и relation с `leisure` = pitch, track, stadium, sports_centre; `amenity=parking` и `parking` = surface, multi-storey, rooftop, garage_boxes, carports; `landuse=garages`; way с `junction=roundabout`. Один запрос, 3759 элементов, скачан 2026-11-30 14:56 UTC+5 (`python -m pipeline.obstacles --blockers`), снимок базы OSM — 2026-11-30T09:54:58Z. Сырой ответ лежит в `data/raw/osm_blockers_raw.json`, в git не попадает.
+
+В снимок попало только то, что ближе 30 м к площадкам, без подземных и уличных стоянок: 621 спортивный объект, 1020 стоянок, 14 гаражей, 40 кусков кольцевых развязок. Полигон хранится внешним контуром, линия (беговая дорожка, кольцо) — линией. Координаты — 6 знаков. Лицензия — ODbL 1.0, © участники OpenStreetMap.
+
 ## Адреса точек посадки: `nominatim.json`
 
 Это кеш обратного геокодирования Nominatim (`https://nominatim.openstreetmap.org/reverse`, `format=jsonv2`, `accept-language=ru`, `zoom=18`). Его пишет `python -m pipeline.geocode --cache-dir data/snapshot`.

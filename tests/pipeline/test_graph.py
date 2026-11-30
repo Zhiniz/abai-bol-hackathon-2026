@@ -5,7 +5,7 @@ import pytest
 from shapely.geometry import box
 
 from pipeline import graph as G
-from pipeline.config import base
+from pipeline.config import load_script
 
 
 def squares(*corners, size=10):
@@ -46,7 +46,8 @@ def test_network_index_counts_components_and_matches_the_probe():
     stats = G.network_index(areas, pp, 50, "count")
     assert (stats.components, stats.isolated, stats.largest) == (3, 2, 2)
     assert stats.index == pytest.approx((4 + 1 + 1) / 16)
-    probe = base.connectivity(areas, base.pairs_within(geoms, 50))
+    probe_script = load_script("probe_green_network")
+    probe = probe_script.connectivity(areas, probe_script.pairs_within(geoms, 50))
     assert G.network_index(areas, pp, 50, "area").index == pytest.approx(probe.connectivity)
 
 

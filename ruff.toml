@@ -1,0 +1,7 @@
+# Линтер Python: ruff check pipeline scripts tests
+line-length = 120
+target-version = "py312"
+
+[lint]
+# Ошибки (pycodestyle E4/E7/E9, pyflakes F) и порядок импортов (I).
+select = ["E4", "E7", "E9", "F", "I"]
