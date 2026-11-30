@@ -241,6 +241,42 @@ def tile(z: int, x: int, y: int) -> Image.Image:
     return Image.open(path).convert("RGB")
 
 
+META_URL = ("https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/{layer}/query"
+            "?geometry={lon},{lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects"
+            "&outFields=SRC_DATE,SRC_RES,SRC_ACC,SRC_DESC,NICE_NAME&returnGeometry=false&f=json")
+META_LAYERS = (9, 10)  # слои метаданных «30 см» и «60 см»: под ними и лежат тайлы z18–z19
+
+
+def imagery_meta(lat: float, lon: float) -> dict:
+    """Дата съёмки, разрешение и заявленная точность снимка в точке (метаданные Esri World Imagery)."""
+    cache = CACHE_DIR / "meta.json"
+    known = json.loads(cache.read_text()) if cache.exists() else {}
+    k = key(lat, lon)
+    if k not in known:
+        attrs = None
+        for layer in META_LAYERS:
+            wait = PAUSE_S - (time.monotonic() - _last_request[0])
+            if wait > 0:
+                time.sleep(wait)
+            req = urllib.request.Request(META_URL.format(layer=layer, lat=lat, lon=lon),
+                                         headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                feats = json.loads(resp.read()).get("features", [])
+            _last_request[0] = time.monotonic()
+            if feats:
+                attrs = feats[0]["attributes"]
+                break
+        known[k] = attrs
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(known, ensure_ascii=False, indent=1))
+    a = known[k]
+    if not a:
+        return {}
+    date = str(a["SRC_DATE"])
+    return {"img_date": f"{date[:4]}-{date[4:6]}-{date[6:]}", "img_res_m": a["SRC_RES"], "img_acc_m": a["SRC_ACC"],
+            "img_source": f"{a['NICE_NAME']} ({a['SRC_DESC']})"}
+
+
 def mosaic(lon: float, lat: float, z: int):
     """3×3 тайла вокруг тайла с точкой; обрезка CROP_PX×CROP_PX с точкой в центре.
 
@@ -385,7 +421,11 @@ def update_json(points: list[dict], gaps: list[dict]) -> None:
         prev = old_gaps.get(key(g["lat"], g["lon"]), {"verdict": "todo", "note": ""})
         out["gaps"].append({"lat": g["lat"], "lon": g["lon"], "verdict": prev["verdict"], "note": prev["note"],
                             "img": f"docs/media/field/gap-{g['step']:02d}.jpg", "step": g["step"],
-                            "sites": g["sites"], "patches": g["patches"], "gap_m": g["gap_m"]})
+                            "sites": g["sites"], "patches": g["patches"], "gap_m": g["gap_m"],
+                            **imagery_meta(g["lat"], g["lon"])})
+    for k, rec in out["points"].items():
+        lat, lon = map(float, k.split(","))
+        rec.update(imagery_meta(lat, lon))
     JSON_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
 
 

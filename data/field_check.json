@@ -14,7 +14,11 @@
    "used_in": [
     "d300#1"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.22230,76.86014": {
    "verdict": "ok",
@@ -28,7 +32,11 @@
     "d300#2",
     "d300-clean#1"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20468,76.89610": {
    "verdict": "unclear",
@@ -41,7 +49,11 @@
    "used_in": [
     "d300#3"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20561,76.89883": {
    "verdict": "bad",
@@ -54,7 +66,11 @@
    "used_in": [
     "d300#3"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.21413,76.85478": {
    "verdict": "ok",
@@ -68,7 +84,11 @@
     "d300#4",
     "d300-clean#2"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.28666,76.99552": {
    "verdict": "ok",
@@ -82,7 +102,11 @@
     "d300#5",
     "d300-clean#8"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.28747,76.99691": {
    "verdict": "ok",
@@ -96,7 +120,11 @@
     "d300#5",
     "d300-clean#8"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.19584,76.86672": {
    "verdict": "ok",
@@ -110,7 +138,11 @@
     "d300#6",
     "d300-clean#5"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.21702,76.88946": {
    "verdict": "ok",
@@ -124,7 +156,11 @@
     "d300#7",
     "d300-clean#6"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.21646,76.88589": {
    "verdict": "unclear",
@@ -137,7 +173,11 @@
    "used_in": [
     "d300#8"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.21540,76.88328": {
    "verdict": "ok",
@@ -150,7 +190,11 @@
    "used_in": [
     "d300#8"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20021,76.90693": {
    "verdict": "ok",
@@ -164,7 +208,11 @@
     "d300#9",
     "d300-clean#7"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20382,76.87627": {
    "verdict": "ok",
@@ -177,7 +225,11 @@
    "used_in": [
     "d300#10"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.33035,76.94889": {
    "verdict": "bad",
@@ -190,7 +242,11 @@
    "used_in": [
     "d300#11"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.28820,76.99023": {
    "verdict": "ok",
@@ -204,7 +260,11 @@
     "d300#12",
     "d300-clean#14"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20886,76.87970": {
    "verdict": "ok",
@@ -218,7 +278,11 @@
     "d300#13",
     "d300-clean#9"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.19683,76.90230": {
    "verdict": "bad",
@@ -231,7 +295,11 @@
    "used_in": [
     "d300#14"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.25506,76.88084": {
    "verdict": "ok",
@@ -245,7 +313,11 @@
     "d300#15",
     "d300-clean#10"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.25691,76.87847": {
    "verdict": "bad",
@@ -258,7 +330,11 @@
    "used_in": [
     "d300#15"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.25791,76.87667": {
    "verdict": "bad",
@@ -271,7 +347,11 @@
    "used_in": [
     "d300#15"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.23664,76.87609": {
    "verdict": "ok",
@@ -284,7 +364,11 @@
    "used_in": [
     "d200#1"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.25804,76.91455": {
    "verdict": "ok",
@@ -297,7 +381,11 @@
    "used_in": [
     "d200#2"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.25929,76.93174": {
    "verdict": "ok",
@@ -310,7 +398,11 @@
    "used_in": [
     "d200#3"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.34576,77.01150": {
    "verdict": "bad",
@@ -323,7 +415,11 @@
    "used_in": [
     "d200#4"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.23523,76.88571": {
    "verdict": "bad",
@@ -336,7 +432,11 @@
    "used_in": [
     "d200#5"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.24545,76.85765": {
    "verdict": "ok",
@@ -349,7 +449,11 @@
    "used_in": [
     "d200#6"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20079,76.90703": {
    "verdict": "ok",
@@ -362,7 +466,11 @@
    "used_in": [
     "d200#7"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20105,76.90481": {
    "verdict": "bad",
@@ -375,7 +483,11 @@
    "used_in": [
     "d200#7"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.19392,76.89261": {
    "verdict": "ok",
@@ -388,7 +500,11 @@
    "used_in": [
     "d200#8"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.19495,76.89401": {
    "verdict": "bad",
@@ -401,7 +517,11 @@
    "used_in": [
     "d200#8"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.19539,76.89483": {
    "verdict": "bad",
@@ -414,7 +534,11 @@
    "used_in": [
     "d200#8"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.21200,76.82902": {
    "verdict": "bad",
@@ -427,7 +551,11 @@
    "used_in": [
     "d500#1"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.25040,76.84539": {
    "verdict": "ok",
@@ -440,7 +568,11 @@
    "used_in": [
     "d500#2"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.24549,76.82741": {
    "verdict": "bad",
@@ -453,7 +585,11 @@
    "used_in": [
     "d500#3"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.28462,76.79968": {
    "verdict": "ok",
@@ -466,7 +602,11 @@
    "used_in": [
     "d500#4"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-21",
+   "img_res_m": 0.34,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (LG04)"
   },
   "43.25285,76.81038": {
    "verdict": "unclear",
@@ -479,7 +619,11 @@
    "used_in": [
     "d500#5"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-21",
+   "img_res_m": 0.34,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (LG04)"
   },
   "43.30949,76.83763": {
    "verdict": "bad",
@@ -492,7 +636,11 @@
    "used_in": [
     "d500#6"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.30531,76.83672": {
    "verdict": "ok",
@@ -505,7 +653,11 @@
    "used_in": [
     "d500#6"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.26635,76.80806": {
    "verdict": "bad",
@@ -518,7 +670,11 @@
    "used_in": [
     "d500#7"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-21",
+   "img_res_m": 0.34,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (LG04)"
   },
   "43.25152,76.83419": {
    "verdict": "bad",
@@ -531,7 +687,11 @@
    "used_in": [
     "d500#8"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.25303,76.88079": {
    "verdict": "ok",
@@ -544,7 +704,11 @@
    "used_in": [
     "d500#9"
    ],
-   "round": 1
+   "round": 1,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.28617,76.94808": {
    "verdict": "bad",
@@ -557,7 +721,11 @@
    "used_in": [
     "d300-clean#1"
    ],
-   "round": 2
+   "round": 2,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.28359,76.94775": {
    "verdict": "bad",
@@ -570,7 +738,11 @@
    "used_in": [
     "d300-clean#1"
    ],
-   "round": 2
+   "round": 2,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20405,76.90124": {
    "verdict": "unclear",
@@ -583,7 +755,11 @@
    "used_in": [
     "d300-clean#3"
    ],
-   "round": 2
+   "round": 2,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20239,76.89834": {
    "verdict": "bad",
@@ -596,7 +772,11 @@
    "used_in": [
     "d300-clean#3"
    ],
-   "round": 2
+   "round": 2,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20265,76.89666": {
    "verdict": "unclear",
@@ -609,7 +789,11 @@
    "used_in": [
     "d300-clean#3"
    ],
-   "round": 2
+   "round": 2,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.33053,76.94817": {
    "verdict": "bad",
@@ -622,7 +806,11 @@
    "used_in": [
     "d300-clean#12"
    ],
-   "round": 2
+   "round": 2,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.19726,76.90234": {
    "verdict": "bad",
@@ -635,7 +823,11 @@
    "used_in": [
     "d300-clean#14"
    ],
-   "round": 2
+   "round": 2,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.21240,76.85372": {
    "verdict": "unclear",
@@ -648,7 +840,11 @@
    "used_in": [
     "d300-clean#15"
    ],
-   "round": 2
+   "round": 2,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20174,76.87262": {
    "verdict": "unclear",
@@ -661,7 +857,11 @@
    "used_in": [
     "d300-clean#3"
    ],
-   "round": 3
+   "round": 3,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20111,76.87601": {
    "verdict": "ok",
@@ -674,7 +874,11 @@
    "used_in": [
     "d300-clean#3"
    ],
-   "round": 3
+   "round": 3,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20887,76.87456": {
    "verdict": "ok",
@@ -687,7 +891,11 @@
    "used_in": [
     "d300-clean#4"
    ],
-   "round": 3
+   "round": 3,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.25568,76.87841": {
    "verdict": "ok",
@@ -700,7 +908,11 @@
    "used_in": [
     "d300-clean#10"
    ],
-   "round": 3
+   "round": 3,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.25456,76.87546": {
    "verdict": "ok",
@@ -713,7 +925,11 @@
    "used_in": [
     "d300-clean#10"
    ],
-   "round": 3
+   "round": 3,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.21278,76.84696": {
    "verdict": "unclear",
@@ -726,7 +942,11 @@
    "used_in": [
     "d300-clean#11"
    ],
-   "round": 3
+   "round": 3,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.21423,76.84994": {
    "verdict": "unclear",
@@ -739,7 +959,11 @@
    "used_in": [
     "d300-clean#11"
    ],
-   "round": 3
+   "round": 3,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.21393,76.85186": {
    "verdict": "unclear",
@@ -752,7 +976,11 @@
    "used_in": [
     "d300-clean#11"
    ],
-   "round": 3
+   "round": 3,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.25223,76.87457": {
    "verdict": "ok",
@@ -765,7 +993,11 @@
    "used_in": [
     "d300-clean#12"
    ],
-   "round": 3
+   "round": 3,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20707,76.92382": {
    "verdict": "unclear",
@@ -778,7 +1010,11 @@
    "used_in": [
     "d300-clean#13"
    ],
-   "round": 3
+   "round": 3,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   "43.20574,76.92344": {
    "verdict": "bad",
@@ -791,7 +1027,11 @@
    "used_in": [
     "d300-clean#14"
    ],
-   "round": 3
+   "round": 3,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   }
  },
  "gaps": [
@@ -809,7 +1049,11 @@
     414,
     3180
    ],
-   "gap_m": 485
+   "gap_m": 485,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   {
    "lat": 43.22205,
@@ -825,7 +1069,11 @@
     58,
     922
    ],
-   "gap_m": 324
+   "gap_m": 324,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   {
    "lat": 43.2062,
@@ -842,7 +1090,11 @@
     3208,
     4104
    ],
-   "gap_m": 601
+   "gap_m": 601,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   {
    "lat": 43.21491,
@@ -858,7 +1110,11 @@
     3912,
     1036
    ],
-   "gap_m": 432
+   "gap_m": 432,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   {
    "lat": 43.28663,
@@ -875,7 +1131,11 @@
     411,
     683
    ],
-   "gap_m": 620
+   "gap_m": 620,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   {
    "lat": 43.19604,
@@ -891,7 +1151,11 @@
     490,
     1978
    ],
-   "gap_m": 398
+   "gap_m": 398,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   {
    "lat": 43.2174,
@@ -907,7 +1171,11 @@
     1287,
     2566
    ],
-   "gap_m": 459
+   "gap_m": 459,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   {
    "lat": 43.21607,
@@ -924,7 +1192,11 @@
     2566,
     1749
    ],
-   "gap_m": 480
+   "gap_m": 480,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   {
    "lat": 43.20096,
@@ -940,7 +1212,11 @@
     982,
     3615
    ],
-   "gap_m": 430
+   "gap_m": 430,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   },
   {
    "lat": 43.20385,
@@ -956,7 +1232,11 @@
     2456,
     714
    ],
-   "gap_m": 402
+   "gap_m": 402,
+   "img_date": "2026-03-20",
+   "img_res_m": 0.31,
+   "img_acc_m": 8.47,
+   "img_source": "Vivid Mosaic Metro (WV03)"
   }
  ],
  "rounds": {
