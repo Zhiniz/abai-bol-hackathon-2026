@@ -178,3 +178,27 @@ def test_build_matches_contract(real, tmp_path):
     toxic = {s["id"] for s in data["species"] if s["toxic"]}
     for cond in ("sun", "partial", "shade"):
         assert not toxic & set(data["site_sets"]["school"][cond]["ids"])
+
+
+def test_no_black_book_species_recommended(real):
+    species, _ = real
+    latins = {s.latin for s in species}
+    assert not latins & {la for la, *_ in plants.AVOID}
+
+
+def test_need_two_sets_and_site_sets(tmp_path):
+    out = tmp_path / "plants.json"
+    plants.main(["--out", str(out)])
+    data = json.loads(out.read_text(encoding="utf-8"))
+    # с запасом — каждый месяц на солнце закрыт двумя видами
+    assert data["coverage_need2"]["sun"]["missing"] == []
+    assert all(v >= 2 for v in data["coverage_need2"]["sun"]["per_month"].values())
+    herbs = {s["id"] for s in data["species"] if s["type"] in plants.HERBS}
+    for kind in ("school", "default", "lawn"):
+        assert set(data["site_sets"][kind]["sun"]["ids"]) <= herbs
+    assert data["avoid"] and all(a["sources"] == ["S07"] for a in data["avoid"])
+
+
+def test_evaluate_agrees_with_brute_force(real):
+    species, _ = real
+    assert "во всех 30" in plants.evaluate(species, runs=30)
