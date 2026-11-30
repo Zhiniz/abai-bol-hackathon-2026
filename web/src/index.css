@@ -1386,9 +1386,6 @@ input[type='range']::-moz-range-thumb {
   height: 38px;
   font-size: 12px;
 }
-.bed-wrap {
-  position: relative;
-}
 .bed__badge {
   position: absolute;
   left: 50%;
