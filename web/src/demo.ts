@@ -1,97 +1,160 @@
-// Режим #demo: сценарий из docs/SPEC.md («Демо-сценарий») проигрывается сам — для записи видео.
+// Режим #demo: сценарий из docs/SPEC.md («Демо-сценарий») проигрывается сам — основа для видео.
+// Каждый шаг — с титром внизу. Все цифры в титрах — из текущего расчёта, ничего не зашито.
 
 import type { Dispatch, SetStateAction } from 'react';
-import type { T } from './i18n';
+import { fmt, patchesWord } from './i18n';
+import type { Lang, T } from './i18n';
 import type { Model, Placement } from './data/model';
-import { placementEffect, placementKey } from './data/model';
+import { placementKey } from './data/model';
+import { round3 } from './data/ledger';
+import type { Ledger } from './data/ledger';
+import { siteTitle } from './data/describe';
 import type { PatchState } from './lib/graph';
 import type { GreedyStep } from './lib/optimizer';
 import type { MapApi } from './map/MapView';
 import type { LayerState } from './components/Layers';
+import { scenariosFor } from './hooks/useScene';
+
+interface DemoState {
+  placements: Placement[];
+  state: PatchState;
+  steps: GreedyStep[] | null;
+  hot: [number, number][];
+  ledger: Ledger;
+  d: number;
+}
 
 interface DemoCtx {
   model: Model;
   api: MapApi;
+  mobile: boolean;
   setLayers: Dispatch<SetStateAction<LayerState>>;
   findBest: () => void;
+  reset: () => void;
   setSelected: (k: string | null) => void;
   setWhatIf: (v: boolean) => void;
   setUser: Dispatch<SetStateAction<Placement[]>>;
   setSheet: (v: boolean) => void;
-  getState: () => { placements: Placement[]; state: PatchState; steps: GreedyStep[] | null };
+  setD: (d: number) => void;
+  setCaption: (s: string | null) => void;
+  scrollPanel: (to: 'top' | 'chart') => void;
+  getState: () => DemoState;
   t: T;
+  lang: Lang;
 }
 
 const STEP_MS = 650;
+const plus = (v: number) => `${v < 0 ? '−' : '+'}${fmt(Math.abs(v), 3)}`;
 
-/** Школа (или детсад), которая сильнее всего поднимет индекс поверх выбора оптимизатора. */
-function bestSchool(model: Model, state: PatchState, placements: Placement[]): number | null {
-  const taken = new Set(placements.map(placementKey));
-  let best: number | null = null;
-  let bestGain = 0;
-  model.data.sites.features.forEach((f, site) => {
-    if (!['school', 'kindergarten'].includes(f.properties.kind) || taken.has(`s${site}`)) return;
-    if (!model.net.siteToPatches[site].some(([, dist]) => dist <= state.d)) return;
-    const list: Placement[] = [...placements, { kind: 'site', site, by: 'user' }];
-    const g = placementEffect(model, state, list, list.length - 1).gain;
-    if (g > bestGain || best === null) {
-      best = site;
-      bestGain = g;
-    }
-  });
-  return best;
+/** Место для своей клумбы: из «горячих» — школа или детсад с наибольшим приростом, иначе самое горячее. */
+function pickHot(model: Model, hot: [number, number][]): number | null {
+  if (!hot.length) return null;
+  const top = hot.slice(0, 10);
+  const school = top.find(([s]) => ['school', 'kindergarten'].includes(model.data.sites.features[s].properties.kind));
+  // Школу берём, если её прирост не меньше половины лучшего — иначе эффект на видео будет незаметен.
+  if (school && school[1] >= top[0][1] / 2) return school[0];
+  return top[0][0];
 }
 
 export function runDemo(ctx: DemoCtx): () => void {
   let alive = true;
+  const { t, model } = ctx;
   const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  const say = (s: string | null) => alive && ctx.setCaption(s);
   (async () => {
-    await wait(2000);
+    ctx.setSheet(false);
+    ctx.api.fitAll();
+    await wait(1200);
+    if (!alive) return;
+    // 1. Проблема: разрозненные острова.
+    const s0 = ctx.getState().state;
+    say(t('demo.c1', { n: patchesWord(model.net.nActive, ctx.lang), iso: fmt(s0.isolated), d: s0.d }));
+    await wait(6500);
     if (!alive) return;
     // 2. Слой пригодности.
     ctx.setLayers((l) => ({ ...l, suit: true }));
-    await wait(3500);
+    say(t('demo.c2'));
+    await wait(7000);
     if (!alive) return;
     ctx.setLayers((l) => ({ ...l, suit: false }));
-    await wait(600);
+    await wait(400);
     // 3. «Найти 10 лучших мест».
+    say(t('demo.c3'));
     ctx.findBest();
     await wait(400);
     const steps = ctx.getState().steps ?? [];
-    await wait(steps.length * STEP_MS + 1500);
+    await wait(steps.length * STEP_MS + 1200);
     if (!alive) return;
-    // 4. Карточка первого места.
-    const first = steps[0]?.sites[0];
-    if (first !== undefined) {
-      ctx.setSelected(`s${first}`);
-      ctx.api.flyTo(ctx.model.siteLonLat[first], 15);
-      await wait(5500);
+    const after = ctx.getState();
+    const sites = after.placements.filter((p) => p.by === 'opt').length;
+    say(t('demo.c4', { k: sites, a: fmt(round3(after.ledger.base), 3), b: fmt(round3(after.ledger.final), 3) }));
+    await wait(5000);
+    if (!alive) return;
+    // 4. Карточка первого места: почему здесь и что посадить.
+    const first = after.ledger.moves[0];
+    if (first) {
+      const key = first.keys[0];
+      const site = Number(key.slice(1));
+      ctx.setSelected(key);
+      ctx.api.flyTo(model.siteLonLat[site], 14.6);
+      const title = siteTitle(t, model.data.sites.features[site].properties);
+      say(t('demo.c5', { label: first.labels[0], title, n: patchesWord(first.effect.joined, ctx.lang) }));
+      await wait(9000);
       if (!alive) return;
       ctx.setSelected(null);
       ctx.api.fitAll();
-      await wait(1500);
+      await wait(1400);
     }
-    // 5. Своя клумба у школы.
+    // 5. Своя клумба туда, где эффект заметен. После 10 мест алгоритма всё крупное уже связано,
+    //    поэтому показываем, что даст одна клумба школы сама по себе: убираем выбор и ставим её в «горячее» место.
+    ctx.reset();
     ctx.setWhatIf(true);
-    const { placements, state } = ctx.getState();
-    const school = bestSchool(ctx.model, state, placements);
-    await wait(1200);
+    say(t('demo.c6'));
+    await wait(4500);
     if (!alive) return;
-    if (school !== null) {
-      ctx.api.flyTo(ctx.model.siteLonLat[school], 14.5);
-      await wait(1600);
-      ctx.setUser((u) => [...u, { kind: 'site', site: school, by: 'user' }]);
-      ctx.setSelected(`s${school}`);
-      await wait(5000);
+    const target = pickHot(model, ctx.getState().hot);
+    if (target !== null) {
+      ctx.api.flyTo(model.siteLonLat[target], 14.2);
+      await wait(2000);
+      if (!alive) return;
+      ctx.setUser((u) => [...u, { kind: 'site', site: target, by: 'user' }]);
+      ctx.setSelected(`s${target}`);
+      await wait(600);
+      const led = ctx.getState().ledger;
+      const move = led.moves[led.moveOf.get(placementKey({ kind: 'site', site: target, by: 'user' })) ?? -1];
+      const title = siteTitle(t, model.data.sites.features[target].properties);
+      say(t('demo.c7', { title, g: plus(move?.effect.gain ?? 0) }));
+      await wait(7500);
       if (!alive) return;
       ctx.setSelected(null);
     }
     ctx.setWhatIf(false);
-    // 6. График «наш выбор против случайного».
+    // 6. Ползунок 300 → 500 м: дальше летают — сеть связнее.
+    ctx.reset();
     ctx.api.fitAll();
-    ctx.setSheet(true);
+    say(t('demo.c8'));
+    await wait(1500);
+    const from = ctx.getState().d;
+    for (let v = from; v <= 500 && alive; v += 10) {
+      ctx.setD(v);
+      await wait(90);
+    }
+    await wait(1500);
+    if (!alive) return;
+    // 7. Финал: 10 мест при 500 м, счётчик и график «наш выбор против случайного».
+    ctx.findBest();
     await wait(400);
-    document.querySelector('.chart')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const steps500 = ctx.getState().steps ?? [];
+    await wait(steps500.length * STEP_MS + 1000);
+    if (!alive) return;
+    const fin = ctx.getState();
+    // Случайная база — из расчёта пайплайна (медиана 10 случайных мест), если он есть для этого порога.
+    const rnd = scenariosFor(model)?.[String(fin.d)]?.random['10']?.median;
+    const vars = { a: fmt(round3(fin.ledger.base), 3), b: fmt(round3(fin.ledger.final), 3), g: plus(fin.ledger.delta) };
+    say(rnd !== undefined ? t('demo.c9r', { ...vars, r: plus(round3(rnd) - round3(fin.ledger.base)) }) : t('demo.c9', vars));
+    if (ctx.mobile) ctx.setSheet(true);
+    await wait(500);
+    ctx.scrollPanel('chart');
   })();
   return () => {
     alive = false;
