@@ -25,14 +25,16 @@ export function parseHash(hash: string): UrlState {
     if (token.startsWith('s')) {
       const site = Number(token.slice(1));
       if (Number.isInteger(site) && site >= 0) user.push({ kind: 'site', site, by: 'user' });
-    } else if (token.startsWith('c')) {
-      const [lon, lat] = token.slice(1).split('_').map(Number);
-      if (Number.isFinite(lon) && Number.isFinite(lat)) user.push({ kind: 'custom', lon, lat, by: 'user' });
+    } else {
+      const m = /^c(-?\d+(?:\.\d+)?)_(-?\d+(?:\.\d+)?)$/.exec(token);
+      const lon = m ? Number(m[1]) : NaN;
+      const lat = m ? Number(m[2]) : NaN;
+      if (Math.abs(lon) <= 180 && Math.abs(lat) <= 90) user.push({ kind: 'custom', lon, lat, by: 'user' });
     }
   }
   const lang = q.get('lang');
   return {
-    d: Number.isFinite(d) && d >= 50 && d <= 1000 ? d : undefined,
+    d: Number.isFinite(d) && d >= 100 && d <= 1000 ? d : undefined,
     n: n === 5 || n === 10 || n === 20 ? n : undefined,
     opt: q.get('opt') === '1',
     user,
