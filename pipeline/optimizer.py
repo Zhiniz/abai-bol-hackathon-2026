@@ -29,13 +29,24 @@ N_MAX = 20
 
 @dataclass(frozen=True)
 class Network:
-    """Всё, что нужно оптимизатору: площади и рёбра (те же, что в edges.json)."""
+    """Всё, что нужно оптимизатору: площади и рёбра (те же, что в edges.json).
+
+    «Площадка» s здесь — точка посадки из sites.geojson (pipeline/sites.py: planting_points),
+    site_area — площадь куска участка, который она представляет (для ничьих).
+    """
     patch_area: Sequence[int]
     site_area: Sequence[int]
     pp: Sequence[Edge]
     sp: Sequence[Edge]
     ss: Sequence[Edge]
     np_id: int | None = 0
+    skip: tuple[int, ...] | None = None  # что исключать вместо нацпарка (например, все его части)
+
+    def excluded(self) -> set[int]:
+        """Пятна, которые не учитываем при exclude_np=True: по умолчанию только главное пятно нацпарка."""
+        if self.skip is not None:
+            return set(self.skip)
+        return set() if self.np_id is None else {self.np_id}
 
 
 @dataclass(frozen=True)
@@ -62,7 +73,7 @@ class Placement:
     def __init__(self, net: Network, d: float, weight: str = "count", exclude_np: bool = True):
         self.net, self.d = net, d
         self.n_patches = len(net.patch_area)
-        skip = {net.np_id} if exclude_np and net.np_id is not None else set()
+        skip = net.excluded() if exclude_np else set()
         weights = patch_weights(net.patch_area, weight, skip) + [0.0] * len(net.site_area)
         sizes = [0 if i in skip else 1 for i in range(self.n_patches)] + [0] * len(net.site_area)
         self.uf = UnionFind(weights, sizes)
@@ -207,7 +218,7 @@ def index_after(steps: Sequence[StepResult], n_sites: int, before: float) -> flo
 
 def touching_sites(net: Network, d: float, exclude_np: bool = True) -> list[int]:
     """Площадки, у которых есть хотя бы одно пятно в пределах d: из них берёт случайная база."""
-    skip = {net.np_id} if exclude_np else set()
+    skip = net.excluded() if exclude_np else set()
     return sorted({s for s, i, dist in net.sp if dist <= d and i not in skip})
 
 
@@ -240,16 +251,17 @@ def summarize_random(curves: Sequence[Sequence[float]]) -> dict[int, dict[str, f
 
 def sort_baseline(net: Network, d: float, n: int = N_MAX, weight: str = "count",
                   exclude_np: bool = True) -> tuple[list[StepResult], int]:
-    """База «сортировка»: соседние группы по убыванию размера, к каждой — одна площадка-мост до главной.
+    """База «сортировка»: соседние группы по убыванию веса, к каждой — одна площадка-мост до главной.
 
-    Для каждой компоненты берём площадку, которая достаёт и до неё, и до крупнейшей компоненты
-    (из таких — самую большую по площади). Ставим их по убыванию размера компоненты.
+    Для каждой компоненты берём площадку, которая достаёт и до неё, и до крупнейшей (по весу) компоненты
+    (из таких — самую большую по площади). Ставим их по убыванию веса компоненты
+    (вес count — число пятен, area — площадь).
     Возвращает шаги и сколько компонент вообще можно так присоединить.
     """
     state = Placement(net, d, weight, exclude_np)
     roots = {s: state.roots([s]) for s in range(len(net.site_area))}
-    sizes = {r: state.uf.size[r] for sig in roots.values() for r in sig}
-    main = max(state.patch_roots(), key=lambda r: (state.uf.size[r], -r))
+    sizes = {r: state.uf.weight[r] for sig in roots.values() for r in sig}
+    main = max(state.patch_roots(), key=lambda r: (state.uf.weight[r], -r))
     bridge: dict[int, int] = {}
     for s, sig in roots.items():
         if main not in sig:
@@ -275,12 +287,13 @@ def before_stats(net: Network, d: float, weight: str = "count", exclude_np: bool
     return state.index(), state.components()
 
 
-def scenario(net: Network, d: float, n: int = N_MAX, runs: int = 100, seed: int = 20261130) -> dict:
+def scenario(net: Network, d: float, n: int = N_MAX, runs: int = 100, seed: int = 20261130,
+             weight: str = "count") -> dict:
     """Один сценарий для results.json: до, жадный, случайная база, сортировка."""
-    before, components = before_stats(net, d)
-    steps = greedy(net, d, n)
-    random_summary = summarize_random(random_runs(net, d, n, runs, seed))
-    sort_steps, sortable = sort_baseline(net, d, n)
+    before, components = before_stats(net, d, weight)
+    steps = greedy(net, d, n, weight)
+    random_summary = summarize_random(random_runs(net, d, n, runs, seed, weight))
+    sort_steps, sortable = sort_baseline(net, d, n, weight)
     return {
         "before": before,
         "components": components,
@@ -300,29 +313,33 @@ def step_json(step: StepResult) -> Mapping:
 
 
 # ---------- Отчёт для docs/evals/optimizer.md: python -m pipeline.optimizer --cache-dir data/snapshot ----------
+# Ниже — только замеры для отчёта, сам оптимизатор выше.
 
 REPORT_N = (5, 10, 20)
+REPORT_D = (200, 300, 500)
 
 
 def _f(value: float) -> str:
     return f"{value:.3f}".replace(".", ",")
 
 
-def _sort_like(steps: Sequence[StepResult]) -> tuple[int, int, int]:
-    """Насколько шаги похожи на сортировку: (шагов, где присоединённое больше, чем на прошлом шаге;
-    шагов, где слились 3+ группы; шагов, где крупнейшая слитая группа — не главная)."""
+def _sort_like(steps: Sequence[StepResult]) -> tuple[int, int]:
+    """Насколько шаги похожи на сортировку: (шагов, где присоединили больше, чем на прошлом шаге;
+    шагов, где слились 3+ группы)."""
     rises = sum(1 for a, b in zip(steps, steps[1:]) if b.joined > a.joined)
     multi = sum(1 for s in steps if len(s.groups) >= 3)
-    main_sizes = [s.groups[0] for s in steps]
-    off_main = sum(1 for a, b in zip(main_sizes, main_sizes[1:]) if b < a)
-    return rises, multi, off_main
+    return rises, multi
 
 
-def _probe_hypothesis_rows() -> list[str]:
-    """Шаги 11–20 пробы 8.3 (середины разрывов): какие группы слились и сколько компонент у кандидата."""
+def _geom_key(geom) -> tuple:
+    return round(geom.area, 1), tuple(round(v, 1) for v in geom.bounds)
+
+
+def _probe_steps():
+    """Проба 8.3 на снимке: (шаги, кандидаты, пятна без нацпарка, метки компонент, индекс до)."""
     import probe_bridges as bridges  # scripts/ уже в sys.path (pipeline/config.py)
-    from pipeline.config import BBOX, SNAPSHOT_DIR, base
     from pipeline import osm
+    from pipeline.config import BBOX, SNAPSHOT_DIR, base
 
     payload = osm.load_green(SNAPSHOT_DIR)
     patches = bridges.without_largest(base.collect_patches(payload["elements"], (base.HABITAT_TAGS,), BBOX))
@@ -330,105 +347,197 @@ def _probe_hypothesis_rows() -> list[str]:
     candidates = bridges.find_candidates(patches, labels, bridges.FLIGHT_M)
     state = bridges.initial_state([1.0] * len(patches), labels)
     steps = bridges.greedy(state, [c.links for c in candidates], 20)
-    rows, previous = [], bridges.index_of(state)
-    for number, step in enumerate(steps, start=1):
-        candidate = candidates[step.candidate]
-        rows.append(f"| {number} | {' + '.join(map(str, step.group_sizes))} | {len(candidate.links)} "
-                    f"| {_f(step.index_after - previous)} | {_f(step.index_after)} |")
-        previous = step.index_after
-    return rows
+    return steps, candidates, patches, labels, bridges.index_of(state)
 
 
-def render_report(built, scenarios_m: Sequence[int] = (200, 300, 500), n: int = N_MAX,
-                  runs: int = 100, seed: int = 20261130) -> str:
-    import time
-    from datetime import datetime, timedelta, timezone
+def _first_step_reaching(built, net: Network, steps: Sequence[StepResult], d: float, target: set) -> int | None:
+    """Номер шага нашего жадного, на котором к главной группе присоединилась компонента target."""
+    state = Placement(net, d)
+    keys = [_geom_key(p.geom) for p in built.patches]
+    for step in steps:
+        for root in state.roots(step.sites):
+            members = {keys[i] for i in state.counted if state.uf.find(i) == root}
+            if members == target:
+                return step.step
+        state.add(step.sites)
+    return None
 
-    net, full_net = built.network("sparse"), built.network("full")
-    lines = [
-        "<!-- сгенерировано: python -m pipeline.optimizer --cache-dir data/snapshot -->",
-        f"Прогон: {datetime.now(timezone(timedelta(hours=5))):%Y-%m-%d %H:%M} UTC+5. "
-        f"Снимки OSM: зелёные зоны {built.green_snapshot}, площадки {built.sites_snapshot}. "
-        f"Пятен {len(built.patches)}, площадок {len(built.sites)}. Вес — по числу пятен, без нацпарка. "
-        f"Случайная база — {runs} прогонов, зерно {seed}.",
-        "",
-        "## Индекс при N площадках",
-        "| d, м | Компонент | N | До | Жадный с цепочками | Жадный без цепочек | Сортировка | "
-        "Случайный: медиана [p10; p90] |",
-        "|---|---|---|---|---|---|---|---|",
-    ]
-    details, timing = {}, {}
-    for d in scenarios_m:
-        started = time.perf_counter()
-        before, components = before_stats(net, d)
-        with_chains = greedy(net, d, n)
-        singles = greedy(net, d, n, max_chain=1)
-        timing[d] = time.perf_counter() - started
-        sort_steps, bridgeable = sort_baseline(net, d, n)
-        rnd = summarize_random(random_runs(net, d, n, runs, seed))
-        details[d] = (before, with_chains, singles, sort_steps, bridgeable)
+
+def polygon_network(built) -> Network:
+    """Прежняя модель «площадка целиком»: расстояния от всего полигона площадки (для сравнения)."""
+    from pipeline import graph
+
+    pg, sg = [p.geom for p in built.patches], [s.geom for s in built.sites]
+    pp = built.full["pp"]
+    sp = graph.edges_between(sg, pg, 1000)
+    ss = graph.edges_within(sg, 1000)
+    park = built.patches[0].id
+    thin_sp = graph.sparse_sp(len(pg), pp, sp, park)
+    return Network(patch_area=[p.area_m2 for p in built.patches], site_area=[s.area_m2 for s in built.sites],
+                   pp=built.sparse["pp"], sp=thin_sp, ss=graph.sparse_ss(len(pg), pp, thin_sp, ss, park), np_id=park)
+
+
+def _main_table(net: Network, weight: str, runs: int, seed: int, n: int) -> tuple[list[str], dict]:
+    lines = ["| d, м | Компонент | N | До | Жадный с цепочками | Жадный без цепочек | Сортировка | "
+             "Случайный: медиана [p10; p90] |", "|---|---|---|---|---|---|---|---|"]
+    details = {}
+    for d in REPORT_D:
+        before, components = before_stats(net, d, weight)
+        with_chains = greedy(net, d, n, weight)
+        singles = greedy(net, d, n, weight, max_chain=1)
+        sort_steps, bridgeable = sort_baseline(net, d, n, weight)
+        rnd = summarize_random(random_runs(net, d, n, runs, seed, weight))
+        details[d] = (before, with_chains, singles, sort_steps, bridgeable, rnd)
         for k in REPORT_N:
             r = rnd[k]
             lines.append(
                 f"| {d} | {components} | {k} | {_f(before)} | {_f(index_after(with_chains, k, before))} "
                 f"| {_f(index_after(singles, k, before))} | {_f(index_after(sort_steps, k, before))} "
                 f"| {_f(r['median'])} [{_f(r['p10'])}; {_f(r['p90'])}] |")
-    lines += ["", "Сортировка: сколько компонент можно присоединить одной площадкой к крупнейшей — "
-              + ", ".join(f"при {d} м {details[d][4]}" for d in scenarios_m) + ". "
-              "Если таких меньше N, сортировка останавливается, и её индекс дальше не растёт.",
-              "", "Время жадного выбора (с цепочками и без, вместе): "
-              + ", ".join(f"{d} м — {timing[d]:.1f} с" for d in scenarios_m) + ".", ""]
+    return lines, details
 
-    lines += ["## Цепочки", "| d, м | Шагов всего | Из них цепочек | Площадок в цепочках | Прирост от шагов-цепочек "
-              "| Цепочек, где ни одна площадка одна ничего не соединяет | С цепочками − без, N=10 | N=20 |",
+
+def _point_label(built, s: int) -> tuple:
+    from pipeline.config import BBOX, base
+
+    point = built.points[s]
+    site = built.sites[point.site]
+    lon, lat = base.unproject(point.geom.x, point.geom.y, BBOX)
+    parts = sum(1 for p in built.points if p.site == point.site)
+    return point, site, lat, lon, parts
+
+
+def render_report(built, n: int = N_MAX, runs: int = 100, seed: int = 20261130) -> str:
+    import time
+    from datetime import datetime, timedelta, timezone
+
+    started = time.perf_counter()
+    net = built.network("sparse")
+    lines = [
+        "<!-- сгенерировано: python -m pipeline.optimizer --cache-dir data/snapshot -->",
+        f"Прогон: {datetime.now(timezone(timedelta(hours=5))):%Y-%m-%d %H:%M} UTC+5. "
+        f"Снимки OSM: зелёные зоны {built.green_snapshot}, площадки {built.sites_snapshot}. "
+        f"Пятен {len(built.patches)}, площадок {len(built.sites)}, точек посадки {len(built.points)}. "
+        f"Случайная база — {runs} прогонов, зерно {seed}.",
+        "", "## Индекс при N точках посадки (вес по числу пятен, без нацпарка)",
+    ]
+    table, details = _main_table(net, "count", runs, seed, n)
+    lines += table
+    lines += ["", "Сортировка: сколько компонент можно присоединить одной точкой к крупнейшей — "
+              + ", ".join(f"при {d} м {details[d][4]}" for d in REPORT_D) + ".", ""]
+
+    # Сравнение с прежней моделью «площадка целиком»
+    poly = polygon_network(built)
+    lines += ["## Точки посадки против модели «площадка целиком» (по числу пятен)",
+              "| d, м | N | Площадка целиком | Точки посадки | Разница |", "|---|---|---|---|---|"]
+    for d in REPORT_D:
+        before = details[d][0]
+        old = greedy(poly, d, n)
+        for k in REPORT_N:
+            a, b = index_after(old, k, before), index_after(details[d][1], k, before)
+            lines.append(f"| {d} | {k} | {_f(a)} | {_f(b)} | {_f(b - a)} |")
+
+    lines += ["", "## Вес по площади (без нацпарка)"]
+    area_table, area_details = _main_table(net, "area", runs, seed, n)
+    lines += area_table
+
+    parts_net = built.network("sparse", all_np_parts=True)
+    part_ids = sorted(parts_net.excluded())
+    part_desc = ", ".join(f"id {i} — {built.patches[i].area_m2 / 10_000:.0f} га" for i in part_ids)
+    lines += ["", "## Без всех частей нацпарка (по числу пятен)",
+              f"Исключены пятна с именем нацпарка: {part_desc}.", ""]
+    parts_table, parts_details = _main_table(parts_net, "count", runs, seed, n)
+    lines += parts_table
+
+    lines += ["", "## Цепочки (по числу пятен, без нацпарка)",
+              "| d, м | Шагов всего | Из них цепочек | Точек в цепочках | Прирост от шагов-цепочек "
+              "| Цепочек, где ни одна точка одна ничего не соединяет | С цепочками − без, N=10 | N=20 |",
               "|---|---|---|---|---|---|---|---|"]
-    for d in scenarios_m:
-        before, with_chains, singles, _, _ = details[d]
+    for d in REPORT_D:
+        before, with_chains, singles = details[d][:3]
         chain_steps = [s for s in with_chains if s.chain]
         prev = {s.step: (with_chains[s.step - 2].index if s.step > 1 else before) for s in with_chains}
-        chain_gain = sum(s.index - prev[s.step] for s in chain_steps)
-        pure = sum(1 for s in chain_steps if s.alone_gain == 0)
         lines.append(
             f"| {d} | {len(with_chains)} | {len(chain_steps)} | {sum(len(s.sites) for s in chain_steps)} "
-            f"| {_f(chain_gain)} | {pure} "
+            f"| {_f(sum(s.index - prev[s.step] for s in chain_steps))} "
+            f"| {sum(1 for s in chain_steps if s.alone_gain == 0)} "
             f"| {_f(index_after(with_chains, 10, before) - index_after(singles, 10, before))} "
             f"| {_f(index_after(with_chains, 20, before) - index_after(singles, 20, before))} |")
 
     lines += ["", "## Похоже ли на сортировку",
               "| d, м | Вариант | Шагов | Шагов, где присоединили больше, чем на прошлом | Шагов, где слились 3+ группы |",
               "|---|---|---|---|---|"]
-    for d in scenarios_m:
-        _, with_chains, singles, sort_steps, _ = details[d]
+    for d in REPORT_D:
+        _, with_chains, singles, sort_steps = details[d][:4]
         for name, steps in (("с цепочками", with_chains), ("без цепочек", singles), ("сортировка", sort_steps)):
-            rises, multi, _ = _sort_like(steps)
+            rises, multi = _sort_like(steps)
             lines.append(f"| {d} | {name} | {len(steps)} | {rises} | {multi} |")
 
-    for d in scenarios_m:
-        before, with_chains, _, _, _ = details[d]
+    lines += ["", "## Две точки одного участка",
+              "Сколько раз жадный выбирал точку участка, где точка уже выбрана раньше (каждая такая точка "
+              "дала положительный прирост, иначе её бы не взяли):"]
+    for d in REPORT_D:
+        seen, repeats = set(), 0
+        for step in details[d][1]:
+            for s in step.sites:
+                repeats += built.points[s].site in seen
+                seen.add(built.points[s].site)
+        lines.append(f"- {d} м: {repeats} из {sum(len(s.sites) for s in details[d][1])} точек.")
+
+    lines += ["", "## Первые 10 точек при d = 300 м", "| № | Шаг | Тип | Название | Адрес | Точка участка "
+              "| Участок, м² | Широта | Долгота | OSM |", "|---|---|---|---|---|---|---|---|---|---|"]
+    rows = [(step.step, s) for step in details[300][1] for s in step.sites][:10]
+    for number, (step_no, s) in enumerate(rows, start=1):
+        point, site, lat, lon, parts = _point_label(built, s)
+        lines.append(f"| {number} | {step_no} | {site.kind} | {site.name or '—'} | {site.address or '—'} "
+                     f"| {point.part + 1} из {parts} | {site.area_m2} | {lat:.5f} | {lon:.5f} "
+                     f"| [{site.osm}](https://www.openstreetmap.org/{site.osm}) |")
+
+    for d in REPORT_D:
+        before, with_chains = details[d][:2]
         lines += ["", f"## Шаги жадного выбора, d = {d} м",
-                  "| Шаг | Площадок | Площадки (тип, площадь м², OSM) | Слитые группы, пятен | Прирост | Индекс | Цепочка "
+                  "| Шаг | Точек | Точки (тип, участок м², OSM) | Слитые группы, пятен | Прирост | Индекс | Цепочка "
                   "| Лучшая одна из цепочки, прирост Σw² |", "|---|---|---|---|---|---|---|---|"]
         previous = before
         for s in with_chains:
-            names = "; ".join(f"{built.sites[i].kind} {built.sites[i].area_m2} ({built.sites[i].osm})" for i in s.sites)
+            names = "; ".join(f"{built.sites[built.points[i].site].kind} {built.sites[built.points[i].site].area_m2} "
+                              f"({built.sites[built.points[i].site].osm})" for i in s.sites)
             alone = f"{s.alone_gain:.0f}" if s.chain else "—"
             lines.append(f"| {s.step} | {s.n_sites} | {names} | {' + '.join(map(str, s.groups))} "
                          f"| {_f(s.index - previous)} | {_f(s.index)} | {'да' if s.chain else ''} | {alone} |")
             previous = s.index
 
-    started = time.perf_counter()
-    full_steps = greedy(full_net, 300, n)
-    full_time = time.perf_counter() - started
-    before300 = details[300][0] if 300 in details else before_stats(net, 300)[0]
+    full_steps = greedy(built.network("full"), 300, n)
     lines += ["", "## Проверка: цепочки по полному списку пар ss (без прореживания), d = 300 м",
-              f"Индекс при N=10: {_f(index_after(full_steps, 10, before300))}, при N=20: "
-              f"{_f(index_after(full_steps, 20, before300))}; шагов-цепочек {sum(1 for s in full_steps if s.chain)}; "
-              f"{full_time:.1f} с."]
+              f"Индекс при N=10: {_f(index_after(full_steps, 10, details[300][0]))}, при N=20: "
+              f"{_f(index_after(full_steps, 20, details[300][0]))}; шагов-цепочек {sum(1 for s in full_steps if s.chain)}."]
 
+    probe_steps, candidates, probe_patches, labels, probe_before = _probe_steps()
     lines += ["", "## Гипотеза из разбора (раздел 9, п. 10): шаги пробы 8.3",
               "Проба: середины разрывов, «Среда» без нацпарка, 300 м, по числу пятен.",
-              "| Шаг | Слитые группы, пятен | Компонент у кандидата | Прирост | Индекс |", "|---|---|---|---|---|",
-              *_probe_hypothesis_rows()]
+              "| Шаг | Слитые группы, пятен | Компонент у кандидата | Прирост | Индекс |", "|---|---|---|---|---|"]
+    previous, gains = probe_before, []
+    for number, step in enumerate(probe_steps, start=1):
+        gains.append(step.index_after - previous)
+        lines.append(f"| {number} | {' + '.join(map(str, step.group_sizes))} | {len(candidates[step.candidate].links)} "
+                     f"| {_f(step.index_after - previous)} | {_f(step.index_after)} |")
+        previous = step.index_after
+    jump = max(range(10, len(probe_steps)), key=lambda i: gains[i])  # самый большой шаг среди 11–20
+    links = candidates[probe_steps[jump].candidate].links
+    sizes = {label: labels.count(label) for label in links}
+    joined_label = min(links, key=lambda label: (sizes[label] != probe_steps[jump].group_sizes[-1], label))
+    target = {_geom_key(probe_patches[i]) for i, label in enumerate(labels) if label == joined_label}
+    def when(steps: Sequence[StepResult]) -> str:
+        step = _first_step_reaching(built, net, steps, 300, target)
+        if step is None:
+            return "не присоединяется за 20 точек"
+        return f"на шаге {step} (потрачено точек: {steps[step - 1].n_sites})"
+
+    lines += ["", f"Самый большой прирост среди шагов 11–20 пробы — шаг {jump + 1}: присоединена компонента "
+              f"из {len(target)} пятен. Та же компонента (те же пятна) у нас: жадный с цепочками — "
+              f"{when(details[300][1])}; жадный без цепочек — {when(details[300][2])}; "
+              f"сортировка — {when(details[300][3])}."]
+    lines += ["", f"Время всего отчёта: {time.perf_counter() - started:.0f} с."]
     return "\n".join(lines)
 
 

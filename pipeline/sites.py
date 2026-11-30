@@ -5,9 +5,13 @@
 - газоны landuse=grass (из osm_green.json): их можно засеять цветущим лугом.
 Газон мельче 200 м² отбрасываем (там не поместится цветник), а газон, который
 заходит внутрь пятна «Среды», — тоже: он уже часть зелёной зоны.
+
+Кандидаты оптимизатора — не площадки целиком, а точки посадки внутри них (planting_points):
+клумба занимает угол двора, а не весь участок вуза.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Iterable, Mapping, Sequence
 
@@ -101,3 +105,50 @@ def build_sites(site_elements: Sequence[Mapping], green_elements: Sequence[Mappi
     items = sorted(amenity_sites(site_elements, bbox), key=osm_key)
     items += sorted(lawn_sites(green_elements, patches, bbox), key=osm_key)
     return [Site(id=index, area_m2=int(round(item["geom"].area)), **item) for index, item in enumerate(items)]
+
+
+# ---------- Точки посадки ----------
+# Клумба — это пятно ~10×10 м, а не весь участок. Поэтому кандидат оптимизатора — точка внутри площадки:
+# у маленькой площадки одна, у крупной — по одной на каждую клетку сетки 100 м, которую площадка задевает.
+
+SINGLE_POINT_M2 = 5000.0  # площадка меньше 0,5 га — одна точка
+GRID_M = 100.0  # шаг сетки для крупных площадок; сетка общая для всего города (от центра рамки)
+MIN_PART_M2 = 100.0  # кусок клетки меньше 10×10 м — клумба не поместится
+
+
+@dataclass(frozen=True)
+class PlantPoint:
+    id: int
+    site: int  # номер исходной площадки
+    part: int  # номер точки внутри площадки: 0, 1, …
+    geom: BaseGeometry  # точка в метрах; от неё считаются расстояния
+    part_m2: int  # площадь куска площадки, который представляет точка
+
+
+def site_parts(geom: BaseGeometry, single_m2: float = SINGLE_POINT_M2, grid_m: float = GRID_M,
+               min_part_m2: float = MIN_PART_M2) -> list[tuple[BaseGeometry, float]]:
+    """Точки площадки: (точка внутри полигона, площадь её куска). Клетки идут снизу вверх, слева направо."""
+    if geom.area < single_m2:
+        return [(geom.representative_point(), geom.area)]
+    west, south, east, north = geom.bounds
+    parts = []
+    for i in range(math.floor(west / grid_m), math.ceil(east / grid_m)):
+        for j in range(math.floor(south / grid_m), math.ceil(north / grid_m)):
+            cell = box(i * grid_m, j * grid_m, (i + 1) * grid_m, (j + 1) * grid_m)
+            piece = cell.intersection(geom)
+            if not piece.is_empty and piece.area >= min_part_m2:
+                parts.append((piece.representative_point(), piece.area))
+    return parts or [(geom.representative_point(), geom.area)]
+
+
+def planting_points(sites: Sequence[Site], patches: Sequence[Patch], max_m: float) -> list[PlantPoint]:
+    """Точки всех площадок, кроме тех, от которых ни одно пятно не ближе max_m (они ничего не свяжут)."""
+    tree = STRtree([patch.geom for patch in patches]) if patches else None
+    points: list[PlantPoint] = []
+    for site in sites:
+        for part, (point, area) in enumerate(site_parts(site.geom)):
+            if tree is not None and not len(tree.query(point, predicate="dwithin", distance=max_m)):
+                continue
+            points.append(PlantPoint(id=len(points), site=site.id, part=part, geom=point,
+                                     part_m2=int(round(area))))
+    return points

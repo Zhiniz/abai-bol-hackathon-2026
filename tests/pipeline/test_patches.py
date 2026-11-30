@@ -70,3 +70,14 @@ def test_patch_count_matches_the_probe_on_the_snapshot():
     patches = P.build_patches(payload["elements"])
     assert len(patches) == len(expected) == 4464
     assert patches[0].np and math.isclose(patches[0].geom.area, max(p.area for p in expected))
+
+
+def test_pieces_with_the_national_park_name_are_marked_as_its_parts():
+    name = {"name": "Иле-Алатауский национальный парк"}
+    elements = [rect_way(0, 0, 1000, 1000, {**WOOD, **name}, 1),
+                rect_way(3000, 0, 300, 300, {**WOOD, **name}, 2),
+                rect_way(6000, 0, 100, 100, PARK, 3)]
+    patches = P.build_patches(elements)
+    assert [p.np for p in patches] == [True, False, False]
+    assert [p.np_part for p in patches] == [True, True, False]
+    assert P.np_part_ids(patches) == [0, 1]

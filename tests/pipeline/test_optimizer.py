@@ -115,3 +115,34 @@ def test_scenario_has_contract_fields():
     assert {"before", "components", "greedy", "random", "random_runs", "seed"} <= set(result)
     assert result["greedy"][0]["chain"] is True and result["greedy"][0]["sites"] == [1, 2]
     assert set(result["random"]["1"]) == {"median", "p10", "p90"}
+
+
+def test_second_point_of_the_same_site_is_not_taken_if_it_adds_nothing():
+    # точки 0 и 1 — две клетки одного участка, обе достают до групп {0} и {1}; точка 2 цепляет {2}
+    sp = [(0, 0, 50), (0, 1, 50), (1, 0, 60), (1, 1, 60), (2, 1, 50), (2, 2, 50)]
+    network = net(3, sp=sp, site_area=[900, 900, 100])
+    steps = O.greedy(network, 300)
+    chosen = [s for step in steps for s in step.sites]
+    assert not {0, 1} <= set(chosen)  # вторая точка того же участка прироста не даёт
+    assert steps[-1].index == 1.0 and len(chosen) == 2
+
+
+def test_skip_excludes_every_park_part():
+    from dataclasses import replace
+    # пятна 0 и 1 — части нацпарка; площадка 0 соединяет 1 и 2, площадка 1 — 2 и 3
+    network = net(4, sp=[(0, 1, 10), (0, 2, 10), (1, 2, 10), (1, 3, 10)], np_id=0)
+    assert O.before_stats(network, 300)[1] == 3
+    parts = replace(network, skip=(0, 1))
+    assert O.before_stats(parts, 300)[1] == 2
+    assert O.touching_sites(parts, 300) == [0, 1]
+    assert [s.sites for s in O.greedy(parts, 300)] == [(1,)]
+
+
+def test_area_weight_prefers_joining_large_patches():
+    # главная группа — пятно 0 (большое); площадка 0 цепляет мелкое пятно 1, площадка 1 — крупное 2
+    network = O.Network(patch_area=[1000, 10, 500], site_area=[100, 100], pp=[],
+                        sp=[(0, 0, 10), (0, 1, 10), (1, 0, 10), (1, 2, 10)], ss=[], np_id=None)
+    assert O.greedy(network, 300, n=1, weight="area")[0].sites == (1,)
+    result = O.scenario(network, 300, n=2, runs=5, seed=1, weight="area")
+    assert result["before"] == pytest.approx((1000**2 + 10**2 + 500**2) / 1510**2)
+    assert result["sort"][0]["sites"] == [1]  # сортировка по весу компоненты, а не по числу пятен

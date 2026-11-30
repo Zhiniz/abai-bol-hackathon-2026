@@ -18,9 +18,9 @@ def write_cache(folder):
         rect_way(0, 0, 100, 100, {**PARK, "name": "Сквер"}, 2),
         rect_way(150, 0, 100, 100, PARK, 3),
         rect_way(950, 0, 100, 100, PARK, 4),
-        rect_way(620, 60, 60, 60, GRASS, 5),  # газон 3600 м²: 270 м до школы и до дальнего парка
+        rect_way(650, 40, 20, 20, GRASS, 5),  # газон 400 м², центр в 270 м от школы и в 290 м от дальнего парка
     ]
-    sites = [rect_way(300, 120, 50, 50, {"amenity": "school", "name": "Школа", "addr:street": "Абая",
+    sites = [rect_way(380, 40, 20, 20, {"amenity": "school", "name": "Школа", "addr:street": "Абая",
                                          "addr:housenumber": "1"}, 6)]
     (folder / "osm_green.json").write_text(json.dumps({"osm3s": SNAPSHOT, "elements": green}), encoding="utf-8")
     (folder / "osm_sites.json").write_text(json.dumps({"osm3s": SNAPSHOT, "elements": sites}), encoding="utf-8")
@@ -55,7 +55,7 @@ def test_patches_have_contract_properties_and_rounded_coordinates(built):
     assert [p["id"] for p in props] == [0, 1, 2, 3]
     assert props[0]["np"] is True and not any(p["np"] for p in props[1:])
     assert all(p["suit"] is None for p in props)
-    assert set(props[0]) == {"id", "area_m2", "kind", "name", "np", "suit"}
+    assert set(props[0]) == {"id", "area_m2", "kind", "name", "np", "np_part", "suit"}
     assert "Сквер" in {p["name"] for p in props}
     for feature in features:
         for lon, lat in feature["geometry"]["coordinates"][0]:
@@ -69,6 +69,8 @@ def test_sites_are_points_with_address_and_osm_link(built):
     assert [f["geometry"]["type"] for f in features] == ["Point", "Point"]
     school, lawn = (f["properties"] for f in features)
     assert (school["kind"], school["address"], school["osm"]) == ("school", "Абая, 1", "way/6")
+    assert (school["site"], school["part"], lawn["site"], lawn["part"]) == (0, 0, 1, 0)
+    assert school["area_m2"] == school["part_m2"] == 400
     assert (lawn["kind"], lawn["osm"]) == ("lawn", "way/5")
 
 
