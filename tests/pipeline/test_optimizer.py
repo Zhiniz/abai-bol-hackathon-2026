@@ -146,3 +146,35 @@ def test_area_weight_prefers_joining_large_patches():
     result = O.scenario(network, 300, n=2, runs=5, seed=1, weight="area")
     assert result["before"] == pytest.approx((1000**2 + 10**2 + 500**2) / 1510**2)
     assert result["sort"][0]["sites"] == [1]  # сортировка по весу компоненты, а не по числу пятен
+
+
+def test_quality_weight_is_area_times_suit():
+    # пятна 1 и 2 одной площади; у пятна 1 пригодность выше — его и присоединяем первым
+    network = O.Network(patch_area=[1000, 400, 400], site_area=[100, 100], pp=[],
+                        sp=[(0, 0, 10), (0, 1, 10), (1, 0, 10), (1, 2, 10)], ss=[], np_id=None,
+                        patch_suit=[0.5, 0.9, 0.2], site_suit=[0.7, 0.3])
+    steps = O.greedy(network, 300, n=1, weight="quality")
+    assert steps[0].sites == (0,)
+    weights = [500.0, 360.0, 80.0]
+    assert steps[0].index == pytest.approx(((500 + 360) ** 2 + 80**2) / sum(weights) ** 2)
+    assert O.scenario(network, 300, n=1, runs=3, seed=1, weight="quality")["greedy"][0]["suit"] == [0.7]
+    with pytest.raises(ValueError):
+        O.greedy(O.Network([1, 1], [1], [], [(0, 0, 1), (0, 1, 1)], [], np_id=None), 300, weight="quality")
+
+
+def test_blocked_point_is_never_chosen():
+    from dataclasses import replace
+    network = net(2, sp=[(0, 0, 10), (0, 1, 10), (1, 0, 10), (1, 1, 10)], site_area=[300, 900])
+    assert O.greedy(network, 300)[0].sites == (1,)
+    blocked = replace(network, blocked=frozenset({1}))
+    assert O.greedy(blocked, 300)[0].sites == (0,)
+    assert O.touching_sites(blocked, 300) == [0]
+    assert O.greedy(replace(network, blocked=frozenset({0, 1})), 300) == []
+
+
+def test_ec_ha_is_the_root_of_summed_squared_component_areas():
+    # пятна по 10 000 м² (1 га): {0,1} связаны, 2 отдельно → √(2² + 1²) га; площадка 0 сливает всё → 3 га
+    network = O.Network(patch_area=[10_000] * 3, site_area=[100], pp=[(0, 1, 10)],
+                        sp=[(0, 1, 10), (0, 2, 10)], ss=[], np_id=None)
+    assert O.ec_before(network, 300) == pytest.approx(5 ** 0.5)
+    assert O.greedy(network, 300)[0].ec_ha == pytest.approx(3.0)

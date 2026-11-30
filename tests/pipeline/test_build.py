@@ -40,7 +40,7 @@ def built(tmp_path):
     cache, out = tmp_path / "cache", tmp_path / "out"
     cache.mkdir()
     write_cache(cache)
-    sizes = B.build(cache, out)
+    sizes = B.build(cache, out, field_check_path=None)
     return out, sizes
 
 
@@ -92,12 +92,12 @@ def test_address_comes_from_the_nominatim_cache_when_osm_has_none(tmp_path):
     cache, out = tmp_path / "cache", tmp_path / "out"
     cache.mkdir()
     write_cache(cache)
-    B.build(cache, out)
+    B.build(cache, out, field_check_path=None)
     lon, lat = read(out, "sites.geojson")["features"][1]["geometry"]["coordinates"]
     response = {"address": {"road": "улица Жандосова", "house_number": "5"}}
     entry = {"fetched_at": "2026-11-30T14:00:00+05:00", "response": response}
     geocode.save_cache(cache, {**geocode.load_cache(cache), "entries": {geocode.key_of(lon, lat): entry}})
-    B.build(cache, out)
+    B.build(cache, out, field_check_path=None)
     lawn = read(out, "sites.geojson")["features"][1]["properties"]
     assert (lawn["address"], lawn["address_src"]) == ("улица Жандосова, 5", "nominatim")
 
@@ -129,7 +129,7 @@ def test_suitability_hook_fills_suit_from_the_nearest_cell(tmp_path):
     lon, lat = geo.unproject(50, 50, geo.BBOX)
     far_lon, far_lat = geo.unproject(-4000, -4000, geo.BBOX)
     (out / "suitability.json").write_text(json.dumps({"cell_m": 250, "cells": [[lon, lat, 0.8], [far_lon, far_lat, 0.1]]}))
-    B.build(cache, out)
+    B.build(cache, out, field_check_path=None)
     suits = {f["properties"]["name"]: f["properties"]["suit"] for f in read(out, "patches.geojson")["features"]}
     assert suits["Сквер"] == 0.8
 
@@ -139,3 +139,98 @@ def test_to_lonlat_reverses_project():
     lon, lat = geom.exterior.coords[0]
     x, y = geo.project(lon, lat, geo.BBOX)
     assert x == pytest.approx(300, abs=1) and y == pytest.approx(200, abs=1)
+
+
+def write_suitability(out):
+    """Сетка из двух клеток: у парков 0,8, у нацпарка 0,1."""
+    out.mkdir(exist_ok=True)
+    near, far = geo.unproject(50, 50, geo.BBOX), geo.unproject(-4000, -4000, geo.BBOX)
+    (out / "suitability.json").write_text(json.dumps({"cell_m": 250, "cells": [[*near, 0.8], [*far, 0.1]]}))
+
+
+def test_two_builds_give_byte_identical_files(tmp_path):
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    write_cache(cache)
+    outputs = []
+    for name in ("first", "second"):
+        out = tmp_path / name
+        write_suitability(out)
+        B.build(cache, out, field_check_path=None)
+        outputs.append({f.name: f.read_bytes() for f in sorted(out.iterdir())})
+    assert set(outputs[0]) == {"meta.json", "patches.geojson", "sites.geojson", "edges.json", "results.json",
+                               "suitability.json"}
+    assert outputs[0] == outputs[1]
+    assert not {"built_at", "build_seconds"} & set(json.loads(outputs[0]["meta.json"]))
+
+
+def test_sites_carry_suit_and_quality_scenarios_use_it(tmp_path):
+    cache, out = tmp_path / "cache", tmp_path / "out"
+    cache.mkdir()
+    write_cache(cache)
+    write_suitability(out)
+    B.build(cache, out, field_check_path=None)
+    sites = [f["properties"] for f in read(out, "sites.geojson")["features"]]
+    assert [s["suit"] for s in sites] == [0.8, 0.8] and all(s["check"] is None for s in sites)
+    results = read(out, "results.json")
+    assert set(results["scenarios"]) == {"200", "250", "300", "350", "500"}
+    quality = results["scenarios_quality"]["300"]
+    assert quality["greedy"][0]["sites"] == [0, 1] and quality["greedy"][0]["suit"] == [0.8, 0.8]
+    # вес quality = площадь × suit; у всех пятен вне нацпарка suit 0,8 — индекс как у веса по площади
+    assert quality["before"] == pytest.approx(results["scenarios_area"]["300"]["before"], abs=1e-6)
+
+
+def test_without_model_quality_scenarios_are_null_and_suit_is_null(built):
+    out, _ = built
+    assert read(out, "results.json")["scenarios_quality"] is None
+    assert all(f["properties"]["suit"] is None for f in read(out, "sites.geojson")["features"])
+    assert read(out, "results.json")["scenarios"]["300"]["greedy"][0]["suit"] == [None, None]
+
+
+def test_ec_ha_grows_when_groups_join(built):
+    out, _ = built
+    s300 = read(out, "results.json")["scenarios"]["300"]
+    # группы 2 га (два парка) и 1 га: до — √(2² + 1²) ≈ 2,24 га, после слияния — 3 га
+    assert s300["ec_ha_before"] == pytest.approx(5 ** 0.5, abs=0.01)
+    assert s300["greedy"][-1]["ec_ha"] == pytest.approx(3.0, abs=0.01)
+
+
+def test_stability_counts_thresholds_where_the_point_is_chosen(built):
+    out, _ = built
+    results = read(out, "results.json")
+    tops = {d: {s for step in results["scenarios"][d]["greedy"] for s in step["sites"]} for d in ("250", "300", "350")}
+    assert tops["300"] == {0, 1}
+    # точки 0 и 1 — разные площадки в 270 м друг от друга: «найдена» только сама точка
+    expected = {str(s): sum(1 for d in tops if s in tops[d]) for s in (0, 1)}
+    assert results["stability"] == {"300": expected}
+    assert all(1 <= v <= 3 for v in expected.values())
+
+
+def test_field_check_bad_point_is_not_a_candidate(tmp_path):
+    cache, out = tmp_path / "cache", tmp_path / "out"
+    cache.mkdir()
+    write_cache(cache)
+    B.build(cache, out, field_check_path=None)
+    lon, lat = read(out, "sites.geojson")["features"][1]["geometry"]["coordinates"]
+    check = tmp_path / "field_check.json"
+    entry = {"verdict": "bad", "note": "разделительная полоса", "img": "docs/media/check-1.jpg"}
+    check.write_text(json.dumps({f"{lat:.5f},{lon:.5f}": entry}), encoding="utf-8")
+    B.build(cache, out, field_check_path=check)
+    lawn = read(out, "sites.geojson")["features"][1]["properties"]
+    assert lawn["check"] == entry
+    s300 = read(out, "results.json")["scenarios"]["300"]
+    assert s300["greedy"] == []  # без газона цепочки нет, а школа одна ничего не соединяет
+    assert s300["random_pool"] == 1
+    assert read(out, "meta.json")["field_check"] == {"ok": 0, "bad": 1, "unclear": 0}
+
+
+def test_missing_field_check_file_means_no_checks(tmp_path):
+    assert B.load_field_check(tmp_path / "нет.json") == {}
+    assert B.load_field_check(None) == {}
+    wrapped = tmp_path / "wrapped.json"
+    wrapped.write_text(json.dumps({"source": "поле", "points": {"43.25000,76.92500": {"verdict": "ok"}}}))
+    assert B.load_field_check(wrapped) == {"43.25000,76.92500": {"verdict": "ok", "note": None, "img": None}}
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"43.25000,76.92500": {"verdict": "может быть"}}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        B.load_field_check(bad)

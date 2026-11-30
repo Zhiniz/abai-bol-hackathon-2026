@@ -1,7 +1,8 @@
 """Оптимизатор: какие площадки засадить, чтобы сильнее всего поднять индекс связности.
 
 Модель (docs/DATA-CONTRACT.md):
-- узлы — пятна «Среды» (вес 1 или площадь) и площадки (вес 0: площадка только соединяет);
+- узлы — пятна «Среды» (вес 1, площадь или площадь × пригодность) и площадки (вес 0: площадка
+  только соединяет);
 - при пороге d выбранная площадка соединяет все пятна и выбранные площадки в пределах d;
 - индекс = Σ wᶜ² / (Σ w)² по компонентам; нацпарк по умолчанию не учитываем.
 
@@ -11,9 +12,13 @@
 ничего не соединяет. Прирост цепочки делим на её длину, чтобы честно сравнить с одиночными.
 
 Ничья (одинаковый прирост на площадку): меньше площадок → больше суммарная площадь → меньшие id.
+
+Точки, которые полевая проверка признала негодными (data/field_check.json, verdict "bad"),
+в кандидаты не входят: Network.blocked.
 """
 from __future__ import annotations
 
+import math
 import random
 import statistics
 from dataclasses import dataclass
@@ -41,6 +46,9 @@ class Network:
     ss: Sequence[Edge]
     np_id: int | None = 0
     skip: tuple[int, ...] | None = None  # что исключать вместо нацпарка (например, все его части)
+    patch_suit: Sequence[float | None] | None = None  # пригодность пятен (для веса quality)
+    site_suit: Sequence[float | None] | None = None  # пригодность клетки каждой точки (в отчёт шагов)
+    blocked: frozenset[int] = frozenset()  # точки, которые нельзя выбирать (полевая проверка: bad)
 
     def excluded(self) -> set[int]:
         """Пятна, которые не учитываем при exclude_np=True: по умолчанию только главное пятно нацпарка."""
@@ -65,6 +73,7 @@ class StepResult:
     chain: bool
     n_sites: int = 0  # сколько площадок потрачено к концу шага (всего)
     alone_gain: float = 0.0  # лучший прирост одной площадки из цепочки, если поставить её одну
+    ec_ha: float = 0.0  # эквивалентная связная площадь после шага, га (без нацпарка)
 
 
 class Placement:
@@ -74,19 +83,20 @@ class Placement:
         self.net, self.d = net, d
         self.n_patches = len(net.patch_area)
         skip = net.excluded() if exclude_np else set()
-        weights = patch_weights(net.patch_area, weight, skip) + [0.0] * len(net.site_area)
+        weights = patch_weights(net.patch_area, weight, skip, net.patch_suit) + [0.0] * len(net.site_area)
         sizes = [0 if i in skip else 1 for i in range(self.n_patches)] + [0] * len(net.site_area)
         self.uf = UnionFind(weights, sizes)
         for i, j, dist in net.pp:
             if dist <= d and i not in skip and j not in skip:
                 self.uf.union(i, j)
         self.reach: list[list[int]] = [[] for _ in net.site_area]  # пятна в пределах d от площадки
+        blocked = net.blocked  # негодные точки ни до чего не достают — их никогда не выберут
         for s, i, dist in net.sp:
-            if dist <= d and i not in skip:
+            if dist <= d and i not in skip and s not in blocked:
                 self.reach[s].append(i)
         self.near: list[list[int]] = [[] for _ in net.site_area]  # площадки в пределах d
         for s, t, dist in net.ss:
-            if dist <= d:
+            if dist <= d and s not in blocked and t not in blocked:
                 self.near[s].append(t)
                 self.near[t].append(s)
         self.counted = [i for i in range(self.n_patches) if i not in skip]  # учтённые пятна
@@ -101,6 +111,18 @@ class Placement:
 
     def index(self) -> float:
         return self.sumsq / (self.total * self.total)
+
+    def ec_ha(self) -> float:
+        """Эквивалентная связная площадь (EC), га: √(Σ площадь_компоненты²) по учтённым пятнам.
+
+        Не зависит от веса сценария: всегда по площадям пятен (area_m2), без исключённых (нацпарка).
+        Добавление зелени её не уменьшает — в отличие от индекса, который делится на (Σ w)².
+        """
+        area: dict[int, int] = {}
+        for i in self.counted:
+            root = self.uf.find(i)
+            area[root] = area.get(root, 0) + int(self.net.patch_area[i])
+        return math.sqrt(sum(a * a for a in area.values())) / 10_000
 
     def components(self) -> int:
         """Число компонент среди учтённых пятен."""
@@ -118,8 +140,13 @@ class Placement:
         return frozenset(found)
 
     def gain(self, roots: Iterable[int]) -> float:
-        """На сколько вырастет Σ wᶜ², если слить группы roots в одну."""
-        weights = [self.uf.weight[r] for r in roots]
+        """На сколько вырастет Σ wᶜ², если слить группы roots в одну.
+
+        Суммируем по корням в порядке возрастания номера — так же, как браузер: с дробными весами
+        (quality) порядок сложения влияет на последние биты, а одинаковые наборы групп должны давать
+        побайтно одинаковый прирост.
+        """
+        weights = [self.uf.weight[r] for r in sorted(roots)]
         return sum(weights) ** 2 - sum(w * w for w in weights)
 
     def group_sizes(self, roots: Iterable[int]) -> tuple[int, ...]:
@@ -206,7 +233,7 @@ def greedy(net: Network, d: float, n: int = N_MAX, weight: str = "count", exclud
         used += len(move.sites)
         steps.append(StepResult(step=len(steps) + 1, sites=move.sites, index=state.index(),
                                 joined=sum(sizes) - max(sizes), groups=sizes, chain=len(move.sites) > 1,
-                                n_sites=used, alone_gain=alone))
+                                n_sites=used, alone_gain=alone, ec_ha=state.ec_ha()))
     return steps
 
 
@@ -217,9 +244,12 @@ def index_after(steps: Sequence[StepResult], n_sites: int, before: float) -> flo
 
 
 def touching_sites(net: Network, d: float, exclude_np: bool = True) -> list[int]:
-    """Площадки, у которых есть хотя бы одно пятно в пределах d: из них берёт случайная база."""
+    """Площадки, у которых есть хотя бы одно пятно в пределах d: из них берёт случайная база.
+
+    Негодные по полевой проверке (net.blocked) сюда не входят.
+    """
     skip = net.excluded() if exclude_np else set()
-    return sorted({s for s, i, dist in net.sp if dist <= d and i not in skip})
+    return sorted({s for s, i, dist in net.sp if dist <= d and i not in skip and s not in net.blocked})
 
 
 def random_runs(net: Network, d: float, n: int = N_MAX, runs: int = 100, seed: int = 20261130,
@@ -278,13 +308,18 @@ def sort_baseline(net: Network, d: float, n: int = N_MAX, weight: str = "count",
         state.add([s])
         steps.append(StepResult(step=number, sites=(s,), index=state.index(),
                                 joined=sum(group) - max(group) if group else 0, groups=group, chain=False,
-                                n_sites=number))
+                                n_sites=number, ec_ha=state.ec_ha()))
     return steps, len(bridge)
 
 
 def before_stats(net: Network, d: float, weight: str = "count", exclude_np: bool = True) -> tuple[float, int]:
     state = Placement(net, d, weight, exclude_np)
     return state.index(), state.components()
+
+
+def ec_before(net: Network, d: float, exclude_np: bool = True) -> float:
+    """EC до посадок, га (по площадям, без нацпарка)."""
+    return Placement(net, d, "count", exclude_np).ec_ha()
 
 
 def scenario(net: Network, d: float, n: int = N_MAX, runs: int = 100, seed: int = 20261130,
@@ -297,16 +332,20 @@ def scenario(net: Network, d: float, n: int = N_MAX, runs: int = 100, seed: int 
     return {
         "before": before,
         "components": components,
-        "greedy": [step_json(step) for step in steps],
+        "ec_ha_before": round(ec_before(net, d), 2),
+        "greedy": [step_json(step, net) for step in steps],
         "random": {str(k): v for k, v in random_summary.items()},
         "random_runs": runs,
         "random_pool": len(touching_sites(net, d)),
         "seed": seed,
-        "sort": [step_json(step) for step in sort_steps],
+        "sort": [step_json(step, net) for step in sort_steps],
         "sort_bridgeable": sortable,
     }
 
 
-def step_json(step: StepResult) -> Mapping:
+def step_json(step: StepResult, net: Network | None = None) -> Mapping:
+    """Шаг для results.json. suit — пригодность клетки каждой точки шага (в том же порядке, что sites)."""
+    suits = net.site_suit if net is not None else None
     return {"step": step.step, "sites": list(step.sites), "n_sites": step.n_sites, "index": step.index,
-            "joined": step.joined, "groups": list(step.groups), "chain": step.chain}
+            "joined": step.joined, "groups": list(step.groups), "chain": step.chain,
+            "suit": [None if suits is None else suits[s] for s in step.sites], "ec_ha": round(step.ec_ha, 2)}

@@ -1,7 +1,7 @@
 """Загрузка данных OpenStreetMap через Overpass: зелёные зоны и площадки для посадки.
 
 Запросы и зеркала — те же, что в пробе (scripts/probe_green_network.py). Ответы кешируются:
-по умолчанию в data/raw/, а с --cache-dir data/snapshot берутся закоммиченные снимки.
+по умолчанию берутся закоммиченные снимки data/snapshot; с refresh=True — скачиваются заново.
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Mapping
 
 from pipeline import geo
-from pipeline.config import BBOX, RAW_DIR
+from pipeline.config import BBOX, SNAPSHOT_DIR
 
 GREEN_CACHE = geo.CACHE_NAME  # osm_green.json — ответ на запрос «Среда + газоны»
 SITES_CACHE = "osm_sites.json"
@@ -45,11 +45,11 @@ def fetch_with_retries(query: str, cache_path: Path, refresh: bool = False,
     raise RuntimeError("недостижимо")
 
 
-def load_green(cache_dir: Path = RAW_DIR, refresh: bool = False) -> dict:
+def load_green(cache_dir: Path = SNAPSHOT_DIR, refresh: bool = False) -> dict:
     return fetch_with_retries(green_query(), Path(cache_dir) / GREEN_CACHE, refresh)
 
 
-def load_sites(cache_dir: Path = RAW_DIR, refresh: bool = False) -> dict:
+def load_sites(cache_dir: Path = SNAPSHOT_DIR, refresh: bool = False) -> dict:
     return fetch_with_retries(sites_query(), Path(cache_dir) / SITES_CACHE, refresh)
 
 

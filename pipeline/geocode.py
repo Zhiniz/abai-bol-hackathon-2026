@@ -1,7 +1,7 @@
 """Адреса для точек посадки: обратное геокодирование Nominatim (OpenStreetMap).
 
 У большинства площадок в OSM нет addr:street. Для точек, которые оптимизатор выбрал хоть в одном
-сценарии (жадный выбор и сортировка, N до 20, все пороги и оба веса), спрашиваем Nominatim
+сценарии (жадный выбор и сортировка, N до 20, все пороги и все три веса), спрашиваем Nominatim
 «что по этому адресу» и кешируем ответы в data/snapshot/nominatim.json. Сборка карты берёт адреса
 только из кеша и в сеть не ходит.
 
@@ -111,8 +111,8 @@ def fill(cache_dir: Path, points: Iterable[tuple[float, float]], reverse=_revers
 def chosen_points(results: Mapping) -> list[int]:
     """Все точки, которые попали в жадный выбор или сортировку хоть в одном сценарии results.json."""
     found: set[int] = set()
-    for section in ("scenarios", "scenarios_area"):
-        for scenario in results.get(section, {}).values():
+    for section in ("scenarios", "scenarios_area", "scenarios_quality"):
+        for scenario in (results.get(section) or {}).values():
             for key in ("greedy", "sort"):
                 for step in scenario.get(key, []):
                     found.update(step["sites"])
@@ -120,15 +120,15 @@ def chosen_points(results: Mapping) -> list[int]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    from pipeline.build import build_network, results_json, to_lonlat
-    from pipeline.config import RAW_DIR
+    from pipeline.build import attach, build_network, results_json, to_lonlat
+    from pipeline.config import SNAPSHOT_DIR
 
     parser = argparse.ArgumentParser(description="Обратное геокодирование выбранных точек посадки.")
-    parser.add_argument("--cache-dir", default=str(RAW_DIR))
+    parser.add_argument("--cache-dir", default=str(SNAPSHOT_DIR))
     args = parser.parse_args(argv)
     cache_dir = Path(args.cache_dir)
-    built = build_network(cache_dir)
-    ids = chosen_points(results_json(built.network()))
+    built = attach(build_network(cache_dir))
+    ids = chosen_points(results_json(built.network(), built.points))
     todo = []
     for i in ids:
         point = built.points[i]

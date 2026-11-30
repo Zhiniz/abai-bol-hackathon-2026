@@ -83,11 +83,23 @@ class IndexStats:
     largest: int  # пятен в крупнейшей компоненте
 
 
-def patch_weights(areas: Sequence[float], weight: str, excluded: Iterable[int] = ()) -> list[float]:
-    """Вес пятна: 1 (count) или площадь (area); исключённое пятно (нацпарк) весит 0."""
-    if weight not in ("count", "area"):
+WEIGHTS = ("count", "area", "quality")
+
+
+def patch_weights(areas: Sequence[float], weight: str, excluded: Iterable[int] = (),
+                  suits: Sequence[float | None] | None = None) -> list[float]:
+    """Вес пятна: 1 (count), площадь (area) или площадь × пригодность (quality).
+
+    Исключённое пятно (нацпарк) весит 0. Для quality нужен suit каждого пятна (из patches.geojson,
+    3 знака); вес считаем как float(area) * suit — ровно так же, как в браузере (double).
+    """
+    if weight not in WEIGHTS:
         raise ValueError(f"неизвестный вес: {weight}")
     skip = set(excluded)
+    if weight == "quality":
+        if suits is None or any(s is None for s in suits):
+            raise ValueError("для веса quality нужна пригодность (suit) каждого пятна")
+        return [0.0 if i in skip else float(a) * float(suits[i]) for i, a in enumerate(areas)]
     return [0.0 if i in skip else (1.0 if weight == "count" else float(a)) for i, a in enumerate(areas)]
 
 
